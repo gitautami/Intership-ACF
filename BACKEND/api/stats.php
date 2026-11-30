@@ -4,6 +4,9 @@
  */
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/auth_middleware.php';
+
+requireAdminAuth(false);
 
 $db = getDbConnection();
 
@@ -52,5 +55,6 @@ try {
     ], 'Statistik dashboard berhasil dimuat.');
 
 } catch (Exception $e) {
-    jsonError('Gagal memuat statistik dashboard: ' . $e->getMessage(), 500);
+    error_log('[ACF Stats Error] ' . $e->getMessage());
+    jsonError('Gagal memuat statistik dashboard.', 500);
 }

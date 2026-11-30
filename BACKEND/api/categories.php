@@ -4,9 +4,14 @@
  */
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/auth_middleware.php';
 
 $db = getDbConnection();
 $method = $_SERVER['REQUEST_METHOD'];
+
+if (in_array($method, ['POST', 'DELETE'], true)) {
+    requireAdminAuth(true);
+}
 
 // Helper function slugify
 function slugifyText($text) {

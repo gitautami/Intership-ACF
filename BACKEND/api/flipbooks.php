@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/auth_middleware.php';
 
 $db = getDbConnection();
 $method = $_SERVER['REQUEST_METHOD'];
@@ -12,6 +13,11 @@ $method = $_SERVER['REQUEST_METHOD'];
 // Handle _method override for PUT/PATCH/DELETE from multipart forms
 if ($method === 'POST' && isset($_POST['_method'])) {
     $method = strtoupper($_POST['_method']);
+}
+
+// Semua aksi mutasi flipbook wajib login superadmin + CSRF
+if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+    requireAdminAuth(true);
 }
 
 // Ensure table exists & seed default if empty
@@ -25,8 +31,9 @@ if ($method === 'GET') {
     $targetPage = $_GET['page'] ?? null;
     $status = $_GET['status'] ?? null;
 
-    // A. Single by ID
+    // A. Single by ID (Admin)
     if (!empty($id)) {
+        requireAdminAuth(false);
         $stmt = $db->prepare("SELECT * FROM flipbooks WHERE id = :id LIMIT 1");
         $stmt->execute([':id' => $id]);
         $data = $stmt->fetch();
@@ -99,6 +106,7 @@ if ($method === 'GET') {
     }
 
     // C. Admin List
+    requireAdminAuth(false);
     $where = [];
     $params = [];
 
@@ -190,6 +198,18 @@ if ($method === 'POST') {
 
             if ($ext !== 'pdf') {
                 jsonError('Format file tidak didukung. Harap unggah file dokumen PDF (.pdf).', 400);
+            }
+
+            // Validasi MIME type asli dan magic bytes %PDF-
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            $mimeType = finfo_file($finfo, $file['tmp_name']);
+            finfo_close($finfo);
+            $headerHandle = @fopen($file['tmp_name'], 'rb');
+            $magicBytes = $headerHandle ? fread($headerHandle, 5) : '';
+            if ($headerHandle) fclose($headerHandle);
+
+            if (!in_array($mimeType, ['application/pdf', 'application/x-pdf'], true) || $magicBytes !== '%PDF-') {
+                jsonError('File yang diunggah bukan dokumen PDF yang valid.', 400);
             }
 
             // Target direktori upload

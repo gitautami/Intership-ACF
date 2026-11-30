@@ -22,9 +22,9 @@ CREATE TABLE IF NOT EXISTS `admin_users` (
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Default Admin Account: username = adminacf, password = ACFCERIA26
+-- Default Superadmin Account (password default: CERIA2627 — disimpan dalam hash bcrypt)
 INSERT INTO `admin_users` (`id`, `username`, `password`, `full_name`, `email`, `role`)
-VALUES (1, 'adminacf', 'ACFCERIA26', 'Admin Utama ACF Eduhub', 'admin@acf.or.id', 'superadmin')
+VALUES (1, 'adminacf', '$2y$10$1AhmrWiKmVhyj/OQnLBn3OaPnDbSfpdSqcky2fhZUUIGQE7EmT6zy', 'Admin Utama ACF Eduhub', 'admin@acf.or.id', 'superadmin')
 ON DUPLICATE KEY UPDATE `username` = VALUES(`username`);
 
 -- ------------------------------------------------------------------------------

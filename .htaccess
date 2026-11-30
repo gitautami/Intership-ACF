@@ -1,0 +1,73 @@
+# ==============================================================================
+# ACF EDUHUB — ROOT APACHE SECURITY & HARDENING (.htaccess)
+# ==============================================================================
+
+# 1. Matikan Directory Listing & Eksekusi CGI, sembunyikan info server
+Options -Indexes -ExecCGI
+ServerSignature Off
+
+# 2. Proteksi File Sensitif & Konfigurasi (Blokir Total via HTTP)
+<FilesMatch "(^\.env|^\.git|^\.htaccess$|composer\.(json|lock)|package(-lock)?\.json|\.(sql|log|bak|old|swp|key|md|txt|ini|yml|yaml|sh)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Izinkan robots.txt & sitemap.xml jika ada di root
+<FilesMatch "^(robots\.txt|sitemap\.xml)$">
+    <IfModule mod_authz_core.c>
+        Require all granted
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Allow from all
+    </IfModule>
+</FilesMatch>
+
+# 3. Blokir Folder Tersembunyi (.git, .vscode, dll) & Folder Internal
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Force HTTPS di Production (Aktifkan saat sudah di https://acf.or.id)
+    RewriteCond %{HTTP_HOST} ^(www\.)?acf\.or\.id$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Blokir akses ke seluruh file/direktori yang diawali titik (kecuali .well-known)
+    RewriteRule ^\.well-known/ - [L]
+    RewriteRule (^|/)\. - [F,L]
+
+    # Blokir akses langsung ke folder database, scratch, dan BACKEND/config
+    RewriteRule ^(database|scratch|BACKEND/config)(/|$) - [F,L]
+
+    # Arahkan root domain ke halaman beranda
+    RewriteRule ^$ FRONTEND/html/index.html [L]
+</IfModule>
+
+# 4. HTTP Security Headers (Hardening Browser)
+<IfModule mod_headers.c>
+    # Cegah Clickjacking (hanya izinkan iframe dari domain sendiri)
+    Header always set X-Frame-Options "SAMEORIGIN"
+    # Cegah MIME-type sniffing
+    Header always set X-Content-Type-Options "nosniff"
+    # Jaga privasi Referrer saat navigasi keluar
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    # Batasi akses fitur perangkat keras browser yang tidak diperlukan
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
+    # Perlindungan XSS tambahan untuk browser lama
+    Header always set X-XSS-Protection "1; mode=block"
+
+    # HSTS aktif hanya ketika diakses melalui HTTPS
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+</IfModule>
+
+# 5. Cegah Search Engine mengindeks halaman Admin Portal
+<Files "admin.html">
+    <IfModule mod_headers.c>
+        Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+    </IfModule>
+</Files>

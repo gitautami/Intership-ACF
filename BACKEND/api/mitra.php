@@ -4,9 +4,15 @@
  */
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/auth_middleware.php';
 
 $db = getDbConnection();
 $method = $_SERVER['REQUEST_METHOD'];
+
+// Data mitra berisi PII: hanya POST (formulir publik) yang terbuka tanpa login
+if ($method !== 'POST') {
+    requireAdminAuth(true);
+}
 
 // 1. GET ALL MITRA APPLICATIONS (ADMIN DASHBOARD)
 if ($method === 'GET') {

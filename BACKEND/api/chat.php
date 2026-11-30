@@ -31,15 +31,8 @@ $clientApiKey = isset($data['clientApiKey']) ? trim($data['clientApiKey']) : '';
 // 1. SAFE MEASURE: Batasi panjang input maksimal 400 karakter (hemat token & anti-spam)
 $userMessage = mb_substr($rawUserMessage, 0, 400);
 
-// Helper: Ambil IP klien dengan aman
+// Helper: Ambil IP klien dengan aman (tidak mempercayai header spoofing X-Forwarded-For secara langsung)
 function getClientIp() {
-    if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
-        return $_SERVER['HTTP_CF_CONNECTING_IP'];
-    }
-    if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-        $ips = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
-        return trim($ips[0]);
-    }
     return $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
 }
 
@@ -152,8 +145,8 @@ if (detectPromptInjection($userMessage)) {
     exit();
 }
 
-// Resolve API Key
-$apiKey = !empty($clientApiKey) ? $clientApiKey : GEMINI_API_KEY;
+// Resolve API Key (selalu gunakan kunci server dari .env, abaikan override dari client)
+$apiKey = GEMINI_API_KEY;
 
 // System Prompt Indonesian
 $systemPromptId = <<<EOT

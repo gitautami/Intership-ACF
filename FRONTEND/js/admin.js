@@ -18,12 +18,6 @@
   // Google Apps Script Web App Endpoint
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyBPKjNYHI1M3NifBOQJnH2Rjt_HUzxyZroYxLb2iPt7XMp72leWUjVtDACrqlxfadT/exec';
 
-  // Default Admin Credentials
-  const ADMIN_CREDENTIALS = {
-    username: 'adminacf',
-    password: 'ACFCERIA26'
-  };
-
   // Initial Data for Mitra (Hanya berisi dari pengisian formulir)
   const INITIAL_MITRA_DATA = [];
 
@@ -615,13 +609,21 @@
   /* ===================================================
      1. AUTHENTICATION & DASHBOARD SWITCHER
      =================================================== */
-  function initAuth() {
-    const isAuth = sessionStorage.getItem('acf_admin_session') === 'active';
-    if (isAuth) {
-      showDashboard();
-    } else {
-      showLogin();
+  async function initAuth() {
+    try {
+      if (window.ACF_API && window.ACF_API.auth) {
+        const res = await window.ACF_API.auth.check();
+        if (res && res.success && res.data && res.data.authenticated) {
+          sessionStorage.setItem('acf_admin_session', 'active');
+          showDashboard();
+          return;
+        }
+      }
+    } catch (err) {
+      console.warn('Auth check error:', err);
     }
+    sessionStorage.removeItem('acf_admin_session');
+    showLogin();
   }
 
   function showLogin() {
@@ -686,6 +688,7 @@
     const user = (adminUsername ? adminUsername.value : '').trim();
     const pass = (adminPassword ? adminPassword.value : '').trim();
 
+    let errorMessage = 'Username atau kata sandi tidak valid!';
     try {
       if (window.ACF_API && window.ACF_API.auth) {
         const res = await window.ACF_API.auth.login(user, pass);
@@ -697,33 +700,27 @@
         }
       }
     } catch (err) {
-      console.warn('API login error, trying fallback:', err);
+      errorMessage = err && err.message ? err.message : errorMessage;
     }
 
-    if (user === ADMIN_CREDENTIALS.username && pass === ADMIN_CREDENTIALS.password) {
-      sessionStorage.setItem('acf_admin_session', 'active');
-      if (loginAlert) loginAlert.classList.remove('show');
-      showLoginSuccessAlert('Administrator');
-    } else {
-      if (loginAlertText) loginAlertText.textContent = 'Username atau kata sandi tidak valid!';
-      if (loginAlert) loginAlert.classList.add('show');
-      if (typeof Swal !== 'undefined') {
-        Swal.fire({
-          title: 'Login Gagal',
-          html: 'Username atau kata sandi yang Anda masukkan tidak valid.<br><span style="font-size: 0.88rem; color: #64748B;">Pastikan data login Anda sudah benar.</span>',
-          icon: 'error',
-          confirmButtonText: 'Coba Lagi',
-          customClass: {
-            popup: 'acf-swal-popup',
-            confirmButton: 'btn-swal-gold'
-          },
-          buttonsStyling: false
-        });
-      }
-      if (adminPassword) {
-        adminPassword.value = '';
-        adminPassword.focus();
-      }
+    if (loginAlertText) loginAlertText.textContent = errorMessage;
+    if (loginAlert) loginAlert.classList.add('show');
+    if (typeof Swal !== 'undefined') {
+      Swal.fire({
+        title: 'Login Gagal',
+        text: errorMessage,
+        icon: 'error',
+        confirmButtonText: 'Coba Lagi',
+        customClass: {
+          popup: 'acf-swal-popup',
+          confirmButton: 'btn-swal-gold'
+        },
+        buttonsStyling: false
+      });
+    }
+    if (adminPassword) {
+      adminPassword.value = '';
+      adminPassword.focus();
     }
   }
 

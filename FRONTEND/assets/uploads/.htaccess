@@ -1,0 +1,36 @@
+# ==============================================================================
+# ACF EDUHUB — UPLOADS DIRECTORY HARDENING (.htaccess)
+# Mencegah eksekusi skrip PHP / CGI / skrip berbahaya di folder upload publik
+# ==============================================================================
+
+Options -Indexes -ExecCGI
+
+# Matikan PHP engine di direktori upload
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+# Hapus handler eksekusi skrip
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .pl .py .jsp .asp .sh .cgi
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
+
+# Hanya izinkan akses ke file media gambar & PDF yang aman (blokir SVG/PHP/HTML/JS)
+<FilesMatch "\.(?!(jpg|jpeg|png|webp|gif|pdf)$)[^.]+$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>

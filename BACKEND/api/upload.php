@@ -5,6 +5,9 @@
  */
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/auth_middleware.php';
+
+requireAdminAuth(true);
 
 $method = $_SERVER['REQUEST_METHOD'];
 
@@ -28,9 +31,9 @@ if ($file['size'] > $maxSize) {
     jsonError('Ukuran file terlalu besar. Maksimal 5MB.', 400);
 }
 
-// Validasi ekstensi dan MIME type
-$allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'];
-$allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'];
+// Validasi ekstensi dan MIME type (SVG diblokir untuk mencegah Stored XSS)
+$allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+$allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
 $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
 $finfo = finfo_open(FILEINFO_MIME_TYPE);

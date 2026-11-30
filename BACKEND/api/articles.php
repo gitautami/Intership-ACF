@@ -4,9 +4,15 @@
  */
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/auth_middleware.php';
 
 $db = getDbConnection();
 $method = $_SERVER['REQUEST_METHOD'];
+
+// Semua aksi mutasi artikel wajib login superadmin + CSRF
+if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+    requireAdminAuth(true);
+}
 
 // Helper function slugify
 function slugifyArticle($text) {
@@ -36,6 +42,9 @@ if ($method === 'GET') {
 
         $art = $stmt->fetch();
         if ($art) {
+            if (($art['status'] ?? 'Terbit') !== 'Terbit' && !isAdminLoggedIn()) {
+                jsonError('Artikel tidak ditemukan.', 404);
+            }
             // Increment views counter
             $upd = $db->prepare("UPDATE articles SET views = views + 1 WHERE id = :id");
             $upd->execute([':id' => $art['id']]);
@@ -49,10 +58,13 @@ if ($method === 'GET') {
 
     // List articles request
     $status = $_GET['status'] ?? null; // 'Terbit', 'Draf', or null/all
+    if (!isAdminLoggedIn()) {
+        $status = 'Terbit'; // Publik hanya boleh melihat artikel yang sudah terbit
+    }
     $category = $_GET['category'] ?? null;
     $search = $_GET['search'] ?? null;
-    $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : null;
-    $offset = isset($_GET['offset']) ? (int)$_GET['offset'] : 0;
+    $limit = isset($_GET['limit']) ? min(100, max(1, (int)$_GET['limit'])) : null;
+    $offset = isset($_GET['offset']) ? max(0, (int)$_GET['offset']) : 0;
 
     $where = [];
     $params = [];

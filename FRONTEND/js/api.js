@@ -57,10 +57,17 @@
       defaultHeaders['Content-Type'] = 'application/json';
     }
 
+    const csrfToken = sessionStorage.getItem('acf_csrf_token') || localStorage.getItem('acf_csrf_token') || '';
+    const methodUpper = (options.method || 'GET').toUpperCase();
+    if (csrfToken && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(methodUpper)) {
+      defaultHeaders['X-CSRF-Token'] = csrfToken;
+    }
+
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
 
     const config = {
+      credentials: 'include',
       signal: options.signal || controller.signal,
       ...options,
       headers: {
@@ -99,37 +106,36 @@
     // ==========================================
     auth: {
       async login(username, password) {
-        try {
-          const res = await apiFetch('auth.php?action=login', {
-            method: 'POST',
-            body: JSON.stringify({ username, password })
-          });
-          if (res.success && res.data) {
-            localStorage.setItem('acf_admin_auth', JSON.stringify(res.data));
+        const res = await apiFetch('auth.php?action=login', {
+          method: 'POST',
+          body: JSON.stringify({ username, password })
+        });
+        if (res.success && res.data) {
+          if (res.data.csrf_token) {
+            sessionStorage.setItem('acf_csrf_token', res.data.csrf_token);
+            localStorage.setItem('acf_csrf_token', res.data.csrf_token);
           }
-          return res;
-        } catch (err) {
-          // Local fallback check
-          if (username === 'adminacf' && password === 'ACFCERIA26') {
-            const fallbackUser = {
-              authenticated: true,
-              user: { username: 'adminacf', full_name: 'Administrator ACF (Offline Mode)', role: 'superadmin' }
-            };
-            localStorage.setItem('acf_admin_auth', JSON.stringify(fallbackUser));
-            return { success: true, message: 'Login berhasil (Offline Mode)', data: fallbackUser };
-          }
-          throw err;
+          localStorage.setItem('acf_admin_auth', JSON.stringify(res.data));
         }
+        return res;
       },
 
       async check() {
         try {
-          return await apiFetch('auth.php?action=check', { method: 'GET' });
+          const res = await apiFetch('auth.php?action=check', { method: 'GET' });
+          if (res.success && res.data && res.data.authenticated && res.data.csrf_token) {
+            sessionStorage.setItem('acf_csrf_token', res.data.csrf_token);
+            localStorage.setItem('acf_csrf_token', res.data.csrf_token);
+          } else {
+            sessionStorage.removeItem('acf_csrf_token');
+            localStorage.removeItem('acf_csrf_token');
+            localStorage.removeItem('acf_admin_auth');
+          }
+          return res;
         } catch (err) {
-          const cached = localStorage.getItem('acf_admin_auth');
           return {
-            success: true,
-            data: cached ? JSON.parse(cached) : { authenticated: false }
+            success: false,
+            data: { authenticated: false }
           };
         }
       },
@@ -138,8 +144,10 @@
         try {
           await apiFetch('auth.php?action=logout', { method: 'POST' });
         } catch (err) {
-          console.log('Logout API offline fallback');
+          console.log('Logout API warning:', err.message);
         } finally {
+          sessionStorage.removeItem('acf_csrf_token');
+          localStorage.removeItem('acf_csrf_token');
           localStorage.removeItem('acf_admin_auth');
         }
         return { success: true, message: 'Logout berhasil' };

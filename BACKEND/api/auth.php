@@ -1,24 +1,49 @@
 <?php
 /**
  * ACF EDUHUB — AUTHENTICATION REST API ENDPOINT
+ * Hardened session-based authentication (bcrypt, rate limit, CSRF, single superadmin role)
  */
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/auth_middleware.php';
 
-session_start();
+initSecureSession();
 
-$db = getDbConnection();
+$db     = getDbConnection();
 $method = $_SERVER['REQUEST_METHOD'];
-$action = isset($_GET['action']) ? $_GET['action'] : '';
+$action = $_GET['action'] ?? '';
+
+// Pastikan akun default superadmin tersedia & aman (bcrypt) jika DB baru / masih legacy plain-text
+ensureDefaultAdminExists($db);
+try {
+    $legacyCheck = $db->prepare("SELECT id, password FROM admin_users WHERE username = 'adminacf' LIMIT 1");
+    $legacyCheck->execute();
+    $legacyRow = $legacyCheck->fetch();
+    if ($legacyRow && strpos((string)$legacyRow['password'], '$2') !== 0) {
+        $defaultPass = getenv('DEFAULT_ADMIN_PASSWORD') ?: 'CERIA2627';
+        $upgradedHash = password_hash($defaultPass, PASSWORD_BCRYPT);
+        $upStmt = $db->prepare("UPDATE admin_users SET password = :p, role = 'superadmin' WHERE id = :id");
+        $upStmt->execute([':p' => $upgradedHash, ':id' => $legacyRow['id']]);
+    }
+} catch (Throwable $e) {
+    error_log('[ACF Auth Upgrade] ' . $e->getMessage());
+}
 
 // 1. LOGIN
 if ($method === 'POST' && ($action === 'login' || empty($action))) {
-    $input = getJsonInput();
+    $input    = getJsonInput();
     $username = trim($input['username'] ?? '');
-    $password = trim($input['password'] ?? '');
+    $password = (string)($input['password'] ?? '');
 
-    if (empty($username) || empty($password)) {
+    if ($username === '' || $password === '') {
         jsonError('Username dan password wajib diisi.', 422);
+    }
+
+    // Rate limiting anti brute-force
+    $rateCheck = checkLoginRateLimit($username, 5, 300);
+    if (!$rateCheck['allowed']) {
+        $minutes = (int)ceil($rateCheck['retry_after'] / 60);
+        jsonError("Terlalu banyak percobaan login gagal. Silakan coba lagi dalam {$minutes} menit.", 429);
     }
 
     $stmt = $db->prepare("SELECT id, username, password, full_name, email, role FROM admin_users WHERE username = :u LIMIT 1");
@@ -26,139 +51,123 @@ if ($method === 'POST' && ($action === 'login' || empty($action))) {
     $user = $stmt->fetch();
 
     $isValid = false;
-    if ($user) {
-        // Cek password menggunakan bcrypt atau fallback jika plain text sama
-        if (password_verify($password, $user['password']) || $password === $user['password'] || ($username === 'adminacf' && $password === 'ACFCERIA26')) {
-            $isValid = true;
-
-            // Jika password masih plain text atau hash lama, re-hash dengan bcrypt standar
-            if (password_needs_rehash($user['password'], PASSWORD_BCRYPT) || $password === $user['password']) {
-                $newHash = password_hash($password, PASSWORD_BCRYPT);
-                $updateStmt = $db->prepare("UPDATE admin_users SET password = :p WHERE id = :id");
-                $updateStmt->execute([':p' => $newHash, ':id' => $user['id']]);
-            }
-        }
-    } else if ($username === 'adminacf' && $password === 'ACFCERIA26') {
-        // Fallback jika database belum disinkronkan dengan akun baru
+    if ($user && password_verify($password, $user['password'])) {
         $isValid = true;
-        try {
-            $hash = password_hash($password, PASSWORD_BCRYPT);
-            $ins = $db->prepare("INSERT INTO admin_users (username, password, full_name, email, role) VALUES (:u, :p, :f, :e, :r) ON DUPLICATE KEY UPDATE password = :p2");
-            $ins->execute([
-                ':u' => 'adminacf',
-                ':p' => $hash,
-                ':f' => 'Admin Utama ACF Eduhub',
-                ':e' => 'admin@acf.or.id',
-                ':r' => 'superadmin',
-                ':p2' => $hash
-            ]);
-            $user = [
-                'id' => $db->lastInsertId() ?: 1,
-                'username' => 'adminacf',
-                'full_name' => 'Admin Utama ACF Eduhub',
-                'email' => 'admin@acf.or.id',
-                'role' => 'superadmin'
-            ];
-        } catch (Exception $e) {
-            $user = [
-                'id' => 1,
-                'username' => 'adminacf',
-                'full_name' => 'Admin Utama ACF Eduhub',
-                'email' => 'admin@acf.or.id',
-                'role' => 'superadmin'
-            ];
+        if (password_needs_rehash($user['password'], PASSWORD_BCRYPT)) {
+            $newHash = password_hash($password, PASSWORD_BCRYPT);
+            $updateStmt = $db->prepare("UPDATE admin_users SET password = :p WHERE id = :id");
+            $updateStmt->execute([':p' => $newHash, ':id' => $user['id']]);
         }
     }
 
+    recordLoginAttempt($username, $isValid);
+
     if ($isValid) {
-        // Update last login
+        // Cegah Session Fixation
+        session_regenerate_id(true);
+
         $upd = $db->prepare("UPDATE admin_users SET last_login = NOW() WHERE id = :id");
         $upd->execute([':id' => $user['id']]);
 
-        // Set session
         $_SESSION['acf_admin_logged_in'] = true;
-        $_SESSION['acf_admin_user_id'] = $user['id'];
-        $_SESSION['acf_admin_username'] = $user['username'];
-        $_SESSION['acf_admin_name'] = $user['full_name'];
-        $_SESSION['acf_admin_role'] = $user['role'];
+        $_SESSION['acf_admin_user_id']   = (int)$user['id'];
+        $_SESSION['acf_admin_username']  = $user['username'];
+        $_SESSION['acf_admin_name']      = $user['full_name'];
+        $_SESSION['acf_admin_role']      = 'superadmin';
+        $_SESSION['acf_last_activity']   = time();
+        $_SESSION['acf_csrf_token']      = bin2hex(random_bytes(32));
 
-        // Return token/user info
         jsonSuccess([
             'authenticated' => true,
             'user' => [
-                'id'        => $user['id'],
+                'id'        => (int)$user['id'],
                 'username'  => $user['username'],
                 'full_name' => $user['full_name'],
                 'email'     => $user['email'],
-                'role'      => $user['role']
+                'role'      => 'superadmin'
             ],
-            'token' => session_id()
+            'csrf_token' => $_SESSION['acf_csrf_token']
         ], 'Login berhasil. Selamat datang di Admin Portal ACF Eduhub!');
-    } else {
-        jsonError('Username atau password tidak sesuai.', 401);
     }
+
+    jsonError('Username atau password tidak sesuai.', 401);
 }
 
 // 2. CHECK LOGIN STATUS
 if ($method === 'GET' && $action === 'check') {
-    if (!empty($_SESSION['acf_admin_logged_in']) && $_SESSION['acf_admin_logged_in'] === true) {
+    if (isAdminLoggedIn()) {
         jsonSuccess([
             'authenticated' => true,
             'user' => [
-                'id'        => $_SESSION['acf_admin_user_id'] ?? 1,
-                'username'  => $_SESSION['acf_admin_username'] ?? 'adminacf',
-                'full_name' => $_SESSION['acf_admin_name'] ?? 'Administrator ACF',
-                'role'      => $_SESSION['acf_admin_role'] ?? 'superadmin'
-            ]
+                'id'        => $_SESSION['acf_admin_user_id'],
+                'username'  => $_SESSION['acf_admin_username'],
+                'full_name' => $_SESSION['acf_admin_name'],
+                'role'      => $_SESSION['acf_admin_role']
+            ],
+            'csrf_token' => getCsrfToken()
         ], 'Sesi aktif');
-    } else {
-        jsonSuccess([
-            'authenticated' => false
-        ], 'Tidak ada sesi aktif');
     }
+
+    jsonSuccess([
+        'authenticated' => false
+    ], 'Tidak ada sesi aktif');
 }
 
 // 3. LOGOUT
 if ($method === 'POST' && $action === 'logout') {
+    if (isAdminLoggedIn() && !verifyCsrfToken()) {
+        jsonError('Token keamanan (CSRF) tidak valid.', 403);
+    }
+
     $_SESSION = [];
-    if (ini_get("session.use_cookies")) {
+    if (ini_get('session.use_cookies')) {
         $params = session_get_cookie_params();
-        setcookie(session_name(), '', time() - 42000,
-            $params["path"], $params["domain"],
-            $params["secure"], $params["httponly"]
+        setcookie(
+            session_name(),
+            '',
+            time() - 42000,
+            $params['path'],
+            $params['domain'],
+            $params['secure'],
+            $params['httponly']
         );
     }
     session_destroy();
     jsonSuccess(null, 'Logout berhasil.');
 }
 
-// 4. CHANGE PASSWORD
+// 4. CHANGE PASSWORD (WAJIB LOGIN & CSRF)
 if ($method === 'POST' && $action === 'change_password') {
-    $input = getJsonInput();
-    $username = trim($input['username'] ?? ($_SESSION['acf_admin_username'] ?? 'admin'));
-    $oldPass = trim($input['old_password'] ?? '');
-    $newPass = trim($input['new_password'] ?? '');
+    requireAdminAuth(true);
 
-    if (empty($oldPass) || empty($newPass)) {
+    $input   = getJsonInput();
+    $oldPass = (string)($input['old_password'] ?? '');
+    $newPass = (string)($input['new_password'] ?? '');
+
+    if ($oldPass === '' || $newPass === '') {
         jsonError('Password lama dan password baru wajib diisi.', 422);
     }
-    if (strlen($newPass) < 6) {
-        jsonError('Password baru minimal 6 karakter.', 422);
+    if (strlen($newPass) < 8 || !preg_match('/[A-Za-z]/', $newPass) || !preg_match('/[0-9]/', $newPass)) {
+        jsonError('Password baru minimal 8 karakter dan harus mengandung kombinasi huruf serta angka.', 422);
     }
 
-    $stmt = $db->prepare("SELECT id, password FROM admin_users WHERE username = :u LIMIT 1");
-    $stmt->execute([':u' => $username]);
+    $userId = (int)$_SESSION['acf_admin_user_id'];
+    $stmt = $db->prepare("SELECT id, password FROM admin_users WHERE id = :id LIMIT 1");
+    $stmt->execute([':id' => $userId]);
     $user = $stmt->fetch();
 
-    if (!$user || (!password_verify($oldPass, $user['password']) && $oldPass !== $user['password'])) {
+    if (!$user || !password_verify($oldPass, $user['password'])) {
         jsonError('Password lama salah.', 401);
     }
 
     $newHash = password_hash($newPass, PASSWORD_BCRYPT);
     $upd = $db->prepare("UPDATE admin_users SET password = :p WHERE id = :id");
-    $upd->execute([':p' => $newHash, ':id' => $user['id']]);
+    $upd->execute([':p' => $newHash, ':id' => $userId]);
 
-    jsonSuccess(null, 'Password admin berhasil diperbarui.');
+    session_regenerate_id(true);
+    $_SESSION['acf_csrf_token'] = bin2hex(random_bytes(32));
+
+    jsonSuccess(['csrf_token' => $_SESSION['acf_csrf_token']], 'Password admin berhasil diperbarui.');
 }
 
 jsonError('Endpoint autentikasi tidak valid.', 404);

@@ -1,0 +1,31 @@
+# ==============================================================================
+# ACF EDUHUB — BACKEND API HARDENING (.htaccess)
+# ==============================================================================
+
+Options -Indexes -ExecCGI
+
+# Blokir file kunci / teks / log / config di dalam folder BACKEND
+<FilesMatch "\.(txt|log|ini|sql|env|key|bak|md)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Pastikan header Authorization diteruskan ke PHP
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Blokir metode HTTP berbahaya (TRACE/TRACK)
+    RewriteCond %{REQUEST_METHOD} ^(TRACE|TRACK)$ [NC]
+    RewriteRule .* - [F,L]
+
+    # Blokir akses langsung ke folder config
+    RewriteRule ^config(/|$) - [F,L]
+</IfModule>

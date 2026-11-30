@@ -5,6 +5,34 @@
  */
 
 /**
+ * Derive server-side HMAC secret for signing session tokens.
+ */
+function getSessionSigningSecret() {
+    $envSecret = getenv('APP_SECRET');
+    if (!empty($envSecret)) {
+        return $envSecret;
+    }
+    return hash('sha256', __FILE__ . '|' . (defined('DB_NAME') ? DB_NAME : 'db_acf') . '|' . (getenv('GEMINI_API_KEY') ?: 'acf_eduhub_key'));
+}
+
+function createSignedSessionToken($sessionId) {
+    $sig = hash_hmac('sha256', $sessionId, getSessionSigningSecret());
+    return $sessionId . '.' . $sig;
+}
+
+function verifySignedSessionToken($token) {
+    if (!is_string($token) || strpos($token, '.') === false) {
+        return null;
+    }
+    list($sid, $sig) = explode('.', $token, 2);
+    if (!preg_match('/^[a-zA-Z0-9,-]{16,128}$/', $sid)) {
+        return null;
+    }
+    $expected = hash_hmac('sha256', $sid, getSessionSigningSecret());
+    return hash_equals($expected, $sig) ? $sid : null;
+}
+
+/**
  * Initialize PHP session with hardened cookie parameters.
  */
 function initSecureSession() {
@@ -20,6 +48,21 @@ function initSecureSession() {
 
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
+
+    // Fallback aman untuk dev lintas-port (mis. Live Server) jika cookie belum terkirim:
+    // verifikasi Bearer session token bertanda tangan HMAC sebelum session_start()
+    $cookieName = session_name();
+    if (empty($_COOKIE[$cookieName])) {
+        $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+        if (stripos($authHeader, 'Bearer ') === 0) {
+            $bearerToken = trim(substr($authHeader, 7));
+            $verifiedSid = verifySignedSessionToken($bearerToken);
+            if ($verifiedSid !== null) {
+                ini_set('session.use_strict_mode', '0');
+                session_id($verifiedSid);
+            }
+        }
+    }
 
     session_set_cookie_params([
         'lifetime' => 0,

@@ -17,7 +17,8 @@
 
     // Jika dibuka lewat Live Server (port 5500, 5501, 3000, 5173, dsb) atau file://
     if ((loc.port && loc.port !== '80' && loc.port !== '443') || loc.protocol === 'file:') {
-      return 'http://localhost/Intership-ACF/BACKEND/api';
+      const devHost = (loc.hostname === '127.0.0.1') ? '127.0.0.1' : 'localhost';
+      return `http://${devHost}/Intership-ACF/BACKEND/api`;
     }
 
     // Jika berjalan di Laragon virtual host (*.test atau *.local)
@@ -58,6 +59,10 @@
     }
 
     const csrfToken = sessionStorage.getItem('acf_csrf_token') || localStorage.getItem('acf_csrf_token') || '';
+    const sessionToken = sessionStorage.getItem('acf_session_token') || '';
+    if (sessionToken) {
+      defaultHeaders['Authorization'] = `Bearer ${sessionToken}`;
+    }
     const methodUpper = (options.method || 'GET').toUpperCase();
     if (csrfToken && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(methodUpper)) {
       defaultHeaders['X-CSRF-Token'] = csrfToken;
@@ -115,6 +120,9 @@
             sessionStorage.setItem('acf_csrf_token', res.data.csrf_token);
             localStorage.setItem('acf_csrf_token', res.data.csrf_token);
           }
+          if (res.data.session_token) {
+            sessionStorage.setItem('acf_session_token', res.data.session_token);
+          }
           localStorage.setItem('acf_admin_auth', JSON.stringify(res.data));
         }
         return res;
@@ -123,11 +131,17 @@
       async check() {
         try {
           const res = await apiFetch('auth.php?action=check', { method: 'GET' });
-          if (res.success && res.data && res.data.authenticated && res.data.csrf_token) {
-            sessionStorage.setItem('acf_csrf_token', res.data.csrf_token);
-            localStorage.setItem('acf_csrf_token', res.data.csrf_token);
+          if (res.success && res.data && res.data.authenticated) {
+            if (res.data.csrf_token) {
+              sessionStorage.setItem('acf_csrf_token', res.data.csrf_token);
+              localStorage.setItem('acf_csrf_token', res.data.csrf_token);
+            }
+            if (res.data.session_token) {
+              sessionStorage.setItem('acf_session_token', res.data.session_token);
+            }
           } else {
             sessionStorage.removeItem('acf_csrf_token');
+            sessionStorage.removeItem('acf_session_token');
             localStorage.removeItem('acf_csrf_token');
             localStorage.removeItem('acf_admin_auth');
           }
@@ -147,6 +161,7 @@
           console.log('Logout API warning:', err.message);
         } finally {
           sessionStorage.removeItem('acf_csrf_token');
+          sessionStorage.removeItem('acf_session_token');
           localStorage.removeItem('acf_csrf_token');
           localStorage.removeItem('acf_admin_auth');
         }

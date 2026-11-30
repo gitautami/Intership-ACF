@@ -330,29 +330,29 @@ document.addEventListener('DOMContentLoaded', () => {
         pesan: pesan || '-'
       };
 
-      // Simpan ke database MySQL Backend
-      try {
-        if (window.ACF_API && window.ACF_API.mitra) {
-          await window.ACF_API.mitra.create({
+      // Simpan ke database MySQL Backend & Google Sheets secara bersamaan
+      const dbPromise = (window.ACF_API && window.ACF_API.mitra)
+        ? window.ACF_API.mitra.create({
             namaInstansi,
-            jenisInstansi,
-            kotaInstansi,
+            jenisInstansi: jenisInstansi || '-',
+            kotaInstansi: kotaInstansi || '-',
             namaPIC,
-            jabatanPIC,
-            email: emailPIC,
+            jabatanPIC: jabatanPIC || '-',
+            email: emailPIC || '-',
             noWA,
             fokusProgram: selectedPrograms.join(', ') || '-',
             jenisKemitraan: jenisKemitraan || '-',
             estimasiWaktu: estimasiWaktu || '-',
             pesan: pesan || '-'
-          });
-        }
-      } catch (e) {
-        console.warn('Gagal menyimpan ke admin database:', e);
-      }
+          })
+        : Promise.resolve(null);
 
-      // Kirim ke Google Sheets
-      await kirimKeGoogleSheets(payloadMitra);
+      const sheetsPromise = kirimKeGoogleSheets(payloadMitra);
+
+      const results = await Promise.allSettled([dbPromise, sheetsPromise]);
+      if (results[0].status === 'rejected') {
+        console.warn('Gagal menyimpan data mitra ke database admin:', results[0].reason);
+      }
 
       // Tanggal Submit Real-time
       const tanggalSubmit = new Intl.DateTimeFormat('id-ID', {
@@ -462,27 +462,27 @@ document.addEventListener('DOMContentLoaded', () => {
         motivasi: motivasi || '-'
       };
 
-      // Simpan ke database MySQL Backend
-      try {
-        if (window.ACF_API && window.ACF_API.relawan) {
-          await window.ACF_API.relawan.create({
+      // Simpan ke database MySQL Backend & Google Sheets secara bersamaan
+      const dbPromise = (window.ACF_API && window.ACF_API.relawan)
+        ? window.ACF_API.relawan.create({
             namaLengkap,
-            domisili,
-            profesi,
+            domisili: domisili || '-',
+            profesi: profesi || '-',
             email,
             noWA,
             peranRelawan: selectedRoles.join(', ') || '-',
-            komitmenWaktu,
+            komitmenWaktu: komitmenWaktu || '-',
             keahlianUtama: keahlianUtama || '-',
             motivasi: motivasi || '-'
-          });
-        }
-      } catch (e) {
-        console.warn('Gagal menyimpan ke admin database:', e);
-      }
+          })
+        : Promise.resolve(null);
 
-      // Kirim ke Google Sheets
-      await kirimKeGoogleSheets(payloadRelawan);
+      const sheetsPromise = kirimKeGoogleSheets(payloadRelawan);
+
+      const results = await Promise.allSettled([dbPromise, sheetsPromise]);
+      if (results[0].status === 'rejected') {
+        console.warn('Gagal menyimpan data relawan ke database admin:', results[0].reason);
+      }
 
       // Tanggal Submit Real-time
       const tanggalSubmit = new Intl.DateTimeFormat('id-ID', {

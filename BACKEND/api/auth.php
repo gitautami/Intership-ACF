@@ -92,7 +92,8 @@ if ($method === 'POST' && ($action === 'login' || empty($action))) {
                 'email'     => $user['email'],
                 'role'      => 'superadmin'
             ],
-            'csrf_token' => $_SESSION['acf_csrf_token']
+            'csrf_token' => $_SESSION['acf_csrf_token'],
+            'session_token' => createSignedSessionToken(session_id())
         ], 'Login berhasil. Selamat datang di Admin Portal ACF Eduhub!');
     }
 
@@ -110,7 +111,8 @@ if ($method === 'GET' && $action === 'check') {
                 'full_name' => $_SESSION['acf_admin_name'],
                 'role'      => $_SESSION['acf_admin_role']
             ],
-            'csrf_token' => getCsrfToken()
+            'csrf_token' => getCsrfToken(),
+            'session_token' => createSignedSessionToken(session_id())
         ], 'Sesi aktif');
     }
 
@@ -173,7 +175,10 @@ if ($method === 'POST' && $action === 'change_password') {
     session_regenerate_id(true);
     $_SESSION['acf_csrf_token'] = bin2hex(random_bytes(32));
 
-    jsonSuccess(['csrf_token' => $_SESSION['acf_csrf_token']], 'Password admin berhasil diperbarui.');
+    jsonSuccess([
+        'csrf_token' => $_SESSION['acf_csrf_token'],
+        'session_token' => createSignedSessionToken(session_id())
+    ], 'Password admin berhasil diperbarui.');
 }
 
 jsonError('Endpoint autentikasi tidak valid.', 404);

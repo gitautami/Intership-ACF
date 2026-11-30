@@ -162,7 +162,9 @@
 
   // DOM Elements - Top Dual Switcher
   const btnNavForms = document.getElementById('btnNavForms');
+  const badgeNavFormsCount = document.getElementById('badgeNavFormsCount');
   const btnNavArticles = document.getElementById('btnNavArticles');
+  const badgeNavArticlesCount = document.getElementById('badgeNavArticlesCount');
   const viewDashboardForms = document.getElementById('viewDashboardForms');
   const viewDashboardArticles = document.getElementById('viewDashboardArticles');
 
@@ -594,10 +596,12 @@
   const toastContainer = document.getElementById('toastContainer');
 
   // Initialize lifecycle safely (handles both fast-load & deferred execution)
-  function initApp() {
-    initAuth();
-    loadAllData();
+  async function initApp() {
     setupEventListeners();
+    const isAuthenticated = await initAuth();
+    if (isAuthenticated) {
+      loadAllData();
+    }
   }
 
   if (document.readyState === 'loading') {
@@ -610,20 +614,28 @@
      1. AUTHENTICATION & DASHBOARD SWITCHER
      =================================================== */
   async function initAuth() {
+    // Tampilkan dashboard langsung sementara memverifikasi sesi ke server jika flag sesi aktif
+    const hadSession = sessionStorage.getItem('acf_admin_session') === 'active';
+    if (hadSession) {
+      showDashboard();
+    }
+
     try {
       if (window.ACF_API && window.ACF_API.auth) {
         const res = await window.ACF_API.auth.check();
         if (res && res.success && res.data && res.data.authenticated) {
           sessionStorage.setItem('acf_admin_session', 'active');
           showDashboard();
-          return;
+          return true;
         }
       }
     } catch (err) {
       console.warn('Auth check error:', err);
     }
+
     sessionStorage.removeItem('acf_admin_session');
     showLogin();
+    return false;
   }
 
   function showLogin() {
@@ -1341,6 +1353,9 @@
       renderCategorySelects();
       renderAll();
 
+      // Sinkronkan data form mitra & relawan yang mungkin masuk lewat Spreadsheet secara background
+      syncFromSpreadsheet(true);
+
     } catch (err) {
       console.error('Error loading data:', err);
       dataMitra = [];
@@ -1401,11 +1416,13 @@
 
     if (badgeTabMitra) badgeTabMitra.textContent = totalMitra;
     if (badgeTabRelawan) badgeTabRelawan.textContent = totalRelawan;
+    if (badgeNavFormsCount) badgeNavFormsCount.textContent = totalAll;
 
     // Articles Metrics
     const publishedArticlesCount = dataArticles.filter(art => (art.status || 'Terbit') !== 'Draf').length;
     if (countArticlesPublished) countArticlesPublished.textContent = publishedArticlesCount;
     if (countArticleCategories) countArticleCategories.textContent = dataCategories.length;
+    if (badgeNavArticlesCount) badgeNavArticlesCount.textContent = dataArticles.length;
   }
 
   function getBadgeClass(status) {
@@ -3405,13 +3422,18 @@
   /* ===================================================
      7. SPREADSHEET SYNC
      =================================================== */
-  async function syncFromSpreadsheet() {
-    if (!btnSyncSpreadsheet) return;
-    btnSyncSpreadsheet.classList.add('spinning');
-    btnSyncSpreadsheet.disabled = true;
+  async function syncFromSpreadsheet(silent = false) {
+    const isSilent = silent === true;
+    if (!isSilent && btnSyncSpreadsheet) {
+      btnSyncSpreadsheet.classList.add('spinning');
+      btnSyncSpreadsheet.disabled = true;
+    }
+
+    const normKey = (a, b, c) =>
+      `${String(a || '').toLowerCase().trim()}|${String(b || '').toLowerCase().trim()}|${String(c || '').replace(/\D/g, '')}`;
 
     try {
-      showToast('Menghubungi Google Apps Script...', 'info');
+      if (!isSilent) showToast('Menghubungi Google Apps Script...', 'info');
 
       const response = await fetch(APPS_SCRIPT_URL + '?action=getData', {
         method: 'GET',
@@ -3421,26 +3443,103 @@
       if (response.ok) {
         const resJson = await response.json();
         if (resJson && resJson.status === 'success') {
+          let addedCount = 0;
+
+          // 1. Sinkronkan data Mitra dari Spreadsheet ke MySQL & memori
           if (Array.isArray(resJson.mitra) && resJson.mitra.length > 0) {
-            dataMitra = resJson.mitra;
+            const existingKeys = new Set(
+              dataMitra.map(m => normKey(m.namaInstansi, m.email, m.noWA))
+            );
+            for (const raw of resJson.mitra) {
+              if (!raw || isMockItem(raw)) continue;
+              const normalized = {
+                namaInstansi: raw.namaInstansi || raw.nama_instansi || '-',
+                jenisInstansi: raw.jenisInstansi || raw.jenis_instansi || '-',
+                kotaInstansi: raw.kotaInstansi || raw.kota_instansi || '-',
+                namaPIC: raw.namaPIC || raw.nama_pic || '-',
+                jabatanPIC: raw.jabatanPIC || raw.jabatan_pic || '-',
+                email: raw.email || raw.emailPIC || '-',
+                noWA: raw.noWA || raw.no_wa || '-',
+                fokusProgram: raw.fokusProgram || raw.fokus_program || '-',
+                jenisKemitraan: raw.jenisKemitraan || raw.jenis_kemitraan || '-',
+                estimasiWaktu: raw.estimasiWaktu || raw.estimasi_waktu || '-',
+                pesan: raw.pesan || '-',
+                status: raw.status || 'Menunggu',
+                timestamp: raw.timestamp || ''
+              };
+              const k = normKey(normalized.namaInstansi, normalized.email, normalized.noWA);
+              if (!existingKeys.has(k) && normalized.namaInstansi !== '-' && normalized.namaPIC !== '-') {
+                existingKeys.add(k);
+                if (window.ACF_API && window.ACF_API.mitra) {
+                  try {
+                    const created = await window.ACF_API.mitra.create(normalized);
+                    if (created && created.id) normalized.id = created.id;
+                  } catch (_) { }
+                }
+                dataMitra.unshift(normalized);
+                addedCount++;
+              }
+            }
           }
+
+          // 2. Sinkronkan data Relawan dari Spreadsheet ke MySQL & memori
           if (Array.isArray(resJson.relawan) && resJson.relawan.length > 0) {
-            dataRelawan = resJson.relawan;
+            const existingKeys = new Set(
+              dataRelawan.map(r => normKey(r.namaLengkap, r.email, r.noWA))
+            );
+            for (const raw of resJson.relawan) {
+              if (!raw || isMockItem(raw)) continue;
+              const normalized = {
+                namaLengkap: raw.namaLengkap || raw.namaRelawan || raw.nama_lengkap || '-',
+                email: raw.email || raw.emailRelawan || '-',
+                noWA: raw.noWA || raw.noWARelawan || raw.no_wa || '-',
+                domisili: raw.domisili || raw.domisiliRelawan || '-',
+                profesi: raw.profesi || raw.profesiRelawan || '-',
+                peranRelawan: raw.peranRelawan || raw.peran_relawan || '-',
+                komitmenWaktu: raw.komitmenWaktu || raw.komitmen_waktu || '-',
+                keahlianUtama: raw.keahlianUtama || raw.keahlian_utama || '-',
+                motivasi: raw.motivasi || raw.motivasiRelawan || '-',
+                status: raw.status || 'Menunggu',
+                timestamp: raw.timestamp || ''
+              };
+              const k = normKey(normalized.namaLengkap, normalized.email, normalized.noWA);
+              if (!existingKeys.has(k) && normalized.namaLengkap !== '-' && normalized.email !== '-') {
+                existingKeys.add(k);
+                if (window.ACF_API && window.ACF_API.relawan) {
+                  try {
+                    const created = await window.ACF_API.relawan.create(normalized);
+                    if (created && created.id) normalized.id = created.id;
+                  } catch (_) { }
+                }
+                dataRelawan.unshift(normalized);
+                addedCount++;
+              }
+            }
           }
+
           renderAll();
-          showToast('Data berhasil disinkronkan dari Google Spreadsheet!', 'success');
-        } else {
+          if (!isSilent) {
+            showToast(
+              addedCount > 0
+                ? `${addedCount} data baru dari Google Spreadsheet berhasil disinkronkan!`
+                : 'Data sudah sinkron dengan Google Spreadsheet.',
+              'success'
+            );
+          }
+        } else if (!isSilent) {
           showToast('Spreadsheet aktif. Data dashboard siap digunakan.', 'info');
         }
-      } else {
+      } else if (!isSilent) {
         showToast('Koneksi normal. Menggunakan database lokal.', 'info');
       }
     } catch (err) {
       console.warn('Sync note:', err);
-      showToast('Koneksi online selesai. Data dashboard siap.', 'success');
+      if (!isSilent) showToast('Koneksi online selesai. Data dashboard siap.', 'success');
     } finally {
-      btnSyncSpreadsheet.classList.remove('spinning');
-      btnSyncSpreadsheet.disabled = false;
+      if (!isSilent && btnSyncSpreadsheet) {
+        btnSyncSpreadsheet.classList.remove('spinning');
+        btnSyncSpreadsheet.disabled = false;
+      }
       renderAll();
     }
   }

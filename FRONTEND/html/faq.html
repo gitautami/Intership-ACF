@@ -324,86 +324,76 @@
       flex: 1;
     }
 
-    /* FAQ CTA SUPPORT BOX */
+    /* FAQ CTA SUPPORT BOX (Horizontal Banner Bar style seperti Gambar 2) */
     .faq-cta-box {
-      margin-top: 55px;
-      background: linear-gradient(135deg, #4A0E52 0%, #7D2280 50%, #2D0A38 100%);
-      border-radius: 26px;
-      padding: 48px 36px;
-      text-align: center;
+      margin: 48px auto 0;
+      width: 100%;
+      max-width: 860px;
+      background: linear-gradient(135deg, #7D2280 0%, #5B145E 100%);
+      border-radius: 16px;
+      padding: 20px 32px;
+      text-align: left;
       color: #FFFFFF;
-      box-shadow: 0 18px 45px rgba(74, 14, 82, 0.28), 0 0 0 1px rgba(245, 166, 35, 0.25);
+      box-shadow: 0 8px 24px rgba(125, 34, 128, 0.22);
       position: relative;
       overflow: hidden;
+      box-sizing: border-box;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .faq-cta-box:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 32px rgba(125, 34, 128, 0.32);
+      filter: brightness(1.02);
     }
     .faq-cta-orb {
-      position: absolute;
-      border-radius: 50%;
-      pointer-events: none;
-      filter: blur(55px);
-      z-index: 1;
-      opacity: 0.6;
-      animation: faqOrbDrift 7s ease-in-out infinite alternate;
-    }
-    .faq-cta-orb-1 {
-      width: 240px;
-      height: 240px;
-      background: radial-gradient(circle, rgba(245, 166, 35, 0.45) 0%, transparent 70%);
-      top: -60px;
-      right: -30px;
-    }
-    .faq-cta-orb-2 {
-      width: 280px;
-      height: 280px;
-      background: radial-gradient(circle, rgba(168, 85, 247, 0.45) 0%, transparent 70%);
-      bottom: -80px;
-      left: -40px;
-    }
-    @keyframes faqOrbDrift {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(-22px, 18px) scale(1.12); }
+      display: none;
     }
     .faq-cta-content {
       position: relative;
       z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .faq-cta-left {
+      flex: 1;
+      min-width: 0;
     }
     .faq-cta-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 16px;
+      gap: 6px;
+      padding: 3px 11px;
       border-radius: 999px;
-      background: rgba(245, 166, 35, 0.16);
-      border: 1px solid rgba(245, 166, 35, 0.35);
+      background: rgba(245, 166, 35, 0.18);
+      border: 1px solid rgba(245, 166, 35, 0.4);
       color: #FDE68A;
-      font-size: 0.78rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       text-transform: uppercase;
-      margin-bottom: 16px;
-      backdrop-filter: blur(8px);
+      margin-bottom: 6px;
     }
     .faq-cta-title {
-      font-size: clamp(1.6rem, 3.2vw, 2.1rem);
-      font-weight: 800;
+      font-size: clamp(1.08rem, 2vw, 1.32rem);
+      font-weight: 700;
       color: #FFFFFF !important;
-      margin-bottom: 14px;
-      letter-spacing: -0.3px;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+      margin: 0 0 4px 0;
+      letter-spacing: -0.2px;
+      line-height: 1.3;
     }
     .faq-cta-desc {
-      font-size: 1.05rem;
-      color: rgba(255, 255, 255, 0.94);
-      max-width: 650px;
-      margin: 0 auto 28px;
-      line-height: 1.65;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.92);
+      margin: 0;
+      line-height: 1.5;
     }
     .faq-cta-phone-link {
       color: #FDE68A;
-      font-weight: 800;
+      font-weight: 700;
       text-decoration: underline;
-      text-underline-offset: 4px;
+      text-underline-offset: 3px;
       transition: color 0.2s ease;
     }
     .faq-cta-phone-link:hover {
@@ -411,30 +401,31 @@
     }
     .faq-cta-actions {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 14px;
+      align-items: center;
+      flex-shrink: 0;
     }
     .btn-faq-action {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 14px 34px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 1.02rem;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 26px;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 0.9rem;
       text-decoration: none;
-      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .btn-faq-wa {
-      background: linear-gradient(135deg, #25D366 0%, #1EBE5D 100%);
+      background: linear-gradient(135deg, #F5A623 0%, #E09112 100%);
       color: #FFFFFF;
-      box-shadow: 0 8px 24px rgba(37, 211, 102, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      box-shadow: 0 4px 15px rgba(245, 166, 35, 0.45);
     }
     .btn-faq-wa:hover {
-      transform: translateY(-3px) scale(1.02);
-      box-shadow: 0 12px 30px rgba(37, 211, 102, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-      background: linear-gradient(135deg, #29e26e 0%, #22c963 100%);
+      background: linear-gradient(135deg, #FFB43A 0%, #EA9A1A 100%);
+      transform: scale(1.04);
+      box-shadow: 0 6px 20px rgba(245, 166, 35, 0.55);
       color: #FFFFFF;
     }
 
@@ -464,14 +455,22 @@
         font-size: 0.9rem;
       }
       .faq-cta-box {
-        padding: 34px 20px;
+        padding: 18px 20px;
+        border-radius: 14px;
+      }
+      .faq-cta-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
       }
       .faq-cta-actions {
-        flex-direction: column;
+        width: 100%;
       }
       .btn-faq-action {
         width: 100%;
         justify-content: center;
+        padding: 10px 20px;
+        font-size: 0.86rem;
       }
     }
   </style>
@@ -1065,18 +1064,20 @@
           <div class="faq-cta-orb faq-cta-orb-2"></div>
 
           <div class="faq-cta-content">
-            <div class="faq-cta-badge">
-              <span>Layanan Bantuan & Informasi</span>
-            </div>
+            <div class="faq-cta-left">
+              <div class="faq-cta-badge">
+                <span>Layanan Bantuan & Informasi</span>
+              </div>
 
-            <h3 class="faq-cta-title">Masih Ada Pertanyaan?</h3>
-            <p class="faq-cta-desc">
-              Hubungi kami lewat WhatsApp di <a href="https://wa.me/6285179797661" target="_blank" rel="noopener noreferrer" class="faq-cta-phone-link">0851-7979-7661</a>, atau lewat media sosial kami.
-            </p>
+              <h3 class="faq-cta-title">Masih Ada Pertanyaan?</h3>
+              <p class="faq-cta-desc">
+                Hubungi kami lewat WhatsApp di <a href="https://wa.me/6285179797661" target="_blank" rel="noopener noreferrer" class="faq-cta-phone-link">0851-7979-7661</a>, atau lewat media sosial kami.
+              </p>
+            </div>
 
             <div class="faq-cta-actions">
               <a href="https://wa.me/6285179797661" target="_blank" rel="noopener noreferrer" class="btn-faq-action btn-faq-wa" title="Hubungi Kami via WhatsApp">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm.01 1.67c4.54 0 8.24 3.7 8.24 8.24 0 2.2-.86 4.27-2.42 5.82a8.18 8.18 0 01-5.82 2.42c-1.44 0-2.85-.38-4.09-1.1l-.29-.17-3.05.8.82-2.97-.19-.3a8.182 8.182 0 01-1.25-4.5c0-4.54 3.7-8.24 8.24-8.24zm4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.24-.75-.67-1.25-1.49-1.4-1.74-.14-.25-.02-.39.11-.51.11-.11.25-.29.37-.43.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.84-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07s.89 2.4 1.01 2.57c.13.17 1.76 2.68 4.25 3.76.59.26 1.06.41 1.42.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.23-.17-.48-.3z"/></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm.01 1.67c4.54 0 8.24 3.7 8.24 8.24 0 2.2-.86 4.27-2.42 5.82a8.18 8.18 0 01-5.82 2.42c-1.44 0-2.85-.38-4.09-1.1l-.29-.17-3.05.8.82-2.97-.19-.3a8.182 8.182 0 01-1.25-4.5c0-4.54 3.7-8.24 8.24-8.24zm4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.24-.75-.67-1.25-1.49-1.4-1.74-.14-.25-.02-.39.11-.51.11-.11.25-.29.37-.43.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.84-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07s.89 2.4 1.01 2.57c.13.17 1.76 2.68 4.25 3.76.59.26 1.06.41 1.42.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.23-.17-.48-.3z"/></svg>
                 <span>Hubungi via WhatsApp</span>
               </a>
             </div>

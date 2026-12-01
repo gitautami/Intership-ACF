@@ -65,14 +65,14 @@
 }
 
 .nav-container {
-    max-width: 1240px;
+    max-width: 1280px;
     height: 100%;
     margin: 0 auto;
     padding: 0 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 14px;
 }
 
 /* Brand Logo (Tata letak persis asli & stabil) */
@@ -150,8 +150,8 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 13px;
-    font-size: 0.9rem;
+    padding: 8px 12px;
+    font-size: 0.88rem;
     font-weight: 600;
     color: var(--nav-text-body);
     text-decoration: none;
@@ -160,6 +160,7 @@
     background: transparent;
     cursor: pointer;
     font-family: inherit;
+    white-space: nowrap;
     transition: var(--transition-nav);
 }
 
@@ -180,6 +181,7 @@
     stroke: currentColor;
     stroke-width: 2.5;
     fill: none;
+    flex-shrink: 0;
     transition: transform 0.25s ease;
     opacity: 0.7;
 }
@@ -284,6 +286,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    flex-shrink: 0;
 }
 
 /* Salurkan Donasi Button */
@@ -971,6 +974,36 @@ body.sidebar-open {
 /* =============================================
    5. RESPONSIVE MEDIA QUERIES (MOBILE OPTIMIZED)
    ============================================= */
+@media (max-width: 1220px) and (min-width: 1025px) {
+    .nav-container {
+        padding: 0 16px;
+        gap: 10px;
+    }
+
+    .brand-logo-img {
+        height: 50px;
+    }
+
+    .desktop-nav-menu {
+        gap: 2px;
+    }
+
+    .nav-link {
+        padding: 7px 9px;
+        font-size: 0.82rem;
+        gap: 4px;
+    }
+
+    .nav-actions {
+        gap: 8px;
+    }
+
+    .btn-donasi {
+        padding: 8px 14px;
+        font-size: 0.82rem;
+    }
+}
+
 @media (max-width: 1024px) {
     .desktop-nav-menu {
         display: none;

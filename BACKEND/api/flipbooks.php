@@ -105,8 +105,11 @@ if ($method === 'GET') {
         jsonSuccess($activeDoc ?: null, $activeDoc ? 'Flipbook aktif ditemukan' : 'Tidak ada flipbook aktif untuk halaman ini');
     }
 
-    // C. Admin List
-    requireAdminAuth(false);
+    // C. List Flipbooks (Publik boleh mengambil list yang statusnya 'Aktif' untuk halaman Publikasi)
+    $isPublicActiveList = !empty($status) && strcasecmp($status, 'Aktif') === 0;
+    if (!$isPublicActiveList) {
+        requireAdminAuth(false);
+    }
     $where = [];
     $params = [];
 

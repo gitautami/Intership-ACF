@@ -4,7 +4,7 @@
  */
 
 // ==============================================================================
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyBPKjNYHI1M3NifBOQJnH2Rjt_HUzxyZroYxLb2iPt7XMp72leWUjVtDACrqlxfadT/exec';
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxHogNgF83p0j_yoCfs81vGq5quUcry2oyUyJDZvEv_Ce69xq2tCetHze7MS29NKw__oQ/exec';
 
 document.addEventListener('DOMContentLoaded', () => {
 

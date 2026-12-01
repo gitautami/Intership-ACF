@@ -3575,14 +3575,22 @@
               const k = normKey(normalized.namaInstansi, normalized.email, normalized.noWA);
               if (!existingKeys.has(k) && normalized.namaInstansi !== '-' && normalized.namaPIC !== '-') {
                 existingKeys.add(k);
+                let savedToDb = false;
                 if (window.ACF_API && window.ACF_API.mitra) {
                   try {
                     const created = await window.ACF_API.mitra.create(normalized);
-                    if (created && created.id) normalized.id = created.id;
-                  } catch (_) { }
+                    if (created && created.id) {
+                      normalized.id = created.id;
+                      savedToDb = true;
+                    }
+                  } catch (err) {
+                    console.warn('Gagal menyimpan data mitra dari Spreadsheet ke MySQL:', err);
+                  }
                 }
-                dataMitra.unshift(normalized);
-                addedCount++;
+                if (savedToDb) {
+                  dataMitra.unshift(normalized);
+                  addedCount++;
+                }
               }
             }
           }
@@ -3610,14 +3618,22 @@
               const k = normKey(normalized.namaLengkap, normalized.email, normalized.noWA);
               if (!existingKeys.has(k) && normalized.namaLengkap !== '-' && normalized.email !== '-') {
                 existingKeys.add(k);
+                let savedToDb = false;
                 if (window.ACF_API && window.ACF_API.relawan) {
                   try {
                     const created = await window.ACF_API.relawan.create(normalized);
-                    if (created && created.id) normalized.id = created.id;
-                  } catch (_) { }
+                    if (created && created.id) {
+                      normalized.id = created.id;
+                      savedToDb = true;
+                    }
+                  } catch (err) {
+                    console.warn('Gagal menyimpan data relawan dari Spreadsheet ke MySQL:', err);
+                  }
                 }
-                dataRelawan.unshift(normalized);
-                addedCount++;
+                if (savedToDb) {
+                  dataRelawan.unshift(normalized);
+                  addedCount++;
+                }
               }
             }
           }

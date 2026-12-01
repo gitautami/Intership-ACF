@@ -4705,7 +4705,7 @@
       const coverThumbHtml = hasCover
         ? `<img src="${escapeHTML(item.cover_url)}" alt="Sampul" style="width: 100%; height: 100%; object-fit: cover; display: block;">`
         : `
-          <div class="admin-flipbook-thumb-fallback" style="width: 100%; height: 100%; background: linear-gradient(135deg, #7D2280 0%, #9B389E 100%); display: flex; align-items: center; justify-content: center; color: white;">
+          <div class="admin-flipbook-thumb-fallback" style="width: 100%; height: 100%; background: #7D2280; display: flex; align-items: center; justify-content: center; color: white;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 22px; height: 22px;">
               <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>

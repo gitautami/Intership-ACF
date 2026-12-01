@@ -231,7 +231,7 @@ body {
 .btn-admin-primary {
   width: 100%;
   padding: 12px 20px;
-  background: linear-gradient(135deg, var(--admin-purple) 0%, var(--admin-purple-dark) 100%);
+  background: #7D2280;
   color: #FFFFFF;
   border: none;
   border-radius: var(--radius-sm);
@@ -339,7 +339,7 @@ body {
   font-weight: 600;
   font-size: 0.92rem;
   color: #FFFFFF;
-  background: linear-gradient(135deg, #7D2280 0%, #E68A00 100%);
+  background: #7D2280;
   padding: 8px 18px;
   border-radius: 9999px;
   border: none;
@@ -349,7 +349,7 @@ body {
 }
 
 .admin-page-badge:hover {
-  background: linear-gradient(135deg, #9333EA 0%, #F5A623 100%);
+  background: #7D2280;
   box-shadow: 0 6px 16px rgba(125, 34, 128, 0.35);
   transform: translateY(-1px);
 }
@@ -401,7 +401,7 @@ body {
 }
 
 .admin-nav-tab.active {
-  background: linear-gradient(135deg, #7D2280 0%, #9333EA 100%);
+  background: #631766;
   color: #FFFFFF;
   box-shadow: 0 4px 12px rgba(125, 34, 128, 0.25);
 }
@@ -598,7 +598,7 @@ body {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--admin-purple), var(--admin-gold));
+  background: #7D2280;
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -646,7 +646,7 @@ body {
 }
 
 .btn-topbar-web {
-  background: linear-gradient(135deg, #F5A623 0%, #D97706 100%);
+  background: #F5A623;
   border: none;
   color: #FFFFFF !important;
   font-weight: 600;
@@ -655,7 +655,7 @@ body {
 }
 
 .btn-topbar-web:hover {
-  background: linear-gradient(135deg, #FBBF24 0%, #F5A623 100%);
+  background: #D97706;
   color: #FFFFFF !important;
   box-shadow: 0 4px 14px rgba(245, 166, 35, 0.4);
   transform: translateY(-1px);
@@ -785,7 +785,7 @@ body {
 }
 
 .btn-create-article {
-  background: linear-gradient(135deg, #7D2280 0%, #E68A00 100%);
+  background: #7D2280;
   color: #FFFFFF;
   border: none;
   font-size: 0.83rem;
@@ -796,7 +796,7 @@ body {
 }
 
 .btn-create-article:hover {
-  background: linear-gradient(135deg, #9333EA 0%, #F5A623 100%);
+  background: #7D2280;
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(125, 34, 128, 0.35);
 }
@@ -982,7 +982,7 @@ body {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  background: linear-gradient(90deg, rgba(125, 34, 128, 0.03) 0%, rgba(245, 166, 35, 0.04) 100%);
+  background: #FAF5FF;
   border-bottom: 1.5px solid #EDE9FE;
 }
 
@@ -1057,7 +1057,8 @@ body {
 #filterProgramCategory.select-filter,
 #filterFlipbookHalaman.select-filter {
   background-color: #7D2280;
-  background-image: linear-gradient(135deg, #7D2280 0%, #5B135E 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-color: #7D2280;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat, no-repeat;
   background-position: center, right 12px center;
   appearance: none;
@@ -1072,7 +1073,8 @@ body {
 #filterCategoryArticle.select-filter:hover,
 #filterProgramCategory.select-filter:hover,
 #filterFlipbookHalaman.select-filter:hover {
-  background-image: linear-gradient(135deg, #9333EA 0%, #7D2280 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-color: #7D2280;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   transform: translateY(-1px);
   box-shadow: 0 4px 14px rgba(125, 34, 128, 0.35);
 }
@@ -1097,7 +1099,8 @@ body {
 #filterProgramStatus.select-filter,
 #filterFlipbookStatus.select-filter {
   background-color: #F5A623;
-  background-image: linear-gradient(135deg, #F5A623 0%, #D97706 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-color: #F5A623;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat, no-repeat;
   background-position: center, right 12px center;
   appearance: none;
@@ -1112,7 +1115,8 @@ body {
 #filterStatusArticle.select-filter:hover,
 #filterProgramStatus.select-filter:hover,
 #filterFlipbookStatus.select-filter:hover {
-  background-image: linear-gradient(135deg, #FBBF24 0%, #F5A623 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-color: #F5A623;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   transform: translateY(-1px);
   box-shadow: 0 4px 14px rgba(245, 166, 35, 0.35);
 }
@@ -1134,7 +1138,7 @@ body {
 
 /* 3. Tombol Kelola Kategori di Toolbar: Solid Ungu Logo ACF */
 #btnToolbarManageCategories {
-  background: linear-gradient(135deg, #7D2280 0%, #5B135E 100%);
+  background: #7D2280;
   border: none;
   color: #FFFFFF;
   font-weight: 600;
@@ -1153,7 +1157,7 @@ body {
 }
 
 #btnToolbarManageCategories:hover {
-  background: linear-gradient(135deg, #9333EA 0%, #7D2280 100%);
+  background: #631766;
   color: #FFFFFF;
   transform: translateY(-1px);
   box-shadow: 0 4px 14px rgba(125, 34, 128, 0.35);
@@ -1722,7 +1726,7 @@ body {
   justify-content: space-between;
   padding: 12px 18px;
   margin-bottom: 20px;
-  background: linear-gradient(135deg, #FAF5FF 0%, #F3E8FF 100%);
+  background: #FAF5FF;
   border: 1px solid #D8B4FE;
   border-left: 5px solid #7D2280;
   border-radius: 10px;
@@ -1851,7 +1855,7 @@ body {
   width: 36px;
   height: 36px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #7D2280 0%, #A855F7 100%);
+  background: #7D2280;
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -1861,7 +1865,7 @@ body {
 }
 
 .wp-gb-btn-add-block {
-  background: linear-gradient(135deg, #7D2280 0%, #9C27B0 100%);
+  background: #7D2280;
   color: #FFFFFF;
   border: none;
   border-radius: 6px;
@@ -1877,7 +1881,7 @@ body {
 }
 
 .wp-gb-btn-add-block:hover, .wp-gb-btn-add-block.active {
-  background: linear-gradient(135deg, #661869 0%, #8E24AA 100%);
+  background: #631766;
   box-shadow: 0 4px 12px rgba(125, 34, 128, 0.4);
   transform: translateY(-1px);
 }
@@ -1986,7 +1990,7 @@ body {
 }
 
 .wp-gb-btn-publish {
-  background: linear-gradient(135deg, #7D2280 0%, #9C27B0 100%);
+  background: #7D2280;
   border: none;
   color: #FFFFFF;
   font-weight: 700;
@@ -1999,7 +2003,7 @@ body {
 }
 
 .wp-gb-btn-publish:hover {
-  background: linear-gradient(135deg, #661869 0%, #8E24AA 100%);
+  background: #631766;
   box-shadow: 0 5px 16px rgba(125, 34, 128, 0.45);
   transform: translateY(-1px);
 }
@@ -2677,7 +2681,7 @@ p.has-drop-cap::first-letter {
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #7D2280 0%, #9C27B0 100%);
+  background: #7D2280;
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -3038,7 +3042,7 @@ body.modal-open {
   padding: 14px 18px 16px;
   border-radius: 14px;
   /* Warna Ungu Logo ACF: #7D2280 ke #5B135E */
-  background: linear-gradient(135deg, #7D2280 0%, #5B135E 100%);
+  background: #7D2280;
   color: #FFFFFF;
   font-size: 0.9rem;
   font-weight: 500;
@@ -3133,7 +3137,7 @@ body.modal-open {
   bottom: 0;
   left: 0;
   height: 3px;
-  background: linear-gradient(90deg, #F5A623 0%, #FFD166 100%);
+  background: #F5A623;
   width: 100%;
   animation: toastProgressBar var(--toast-duration, 3500ms) linear forwards;
 }
@@ -3153,7 +3157,7 @@ body.modal-open {
 
 /* Toast Color Themes — Harmonized with ACF Purple (#7D2280) */
 .admin-toast.toast-success {
-  background: linear-gradient(135deg, #7D2280 0%, #5B135E 100%);
+  background: #7D2280;
   border-left: 5px solid #F5A623; /* Aksen Gold khas logo ACF */
 }
 .admin-toast.toast-success .toast-icon {
@@ -3163,7 +3167,7 @@ body.modal-open {
 }
 
 .admin-toast.toast-info {
-  background: linear-gradient(135deg, #8A2A8E 0%, #68176B 100%);
+  background: #631766;
   border-left: 5px solid #C084FC; /* Ungu Muda Harmonis */
 }
 .admin-toast.toast-info .toast-icon {
@@ -3173,7 +3177,7 @@ body.modal-open {
 }
 
 .admin-toast.toast-warning {
-  background: linear-gradient(135deg, #731F76 0%, #541157 100%);
+  background: #7D2280;
   border-left: 5px solid #F59E0B;
 }
 .admin-toast.toast-warning .toast-icon {
@@ -3184,7 +3188,7 @@ body.modal-open {
 
 .admin-toast.toast-error,
 .admin-toast.toast-danger {
-  background: linear-gradient(135deg, #6B166D 0%, #4D0E50 100%);
+  background: #631766;
   border-left: 5px solid #EF4444;
 }
 .admin-toast.toast-error .toast-icon,
@@ -3414,7 +3418,7 @@ body.modal-open {
 }
 
 .btn-sheets-dropdown {
-  background: linear-gradient(135deg, #7D2280 0%, #5B135E 100%);
+  background: #7D2280;
   border: none;
   color: #FFFFFF !important;
   font-weight: 600;
@@ -3428,7 +3432,7 @@ body.modal-open {
 
 .btn-sheets-dropdown:hover,
 .admin-dropdown-wrap.active .btn-sheets-dropdown {
-  background: linear-gradient(135deg, #9333EA 0%, #7D2280 100%);
+  background: #631766;
   color: #FFFFFF !important;
   box-shadow: 0 4px 14px rgba(125, 34, 128, 0.4);
   transform: translateY(-1px);
@@ -3639,7 +3643,7 @@ body.modal-open {
 }
 
 .btn-sheet-header-btn {
-  background: linear-gradient(135deg, #7D2280 0%, #5B135E 100%);
+  background: #7D2280;
   border: none;
   color: #FFFFFF !important;
   font-weight: 600;
@@ -3648,7 +3652,7 @@ body.modal-open {
 }
 
 .btn-sheet-header-btn:hover {
-  background: linear-gradient(135deg, #9333EA 0%, #7D2280 100%);
+  background: #631766;
   color: #FFFFFF !important;
   transform: translateY(-1px);
   box-shadow: 0 4px 14px rgba(125, 34, 128, 0.4);
@@ -3660,7 +3664,7 @@ body.modal-open {
 }
 
 .btn-kabar-header-btn {
-  background: linear-gradient(135deg, #F5A623 0%, #D97706 100%);
+  background: #F5A623;
   border: none;
   color: #FFFFFF !important;
   font-weight: 600;
@@ -3669,7 +3673,7 @@ body.modal-open {
 }
 
 .btn-kabar-header-btn:hover {
-  background: linear-gradient(135deg, #FBBF24 0%, #F5A623 100%);
+  background: #D97706;
   color: #FFFFFF !important;
   transform: translateY(-1px);
   box-shadow: 0 4px 14px rgba(245, 166, 35, 0.4);
@@ -3681,7 +3685,7 @@ body.modal-open {
 }
 
 .btn-cat-header-btn {
-  background: linear-gradient(135deg, #7D2280 0%, #5B135E 100%);
+  background: #7D2280;
   border: none;
   color: #FFFFFF !important;
   font-weight: 600;
@@ -3690,7 +3694,7 @@ body.modal-open {
 }
 
 .btn-cat-header-btn:hover {
-  background: linear-gradient(135deg, #9333EA 0%, #7D2280 100%);
+  background: #631766;
   color: #FFFFFF !important;
   transform: translateY(-1px);
   box-shadow: 0 4px 14px rgba(125, 34, 128, 0.4);
@@ -3702,7 +3706,7 @@ body.modal-open {
 }
 
 .btn-wp-header-btn {
-  background: linear-gradient(135deg, #F5A623 0%, #D97706 100%);
+  background: #F5A623;
   border: none;
   color: #FFFFFF !important;
   font-weight: 600;
@@ -3711,7 +3715,7 @@ body.modal-open {
 }
 
 .btn-wp-header-btn:hover {
-  background: linear-gradient(135deg, #FBBF24 0%, #F5A623 100%);
+  background: #D97706;
   color: #FFFFFF !important;
   transform: translateY(-1px);
   box-shadow: 0 4px 14px rgba(245, 166, 35, 0.4);
@@ -4025,23 +4029,23 @@ body.modal-open {
 
 /* Tombol Buka Spreadsheet Mitra: Gradien Ungu Logo ACF */
 .btn-sheet-open-mitra {
-  background: linear-gradient(135deg, #7D2280 0%, #5B135E 100%);
+  background: #7D2280;
 }
 
 .btn-sheet-open-mitra:hover {
-  background: linear-gradient(135deg, #9B389E 0%, #7D2280 100%);
+  background: #631766;
   transform: translateY(-1px);
   box-shadow: 0 4px 14px rgba(125, 34, 128, 0.35);
 }
 
 /* Tombol Buka Spreadsheet Relawan: Gradien Kuning/Emas Logo ACF */
 .btn-sheet-open-relawan {
-  background: linear-gradient(135deg, #F5A623 0%, #D97706 100%);
+  background: #F5A623;
   color: #FFFFFF;
 }
 
 .btn-sheet-open-relawan:hover {
-  background: linear-gradient(135deg, #FBBF24 0%, #F5A623 100%);
+  background: #D97706;
   transform: translateY(-1px);
   box-shadow: 0 4px 14px rgba(245, 166, 35, 0.35);
 }
@@ -4767,7 +4771,7 @@ body.modal-open {
   font-size: 0.82rem;
   font-weight: 600;
   color: #FFFFFF;
-  background: linear-gradient(135deg, #7D2280 0%, #E68A00 100%);
+  background: #7D2280;
   border: none;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -4776,7 +4780,7 @@ body.modal-open {
 }
 
 .btn-preview-direct-edit:hover {
-  background: linear-gradient(135deg, #9333EA 0%, #F5A623 100%);
+  background: #7D2280;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(125, 34, 128, 0.35);
 }
@@ -5003,7 +5007,7 @@ body.modal-open {
   left: 0;
   right: 0;
   height: 6px;
-  background: linear-gradient(90deg, #7D2280 0%, #F5A623 100%);
+  background: #7D2280;
   z-index: 2;
 }
 
@@ -5036,7 +5040,7 @@ body.modal-open {
 
 /* Tombol Confirm Utama: Gradient Ungu Logo ACF */
 .acf-swal-popup .swal2-confirm.btn-swal-confirm {
-  background: linear-gradient(135deg, #7D2280 0%, #5B135E 100%) !important;
+  background: #7D2280 !important;
   color: #FFFFFF !important;
   font-weight: 600 !important;
   font-size: 0.92rem !important;
@@ -5049,14 +5053,14 @@ body.modal-open {
 }
 
 .acf-swal-popup .swal2-confirm.btn-swal-confirm:hover {
-  background: linear-gradient(135deg, #9333EA 0%, #7D2280 100%) !important;
+  background: #631766 !important;
   transform: translateY(-1px) !important;
   box-shadow: 0 6px 20px rgba(125, 34, 128, 0.45) !important;
 }
 
 /* Tombol Alternatif / Warning: Gradient Kuning Logo ACF */
 .acf-swal-popup .swal2-confirm.btn-swal-gold {
-  background: linear-gradient(135deg, #F5A623 0%, #D97706 100%) !important;
+  background: #F5A623 !important;
   color: #FFFFFF !important;
   font-weight: 600 !important;
   font-size: 0.92rem !important;
@@ -5069,7 +5073,7 @@ body.modal-open {
 }
 
 .acf-swal-popup .swal2-confirm.btn-swal-gold:hover {
-  background: linear-gradient(135deg, #FBBF24 0%, #F5A623 100%) !important;
+  background: #D97706 !important;
   transform: translateY(-1px) !important;
   box-shadow: 0 6px 20px rgba(245, 166, 35, 0.45) !important;
 }
@@ -5120,7 +5124,7 @@ body.modal-open {
 
 /* Timer progress bar: Dual Ungu & Kuning */
 .acf-swal-popup .swal2-timer-progress-bar {
-  background: linear-gradient(90deg, #7D2280 0%, #F5A623 100%) !important;
+  background: #7D2280 !important;
   height: 4px !important;
   border-radius: 2px !important;
 }
@@ -5133,7 +5137,7 @@ body.modal-open {
 
 /* Modal Save Program Button (Tombol Simpan & Publikasikan) */
 .btn-modal-save-program {
-  background: linear-gradient(135deg, #7D2280 0%, #E68A00 100%);
+  background: #7D2280;
   color: #FFFFFF;
   border: none;
   font-family: inherit;
@@ -5152,7 +5156,7 @@ body.modal-open {
 }
 
 .btn-modal-save-program:hover {
-  background: linear-gradient(135deg, #9333EA 0%, #F5A623 100%);
+  background: #7D2280;
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(125, 34, 128, 0.35);
 }

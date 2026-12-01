@@ -307,6 +307,20 @@
   const btnCancelNewFlipbookCategory = document.getElementById('btnCancelNewFlipbookCategory');
   const filterFlipbookKategori = document.getElementById('filterFlipbookKategori');
   const flipbookFormDeskripsi = document.getElementById('flipbookFormDeskripsi');
+  const flipbookFormTahunTerbit = document.getElementById('flipbookFormTahunTerbit');
+  const flipbookFormPenulis = document.getElementById('flipbookFormPenulis');
+  const flipbookFormCoverFile = document.getElementById('flipbookFormCoverFile');
+  const flipbookCurrentCoverInfo = document.getElementById('flipbookCurrentCoverInfo');
+  const flipbookRemoveCoverFlag = document.getElementById('flipbookRemoveCoverFlag');
+  const flipbookCoverDropArea = document.getElementById('flipbookCoverDropArea');
+  const flipbookCoverPlaceholder = document.getElementById('flipbookCoverPlaceholder');
+  const flipbookCoverPreviewImg = document.getElementById('flipbookCoverPreviewImg');
+  const flipbookCoverActions = document.getElementById('flipbookCoverActions');
+  const btnChangeFlipbookCover = document.getElementById('btnChangeFlipbookCover');
+  const btnRemoveFlipbookCover = document.getElementById('btnRemoveFlipbookCover');
+  const flipbookFormExternalUrl = document.getElementById('flipbookFormExternalUrl');
+  const flipbookFileSizeWarning = document.getElementById('flipbookFileSizeWarning');
+  const flipbookChecklistConfirm = document.getElementById('flipbookChecklistConfirm');
   const flipbookDropArea = document.getElementById('flipbookDropArea');
   const flipbookFormPdfFile = document.getElementById('flipbookFormPdfFile');
   const flipbookFileSelectedName = document.getElementById('flipbookFileSelectedName');
@@ -1089,12 +1103,9 @@
   }
 
   const DEFAULT_FLIPBOOK_CATEGORIES = [
-    { slug: 'profil-lembaga', label: 'Profil Lembaga' },
-    { slug: 'laporan-tahunan', label: 'Laporan Tahunan' },
-    { slug: 'brosur-panduan', label: 'Brosur & Panduan' },
-    { slug: 'kurikulum-modul', label: 'Kurikulum & Modul' },
-    { slug: 'riset-studi', label: 'Riset & Studi' },
-    { slug: 'program-layanan', label: 'Program Layanan' }
+    { slug: 'laporan', label: 'Laporan' },
+    { slug: 'hasil-penelitian-kajian', label: 'Hasil Penelitian & Kajian' },
+    { slug: 'buku-modul', label: 'Buku & Modul' }
   ];
 
   function getFlipbookCategories() {
@@ -4687,27 +4698,38 @@
       const posLabel = getPositionLabel(item.position);
       const fileSize = formatFileSize(item.file_size);
       const pagesText = item.total_pages ? `${item.total_pages} Halaman` : '-';
-      const catSlug = item.category || item.kategori || 'profil-lembaga';
+      const catSlug = item.category || item.kategori || 'buku-modul';
       const catObj = getFlipbookCategories().find(c => c.slug === catSlug);
       const catLabel = catObj ? catObj.label : catSlug;
+      const hasCover = Boolean(item.cover_url);
+      const coverThumbHtml = hasCover
+        ? `<img src="${escapeHTML(item.cover_url)}" alt="Sampul" style="width: 100%; height: 100%; object-fit: cover; display: block;">`
+        : `
+          <div class="admin-flipbook-thumb-fallback" style="width: 100%; height: 100%; background: linear-gradient(135deg, #7D2280 0%, #9B389E 100%); display: flex; align-items: center; justify-content: center; color: white;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 22px; height: 22px;">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </div>
+          ${item.file_url ? `<canvas class="admin-flipbook-pdf-thumb" data-pdf-url="${escapeHTML(item.file_url)}" style="display: none; width: 100%; height: 100%; object-fit: contain; background: #FFFFFF;"></canvas>` : ''}
+        `;
 
       tr.innerHTML = `
         <td style="font-weight: 600; color: #475569; width: 45px; text-align: center;">${index + 1}</td>
         <td>
           <div style="display: flex; align-items: flex-start; gap: 12px;">
-            <div style="width: 40px; height: 48px; border-radius: 6px; background: linear-gradient(135deg, #7D2280 0%, #E11D48 100%); display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0; box-shadow: 0 4px 10px rgba(125, 34, 128, 0.2);">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 22px; height: 22px;">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-              </svg>
+            <div style="width: 104px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #F1F5F9; border: 1px solid #E2E8F0; flex-shrink: 0; position: relative; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);">
+              ${coverThumbHtml}
             </div>
             <div>
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <span style="font-weight: 700; color: #1E293B; font-size: 0.95rem; line-height: 1.3;">${escapeHTML(item.title || 'Dokumen Tanpa Judul')}</span>
                 <span style="background: rgba(125, 34, 128, 0.1); color: #7D2280; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;">${escapeHTML(catLabel)}</span>
+                ${item.tahun_terbit ? `<span style="background: #FEF3C7; color: #B45309; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;">${escapeHTML(item.tahun_terbit)}</span>` : ''}
               </div>
               ${item.description ? `<div style="font-size: 0.8rem; color: #64748B; margin-top: 2px;">${escapeHTML(item.description)}</div>` : ''}
-              <div style="font-size: 0.75rem; color: #94A3B8; margin-top: 4px; display: flex; align-items: center; gap: 8px;">
+              <div style="font-size: 0.75rem; color: #94A3B8; margin-top: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                ${item.penulis ? `<span>👤 ${escapeHTML(item.penulis)}</span><span>•</span>` : ''}
                 <span>📄 ${escapeHTML(item.file_name || 'document.pdf')}</span>
                 <span>•</span>
                 <span>📖 ${pagesText}</span>
@@ -4756,6 +4778,53 @@
       `;
       flipbooksTableBody.appendChild(tr);
     });
+
+    renderAdminFlipbookPdfThumbs();
+  }
+
+  async function renderAdminFlipbookPdfThumbs() {
+    if (typeof window.pdfjsLib === 'undefined') return;
+    const canvases = document.querySelectorAll('canvas.admin-flipbook-pdf-thumb[data-pdf-url]');
+    for (const canvas of canvases) {
+      const pdfUrl = canvas.getAttribute('data-pdf-url');
+      if (!pdfUrl || /^https?:\/\//i.test(pdfUrl)) continue;
+      try {
+        const pdf = await window.pdfjsLib.getDocument({ url: pdfUrl, disableRange: true, disableStream: true }).promise;
+        const page = await pdf.getPage(1);
+        const viewport = page.getViewport({ scale: 0.35 });
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        canvas.style.display = 'block';
+        const fb = canvas.parentElement && canvas.parentElement.querySelector('.admin-flipbook-thumb-fallback');
+        if (fb) fb.style.display = 'none';
+      } catch (_) {
+        canvas.style.display = 'none';
+      }
+    }
+  }
+
+  function setFlipbookCoverPreview(previewUrl = '', infoLabel = 'Sampul aktif') {
+    if (previewUrl) {
+      if (flipbookCoverPreviewImg) {
+        flipbookCoverPreviewImg.src = previewUrl;
+        flipbookCoverPreviewImg.style.display = 'block';
+      }
+      if (flipbookCoverPlaceholder) flipbookCoverPlaceholder.style.display = 'none';
+      if (flipbookCoverActions) flipbookCoverActions.style.display = 'flex';
+      if (flipbookCurrentCoverInfo) {
+        flipbookCurrentCoverInfo.textContent = infoLabel;
+        flipbookCurrentCoverInfo.style.display = 'inline';
+      }
+    } else {
+      if (flipbookCoverPreviewImg) {
+        flipbookCoverPreviewImg.src = '';
+        flipbookCoverPreviewImg.style.display = 'none';
+      }
+      if (flipbookCoverPlaceholder) flipbookCoverPlaceholder.style.display = 'flex';
+      if (flipbookCoverActions) flipbookCoverActions.style.display = 'none';
+      if (flipbookCurrentCoverInfo) flipbookCurrentCoverInfo.style.display = 'none';
+    }
   }
 
   function openCreateFlipbookModal() {
@@ -4764,11 +4833,19 @@
 
     if (flipbookFormId) flipbookFormId.value = '';
     if (flipbookFormJudul) flipbookFormJudul.value = '';
-    renderFlipbookCategorySelects('profil-lembaga');
+    renderFlipbookCategorySelects('laporan');
     if (newFlipbookCategoryInputWrap) newFlipbookCategoryInputWrap.style.display = 'none';
     if (newFlipbookCategoryName) newFlipbookCategoryName.value = '';
+    if (flipbookFormTahunTerbit) flipbookFormTahunTerbit.value = String(new Date().getFullYear());
+    if (flipbookFormPenulis) flipbookFormPenulis.value = 'ACF Eduhub';
     if (flipbookFormDeskripsi) flipbookFormDeskripsi.value = '';
-    if (flipbookFormTargetHalaman) flipbookFormTargetHalaman.value = 'kisah-kami.html';
+    if (flipbookFormCoverFile) flipbookFormCoverFile.value = '';
+    if (flipbookRemoveCoverFlag) flipbookRemoveCoverFlag.value = '0';
+    setFlipbookCoverPreview('');
+    if (flipbookFormExternalUrl) flipbookFormExternalUrl.value = '';
+    if (flipbookFileSizeWarning) flipbookFileSizeWarning.style.display = 'none';
+    if (flipbookChecklistConfirm) flipbookChecklistConfirm.checked = false;
+    if (flipbookFormTargetHalaman) flipbookFormTargetHalaman.value = 'publikasi.html';
     if (flipbookFormTargetHalamanLainnya) flipbookFormTargetHalamanLainnya.value = '';
     if (wrapFlipbookTargetHalamanLainnya) wrapFlipbookTargetHalamanLainnya.style.display = 'none';
     if (flipbookFormPosisi) flipbookFormPosisi.value = 'bawah_deskripsi_sejarah';
@@ -4807,12 +4884,24 @@
 
     if (flipbookFormId) flipbookFormId.value = item.id;
     if (flipbookFormJudul) flipbookFormJudul.value = item.title || '';
-    renderFlipbookCategorySelects(item.category || item.kategori || 'profil-lembaga');
+    renderFlipbookCategorySelects(item.category || item.kategori || 'buku-modul');
     if (newFlipbookCategoryInputWrap) newFlipbookCategoryInputWrap.style.display = 'none';
     if (newFlipbookCategoryName) newFlipbookCategoryName.value = '';
+    if (flipbookFormTahunTerbit) flipbookFormTahunTerbit.value = item.tahun_terbit || '';
+    if (flipbookFormPenulis) flipbookFormPenulis.value = item.penulis || '';
     if (flipbookFormDeskripsi) flipbookFormDeskripsi.value = item.description || '';
+    if (flipbookFormCoverFile) flipbookFormCoverFile.value = '';
+    if (flipbookRemoveCoverFlag) flipbookRemoveCoverFlag.value = '0';
+    setFlipbookCoverPreview(item.cover_url || '', 'Sampul tersimpan');
+    if (flipbookFormExternalUrl) {
+      flipbookFormExternalUrl.value = /^https?:\/\//i.test(item.file_url || '') ? item.file_url : '';
+    }
+    if (flipbookFileSizeWarning) {
+      flipbookFileSizeWarning.style.display = (Number(item.file_size) > 10 * 1024 * 1024) ? 'block' : 'none';
+    }
+    if (flipbookChecklistConfirm) flipbookChecklistConfirm.checked = true;
 
-    const standardPages = ['kisah-kami.html', 'kabar.html', 'donasi.html', 'index.html', 'program-layanan.html', 'visi-misi.html', 'unit-pendidikan.html'];
+    const standardPages = ['publikasi.html', 'kisah-kami.html', 'kabar.html', 'donasi.html', 'index.html', 'program-layanan.html', 'visi-misi.html', 'unit-pendidikan.html'];
     if (standardPages.includes(item.target_page)) {
       if (flipbookFormTargetHalaman) flipbookFormTargetHalaman.value = item.target_page;
       if (wrapFlipbookTargetHalamanLainnya) wrapFlipbookTargetHalamanLainnya.style.display = 'none';
@@ -4874,8 +4963,12 @@
 
     const id = (flipbookFormId?.value || '').trim();
     const title = (flipbookFormJudul?.value || '').trim();
-    const category = (flipbookFormKategori?.value || 'profil-lembaga').trim();
+    const category = (flipbookFormKategori?.value || 'buku-modul').trim();
+    const tahunTerbit = (flipbookFormTahunTerbit?.value || '').trim();
+    const penulis = (flipbookFormPenulis?.value || '').trim();
     const description = (flipbookFormDeskripsi?.value || '').trim();
+    const coverFile = flipbookFormCoverFile?.files && flipbookFormCoverFile.files[0];
+    const removeCover = (flipbookRemoveCoverFlag?.value || '0') === '1';
 
     let targetPage = flipbookFormTargetHalaman?.value || 'kisah-kami.html';
     if (targetPage === 'lainnya') {
@@ -4901,6 +4994,7 @@
     const buttonLabel = (flipbookFormButtonLabel?.value || '').trim() || 'Profil Lembaga ACF Eduhub';
     const status = flipbookFormStatus?.value || 'aktif';
     const file = flipbookFormPdfFile?.files && flipbookFormPdfFile.files[0];
+    const externalUrl = (flipbookFormExternalUrl?.value || '').trim();
 
     if (!title) {
       showToast('Judul dokumen wajib diisi!', 'warning');
@@ -4908,8 +5002,14 @@
       return;
     }
 
-    if (!id && !file) {
-      showToast('Silakan pilih file PDF dokumen yang akan diunggah!', 'warning');
+    if (!id && !file && !externalUrl) {
+      showToast('Silakan pilih file PDF atau masukkan tautan dokumen eksternal!', 'warning');
+      return;
+    }
+
+    if (String(status).toLowerCase() === 'aktif' && flipbookChecklistConfirm && !flipbookChecklistConfirm.checked) {
+      showToast('Harap centang daftar periksa sebelum menerbitkan dokumen.', 'warning');
+      flipbookChecklistConfirm.focus();
       return;
     }
 
@@ -4933,24 +5033,50 @@
       let uploadedFileName = '';
       let uploadedFileSize = 0;
       let uploadedTotalPages = 0;
+      let uploadedCoverUrl = '';
       let returnedId = id;
       let localBlobUrl = '';
 
-      if (file) {
-        try {
-          localBlobUrl = URL.createObjectURL(file);
-        } catch (_) { }
+      if (file || coverFile || (!id && externalUrl)) {
+        if (file) {
+          try {
+            localBlobUrl = URL.createObjectURL(file);
+          } catch (_) { }
+        }
 
         if (progressBar) progressBar.style.display = 'block';
         if (progressFill) progressFill.style.width = '30%';
-        if (progressText) progressText.textContent = 'Mengunggah file PDF dokumen...';
+        if (progressText) progressText.textContent = file ? 'Mengunggah file PDF dokumen...' : 'Menyimpan dokumen...';
 
         const formData = new FormData();
-        formData.append('file', file);
+        if (file) {
+          formData.append('file', file);
+        } else if (externalUrl) {
+          formData.append('file_url', externalUrl);
+          formData.append('file_name', externalUrl.split('/').pop() || 'dokumen-eksternal.pdf');
+          formData.append('file_size', 0);
+          formData.append('total_pages', 0);
+        } else {
+          const existingForEdit = dataFlipbooks.find(f => String(f.id) === String(id));
+          if (existingForEdit) {
+            formData.append('file_url', existingForEdit.file_url || existingForEdit.fileUrl || '');
+            formData.append('file_name', existingForEdit.file_name || existingForEdit.fileName || '');
+            formData.append('file_size', existingForEdit.file_size || 0);
+            formData.append('total_pages', existingForEdit.total_pages || 0);
+          }
+        }
+        if (coverFile) {
+          formData.append('cover', coverFile);
+        }
+        if (removeCover) {
+          formData.append('remove_cover', '1');
+        }
         formData.append('title', title);
         formData.append('judul', title);
         formData.append('category', category);
         formData.append('kategori', category);
+        formData.append('tahun_terbit', tahunTerbit);
+        formData.append('penulis', penulis);
         formData.append('description', description);
         formData.append('deskripsi', description);
         formData.append('target_page', targetPage);
@@ -4972,6 +5098,7 @@
               if (apiRes.data.file_name) uploadedFileName = apiRes.data.file_name;
               if (apiRes.data.file_size) uploadedFileSize = apiRes.data.file_size;
               if (apiRes.data.total_pages) uploadedTotalPages = apiRes.data.total_pages;
+              if (apiRes.data.cover_url) uploadedCoverUrl = apiRes.data.cover_url;
               if (apiRes.data.id) returnedId = apiRes.data.id;
             }
           } catch (apiErr) {
@@ -4987,6 +5114,8 @@
               judul: title,
               category: category,
               kategori: category,
+              tahun_terbit: tahunTerbit,
+              penulis: penulis,
               description: description,
               deskripsi: description,
               target_page: targetPage,
@@ -4994,13 +5123,15 @@
               position: position,
               posisi: position,
               button_label: buttonLabel,
-              status: status
+              status: status,
+              remove_cover: removeCover ? 1 : 0
             });
             if (apiRes && apiRes.data) {
               if (apiRes.data.file_url) uploadedFileUrl = apiRes.data.file_url;
               if (apiRes.data.file_name) uploadedFileName = apiRes.data.file_name;
               if (apiRes.data.file_size) uploadedFileSize = apiRes.data.file_size;
               if (apiRes.data.total_pages) uploadedTotalPages = apiRes.data.total_pages;
+              if (apiRes.data.cover_url) uploadedCoverUrl = apiRes.data.cover_url;
             }
           } catch (apiErr) {
             console.warn('API flipbook update offline/fallback, saving to local cache:', apiErr);
@@ -5014,6 +5145,7 @@
       const finalFileName = uploadedFileName || (file ? file.name : (existingItem ? (existingItem.file_name || existingItem.fileName) : (flipbookCurrentFileName?.textContent || 'Profil Lembaga - ACF Eduhub.pdf')));
       const finalFileSize = uploadedFileSize || (file ? file.size : (existingItem ? existingItem.file_size : 0));
       const finalTotalPages = uploadedTotalPages || (existingItem ? existingItem.total_pages : 0);
+      const finalCoverUrl = removeCover ? '' : (uploadedCoverUrl || (existingItem ? existingItem.cover_url : ''));
 
       // Simpan langsung ke cache localStorage agar penempatan baru segera aktif di halaman publik
       try {
@@ -5023,6 +5155,9 @@
           judul: title,
           category: category,
           kategori: category,
+          tahun_terbit: tahunTerbit,
+          penulis: penulis,
+          cover_url: finalCoverUrl,
           description: description,
           deskripsi: description,
           target_page: targetPage,
@@ -6088,6 +6223,9 @@
           if (flipbookFileSelectedName) {
             flipbookFileSelectedName.innerHTML = `<strong>${escapeHTML(file.name)}</strong> (${formatFileSize(file.size)})`;
           }
+          if (flipbookFileSizeWarning) {
+            flipbookFileSizeWarning.style.display = (file.size > 10 * 1024 * 1024) ? 'block' : 'none';
+          }
 
           // Otomatis deteksi info halaman & judul dari file PDF
           if (typeof window.pdfjsLib !== 'undefined') {
@@ -6121,10 +6259,14 @@
             showToast('Hanya file PDF yang diizinkan untuk dokumen Flipbook!', 'warning');
             flipbookFormPdfFile.value = '';
             if (flipbookFileSelectedName) flipbookFileSelectedName.textContent = 'Pilih file PDF atau seret ke sini';
+            if (flipbookFileSizeWarning) flipbookFileSizeWarning.style.display = 'none';
             return;
           }
           if (flipbookFileSelectedName) {
             flipbookFileSelectedName.innerHTML = `<strong>${escapeHTML(file.name)}</strong> (${formatFileSize(file.size)})`;
+          }
+          if (flipbookFileSizeWarning) {
+            flipbookFileSizeWarning.style.display = (file.size > 10 * 1024 * 1024) ? 'block' : 'none';
           }
 
           // Otomatis deteksi info halaman & judul dari file PDF
@@ -6148,6 +6290,69 @@
           }
           showToast(`File "${file.name}" terpilih.`, 'info');
         }
+      });
+    }
+
+    // Cover Landscape Upload & Dynamic Preview Listeners
+    function handleSelectedCoverFile(file) {
+      if (!file) return;
+      const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!validTypes.includes(file.type) && !/\.(jpe?g|png|webp)$/i.test(file.name)) {
+        showToast('Format gambar sampul harus JPG, PNG, atau WEBP.', 'warning');
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Ukuran gambar sampul terlalu besar! Maksimal 5MB.', 'warning');
+        return;
+      }
+      if (flipbookRemoveCoverFlag) flipbookRemoveCoverFlag.value = '0';
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        setFlipbookCoverPreview(ev.target.result, `Sampul dipilih (${formatFileSize(file.size)})`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    if (flipbookCoverDropArea && flipbookFormCoverFile) {
+      flipbookCoverDropArea.addEventListener('click', () => flipbookFormCoverFile.click());
+      flipbookCoverDropArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        flipbookCoverDropArea.style.borderColor = '#7D2280';
+        flipbookCoverDropArea.style.background = '#FAF5FF';
+      });
+      flipbookCoverDropArea.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        flipbookCoverDropArea.style.borderColor = '#CBD5E1';
+        flipbookCoverDropArea.style.background = '#F8FAFC';
+      });
+      flipbookCoverDropArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        flipbookCoverDropArea.style.borderColor = '#CBD5E1';
+        flipbookCoverDropArea.style.background = '#F8FAFC';
+        const coverFile = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (coverFile) {
+          try {
+            const dt = new DataTransfer();
+            dt.items.add(coverFile);
+            flipbookFormCoverFile.files = dt.files;
+          } catch (_) { }
+          handleSelectedCoverFile(coverFile);
+        }
+      });
+      flipbookFormCoverFile.addEventListener('change', (e) => {
+        const coverFile = e.target.files && e.target.files[0];
+        if (coverFile) handleSelectedCoverFile(coverFile);
+      });
+    }
+
+    if (btnChangeFlipbookCover && flipbookFormCoverFile) {
+      btnChangeFlipbookCover.addEventListener('click', () => flipbookFormCoverFile.click());
+    }
+    if (btnRemoveFlipbookCover) {
+      btnRemoveFlipbookCover.addEventListener('click', () => {
+        if (flipbookFormCoverFile) flipbookFormCoverFile.value = '';
+        if (flipbookRemoveCoverFlag) flipbookRemoveCoverFlag.value = '1';
+        setFlipbookCoverPreview('');
       });
     }
 

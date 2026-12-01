@@ -128,7 +128,20 @@ if ($method === 'GET') {
         $it['target_page'] = $it['target_halaman'];
         $it['title'] = $it['judul'];
         $it['description'] = $it['deskripsi'];
-        $it['category'] = $it['kategori'] ?? 'profil-lembaga';
+        $it['category'] = $it['kategori'] ?? 'buku-modul';
+        $it['tahun_terbit'] = $it['tahun_terbit'] ?? '';
+        $it['penulis'] = $it['penulis'] ?? '';
+        $it['cover_url'] = $it['cover_url'] ?? '';
+
+        if (!empty($it['file_url']) && strpos($it['file_url'], '../assets/') === 0) {
+            $localPdfPath = __DIR__ . '/../../FRONTEND/' . ltrim(str_replace('../', '', $it['file_url']), '/');
+            if (is_file($localPdfPath)) {
+                $actualSize = @filesize($localPdfPath);
+                if ($actualSize !== false && $actualSize > 0) {
+                    $it['file_size'] = $actualSize;
+                }
+            }
+        }
     }
 
     jsonSuccess([
@@ -145,9 +158,11 @@ if ($method === 'POST') {
         $isMultipart = !empty($_FILES);
 
         $judul = trim($_POST['judul'] ?? ($_POST['title'] ?? ''));
-        $kategori = trim($_POST['kategori'] ?? ($_POST['category'] ?? 'profil-lembaga'));
+        $kategori = trim($_POST['kategori'] ?? ($_POST['category'] ?? 'buku-modul'));
+        $tahunTerbit = trim($_POST['tahun_terbit'] ?? ($_POST['year'] ?? ''));
+        $penulis = trim($_POST['penulis'] ?? ($_POST['penyusun'] ?? ($_POST['author'] ?? '')));
         $deskripsi = trim($_POST['deskripsi'] ?? ($_POST['description'] ?? ''));
-        $targetHalaman = trim($_POST['target_halaman'] ?? ($_POST['target_page'] ?? 'kisah-kami.html'));
+        $targetHalaman = trim($_POST['target_halaman'] ?? ($_POST['target_page'] ?? 'publikasi.html'));
         $posisi = trim($_POST['posisi'] ?? ($_POST['position'] ?? 'bawah_deskripsi_sejarah'));
         $buttonLabel = trim($_POST['button_label'] ?? ($_POST['buttonLabel'] ?? 'Profil Lembaga ACF Eduhub'));
         $rawStatus = trim($_POST['status'] ?? 'Aktif');
@@ -156,13 +171,22 @@ if ($method === 'POST') {
         if (!$isMultipart) {
             $input = getJsonInput();
             $judul = trim($input['judul'] ?? ($input['title'] ?? ''));
-            $kategori = trim($input['kategori'] ?? ($input['category'] ?? 'profil-lembaga'));
+            $kategori = trim($input['kategori'] ?? ($input['category'] ?? 'buku-modul'));
+            $tahunTerbit = trim($input['tahun_terbit'] ?? ($input['year'] ?? ''));
+            $penulis = trim($input['penulis'] ?? ($input['penyusun'] ?? ($input['author'] ?? '')));
             $deskripsi = trim($input['deskripsi'] ?? ($input['description'] ?? ''));
-            $targetHalaman = trim($input['target_halaman'] ?? ($input['target_page'] ?? 'kisah-kami.html'));
+            $targetHalaman = trim($input['target_halaman'] ?? ($input['target_page'] ?? 'publikasi.html'));
             $posisi = trim($input['posisi'] ?? ($input['position'] ?? 'bawah_deskripsi_sejarah'));
             $buttonLabel = trim($input['button_label'] ?? ($input['buttonLabel'] ?? 'Profil Lembaga ACF Eduhub'));
             $rawStatus = trim($input['status'] ?? 'Aktif');
             $status = (strcasecmp($rawStatus, 'nonaktif') === 0) ? 'Nonaktif' : 'Aktif';
+        }
+
+        if (mb_strlen($tahunTerbit) > 20) {
+            $tahunTerbit = mb_substr($tahunTerbit, 0, 20);
+        }
+        if (mb_strlen($penulis) > 250) {
+            $penulis = mb_substr($penulis, 0, 250);
         }
 
         if (mb_strlen($kategori) > 150) {
@@ -256,8 +280,34 @@ if ($method === 'POST') {
 
         $existingId = intval($_POST['id'] ?? ($input['id'] ?? 0));
 
-        // Jika diset sebagai Aktif, kita bisa opsional menonaktifkan flipbook lain pada target_halaman yang sama
-        if ($status === 'Aktif') {
+        // Handle Upload Cover Image (opsional) atau hapus cover
+        $removeCover = !empty($_POST['remove_cover']) || !empty($input['remove_cover']);
+        $coverUrl = $removeCover ? '' : trim($_POST['cover_url'] ?? ($input['cover_url'] ?? ''));
+        if ($isMultipart && isset($_FILES['cover']) && $_FILES['cover']['error'] === UPLOAD_ERR_OK) {
+            $coverFile = $_FILES['cover'];
+            if ($coverFile['size'] > 5 * 1024 * 1024) {
+                jsonError('Ukuran gambar sampul terlalu besar. Maksimal 5MB.', 400);
+            }
+            $coverExt = strtolower(pathinfo($coverFile['name'], PATHINFO_EXTENSION));
+            if (!in_array($coverExt, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                jsonError('Format gambar sampul harus JPG, PNG, atau WEBP.', 400);
+            }
+            if (@getimagesize($coverFile['tmp_name']) === false) {
+                jsonError('File gambar sampul tidak valid.', 400);
+            }
+            $coverDir = __DIR__ . '/../../FRONTEND/assets/uploads/flipbook/covers/';
+            if (!is_dir($coverDir)) {
+                mkdir($coverDir, 0755, true);
+            }
+            $safeCoverBase = preg_replace('/[^a-zA-Z0-9_\-]/', '_', pathinfo($coverFile['name'], PATHINFO_FILENAME));
+            $newCoverName = 'cover_' . date('Ymd_His') . '_' . substr($safeCoverBase, 0, 25) . '.' . $coverExt;
+            if (move_uploaded_file($coverFile['tmp_name'], $coverDir . $newCoverName)) {
+                $coverUrl = '../assets/uploads/flipbook/covers/' . $newCoverName;
+            }
+        }
+
+        // Jika diset sebagai Aktif, nonaktifkan flipbook lain pada target_halaman tunggal (kecuali direktori publikasi.html)
+        if ($status === 'Aktif' && strtolower($targetHalaman) !== 'publikasi.html') {
             $deactivateStmt = $db->prepare("UPDATE flipbooks SET status = 'Nonaktif' WHERE target_halaman = :target" . ($existingId > 0 ? " AND id != :exId" : ""));
             $params = [':target' => $targetHalaman];
             if ($existingId > 0) $params[':exId'] = $existingId;
@@ -268,6 +318,9 @@ if ($method === 'POST') {
             $stmt = $db->prepare("UPDATE flipbooks 
                                   SET judul = :judul, 
                                       kategori = :kategori,
+                                      tahun_terbit = :tahun_terbit,
+                                      penulis = :penulis,
+                                      cover_url = " . ($removeCover ? "NULL" : "COALESCE(NULLIF(:cover_url, ''), cover_url)") . ",
                                       deskripsi = :deskripsi, 
                                       file_url = :file_url, 
                                       file_name = :file_name, 
@@ -279,9 +332,11 @@ if ($method === 'POST') {
                                       status = :status,
                                       updated_at = CURRENT_TIMESTAMP
                                   WHERE id = :id");
-            $stmt->execute([
+            $updateParams = [
                 ':judul'          => $judul,
-                ':kategori'       => $kategori ?: 'artikel',
+                ':kategori'       => $kategori ?: 'buku-modul',
+                ':tahun_terbit'   => $tahunTerbit ?: null,
+                ':penulis'        => $penulis ?: null,
                 ':deskripsi'      => $deskripsi ?: null,
                 ':file_url'       => $fileUrl,
                 ':file_name'      => $fileName ?: basename($fileUrl),
@@ -292,14 +347,21 @@ if ($method === 'POST') {
                 ':button_label'   => $buttonLabel ?: 'Profil Lembaga ACF Eduhub',
                 ':status'         => $status === 'Aktif' ? 'Aktif' : 'Nonaktif',
                 ':id'             => $existingId
-            ]);
+            ];
+            if (!$removeCover) {
+                $updateParams[':cover_url'] = $coverUrl;
+            }
+            $stmt->execute($updateParams);
 
             jsonSuccess([
                 'id'             => $existingId,
                 'judul'          => $judul,
                 'title'          => $judul,
-                'kategori'       => $kategori ?: 'artikel',
-                'category'       => $kategori ?: 'artikel',
+                'kategori'       => $kategori ?: 'buku-modul',
+                'category'       => $kategori ?: 'buku-modul',
+                'tahun_terbit'   => $tahunTerbit,
+                'penulis'        => $penulis,
+                'cover_url'      => $coverUrl,
                 'deskripsi'      => $deskripsi,
                 'description'    => $deskripsi,
                 'file_url'       => $fileUrl,
@@ -314,12 +376,15 @@ if ($method === 'POST') {
                 'status'         => $status
             ], 'Dokumen Flipbook berhasil diperbarui.');
         } else {
-            $stmt = $db->prepare("INSERT INTO flipbooks (judul, kategori, deskripsi, file_url, file_name, file_size, total_pages, target_halaman, posisi, button_label, status)
-                                  VALUES (:judul, :kategori, :deskripsi, :file_url, :file_name, :file_size, :total_pages, :target_halaman, :posisi, :button_label, :status)");
+            $stmt = $db->prepare("INSERT INTO flipbooks (judul, kategori, tahun_terbit, penulis, cover_url, deskripsi, file_url, file_name, file_size, total_pages, target_halaman, posisi, button_label, status)
+                                  VALUES (:judul, :kategori, :tahun_terbit, :penulis, :cover_url, :deskripsi, :file_url, :file_name, :file_size, :total_pages, :target_halaman, :posisi, :button_label, :status)");
 
             $stmt->execute([
                 ':judul'          => $judul,
-                ':kategori'       => $kategori ?: 'artikel',
+                ':kategori'       => $kategori ?: 'buku-modul',
+                ':tahun_terbit'   => $tahunTerbit ?: null,
+                ':penulis'        => $penulis ?: null,
+                ':cover_url'      => $coverUrl ?: null,
                 ':deskripsi'      => $deskripsi ?: null,
                 ':file_url'       => $fileUrl,
                 ':file_name'      => $fileName ?: basename($fileUrl),
@@ -337,8 +402,11 @@ if ($method === 'POST') {
                 'id'             => $newId,
                 'judul'          => $judul,
                 'title'          => $judul,
-                'kategori'       => $kategori ?: 'artikel',
-                'category'       => $kategori ?: 'artikel',
+                'kategori'       => $kategori ?: 'buku-modul',
+                'category'       => $kategori ?: 'buku-modul',
+                'tahun_terbit'   => $tahunTerbit,
+                'penulis'        => $penulis,
+                'cover_url'      => $coverUrl,
                 'deskripsi'      => $deskripsi,
                 'description'    => $deskripsi,
                 'file_url'       => $fileUrl,
@@ -391,7 +459,11 @@ if ($method === 'PUT' || $method === 'PATCH') {
     }
 
     $judul         = isset($input['judul']) ? trim($input['judul']) : (isset($input['title']) ? trim($input['title']) : $current['judul']);
-    $kategori      = isset($input['kategori']) ? trim($input['kategori']) : (isset($input['category']) ? trim($input['category']) : ($current['kategori'] ?? 'artikel'));
+    $kategori      = isset($input['kategori']) ? trim($input['kategori']) : (isset($input['category']) ? trim($input['category']) : ($current['kategori'] ?? 'buku-modul'));
+    $tahunTerbit   = isset($input['tahun_terbit']) ? trim($input['tahun_terbit']) : (isset($input['year']) ? trim($input['year']) : ($current['tahun_terbit'] ?? ''));
+    $penulis       = isset($input['penulis']) ? trim($input['penulis']) : (isset($input['penyusun']) ? trim($input['penyusun']) : (isset($input['author']) ? trim($input['author']) : ($current['penulis'] ?? '')));
+    $removeCover   = !empty($input['remove_cover']);
+    $coverUrl      = $removeCover ? '' : (isset($input['cover_url']) ? trim($input['cover_url']) : ($current['cover_url'] ?? ''));
     $deskripsi     = isset($input['deskripsi']) ? trim($input['deskripsi']) : (isset($input['description']) ? trim($input['description']) : $current['deskripsi']);
     $targetHalaman = isset($input['target_halaman']) ? trim($input['target_halaman']) : (isset($input['target_page']) ? trim($input['target_page']) : $current['target_halaman']);
     $posisi        = isset($input['posisi']) ? trim($input['posisi']) : (isset($input['position']) ? trim($input['position']) : $current['posisi']);
@@ -403,8 +475,8 @@ if ($method === 'PUT' || $method === 'PATCH') {
         $status = $current['status'];
     }
 
-    // Jika mengaktifkan ini, nonaktifkan flipbook lain pada target_halaman yang sama
-    if ($status === 'Aktif') {
+    // Jika mengaktifkan ini, nonaktifkan flipbook lain pada target_halaman tunggal (kecuali direktori publikasi.html)
+    if ($status === 'Aktif' && strtolower($targetHalaman) !== 'publikasi.html') {
         $deactivateStmt = $db->prepare("UPDATE flipbooks SET status = 'Nonaktif' WHERE target_halaman = :target AND id != :id");
         $deactivateStmt->execute([':target' => $targetHalaman, ':id' => $id]);
     }
@@ -412,6 +484,9 @@ if ($method === 'PUT' || $method === 'PATCH') {
     $updateSql = "UPDATE flipbooks 
                   SET judul = :judul, 
                       kategori = :kategori,
+                      tahun_terbit = :tahun_terbit,
+                      penulis = :penulis,
+                      cover_url = :cover_url,
                       deskripsi = :deskripsi, 
                       target_halaman = :target_halaman, 
                       posisi = :posisi, 
@@ -423,7 +498,10 @@ if ($method === 'PUT' || $method === 'PATCH') {
     $stmtUpdate = $db->prepare($updateSql);
     $stmtUpdate->execute([
         ':judul'          => $judul,
-        ':kategori'       => $kategori ?: 'artikel',
+        ':kategori'       => $kategori ?: 'buku-modul',
+        ':tahun_terbit'   => $tahunTerbit ?: null,
+        ':penulis'        => $penulis ?: null,
+        ':cover_url'      => $coverUrl ?: null,
         ':deskripsi'      => $deskripsi,
         ':target_halaman' => $targetHalaman,
         ':posisi'         => $posisi,
@@ -436,8 +514,11 @@ if ($method === 'PUT' || $method === 'PATCH') {
         'id'             => $id,
         'judul'          => $judul,
         'title'          => $judul,
-        'kategori'       => $kategori ?: 'artikel',
-        'category'       => $kategori ?: 'artikel',
+        'kategori'       => $kategori ?: 'buku-modul',
+        'category'       => $kategori ?: 'buku-modul',
+        'tahun_terbit'   => $tahunTerbit,
+        'penulis'        => $penulis,
+        'cover_url'      => $coverUrl,
         'deskripsi'      => $deskripsi,
         'description'    => $deskripsi,
         'file_url'       => $current['file_url'],
@@ -500,7 +581,10 @@ function ensureFlipbookTableExists($db) {
         $db->exec("CREATE TABLE IF NOT EXISTS `flipbooks` (
             `id` INT AUTO_INCREMENT PRIMARY KEY,
             `judul` VARCHAR(255) NOT NULL,
-            `kategori` VARCHAR(150) NULL DEFAULT 'profil-lembaga',
+            `kategori` VARCHAR(150) NULL DEFAULT 'buku-modul',
+            `tahun_terbit` VARCHAR(20) NULL DEFAULT NULL,
+            `penulis` VARCHAR(255) NULL DEFAULT NULL,
+            `cover_url` VARCHAR(500) NULL DEFAULT NULL,
             `deskripsi` TEXT NULL,
             `file_url` VARCHAR(500) NOT NULL,
             `file_name` VARCHAR(255) NOT NULL,
@@ -515,10 +599,22 @@ function ensureFlipbookTableExists($db) {
             INDEX `idx_flipbooks_target` (`target_halaman`(191), `status`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
 
-        // Tambahkan kolom kategori secara otomatis jika tabel flipbooks sudah ada sebelumnya
+        // Tambahkan kolom baru secara otomatis jika tabel flipbooks sudah ada sebelumnya
         $colCheck = $db->query("SHOW COLUMNS FROM `flipbooks` LIKE 'kategori'")->fetch();
         if (!$colCheck) {
-            @$db->exec("ALTER TABLE `flipbooks` ADD COLUMN `kategori` VARCHAR(150) NULL DEFAULT 'profil-lembaga' AFTER `judul`");
+            @$db->exec("ALTER TABLE `flipbooks` ADD COLUMN `kategori` VARCHAR(150) NULL DEFAULT 'buku-modul' AFTER `judul`");
+        }
+        $colTahun = $db->query("SHOW COLUMNS FROM `flipbooks` LIKE 'tahun_terbit'")->fetch();
+        if (!$colTahun) {
+            @$db->exec("ALTER TABLE `flipbooks` ADD COLUMN `tahun_terbit` VARCHAR(20) NULL DEFAULT NULL AFTER `kategori`");
+        }
+        $colPenulis = $db->query("SHOW COLUMNS FROM `flipbooks` LIKE 'penulis'")->fetch();
+        if (!$colPenulis) {
+            @$db->exec("ALTER TABLE `flipbooks` ADD COLUMN `penulis` VARCHAR(255) NULL DEFAULT NULL AFTER `tahun_terbit`");
+        }
+        $colCover = $db->query("SHOW COLUMNS FROM `flipbooks` LIKE 'cover_url'")->fetch();
+        if (!$colCover) {
+            @$db->exec("ALTER TABLE `flipbooks` ADD COLUMN `cover_url` VARCHAR(500) NULL DEFAULT NULL AFTER `penulis`");
         }
 
         // Pastikan kolom dapat menampung teks panjang (hingga 255 karakter)
@@ -531,7 +627,7 @@ function ensureFlipbookTableExists($db) {
         $count = $db->query("SELECT COUNT(*) FROM flipbooks")->fetchColumn();
         if ($count == 0) {
             $db->exec("INSERT INTO `flipbooks` (`id`, `judul`, `deskripsi`, `file_url`, `file_name`, `file_size`, `total_pages`, `target_halaman`, `posisi`, `button_label`, `status`)
-                       VALUES (1, 'Profil Lembaga ACF Eduhub', 'Dokumen Resmi Profil & Portofolio Dampak Yayasan', '../assets/tentang/Profil Lembaga - ACF Eduhub.pdf', 'Profil Lembaga - ACF Eduhub.pdf', 35036553, 31, 'kisah-kami.html', 'bawah_deskripsi_sejarah', 'Profil Lembaga ACF Eduhub', 'Aktif');");
+                       VALUES (1, 'Profil Lembaga ACF Eduhub', 'Dokumen Resmi Profil & Portofolio Dampak Yayasan', '../assets/tentang/Profil Lembaga - ACF Eduhub.pdf', 'Profil Lembaga - ACF Eduhub.pdf', 8461965, 31, 'kisah-kami.html', 'bawah_deskripsi_sejarah', 'Profil Lembaga ACF Eduhub', 'Aktif');");
         }
     } catch (Exception $e) {
         // Table might already exist or DB error

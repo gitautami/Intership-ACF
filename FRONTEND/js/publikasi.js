@@ -4,17 +4,15 @@
 
 (function () {
   const DEFAULT_FLIPBOOK_CATEGORIES = [
-    { slug: 'profil-lembaga', label: 'Profil Lembaga' },
-    { slug: 'laporan-tahunan', label: 'Laporan Tahunan' },
-    { slug: 'brosur-panduan', label: 'Brosur & Panduan' },
-    { slug: 'kurikulum-modul', label: 'Kurikulum & Modul' },
-    { slug: 'riset-studi', label: 'Riset & Studi' },
-    { slug: 'program-layanan', label: 'Program Layanan' }
+    { slug: 'laporan', label: 'Laporan' },
+    { slug: 'hasil-penelitian-kajian', label: 'Hasil Penelitian & Kajian' },
+    { slug: 'buku-modul', label: 'Buku & Modul' }
   ];
 
   const state = {
     items: [],
     activeCategory: 'all',
+    activeYear: 'all',
     searchQuery: ''
   };
 
@@ -63,15 +61,69 @@
     return map;
   }
 
-  function normalizeCategory(rawCategory, labelMap) {
+  function normalizeCategory(rawCategory, labelMap, title = '') {
     const raw = String(rawCategory || '').trim();
-    if (!raw) {
-      return { slug: 'profil-lembaga', label: 'Profil Lembaga' };
-    }
     const lower = raw.toLowerCase();
     const slug = slugify(raw);
+    const titleLower = String(title || '').toLowerCase();
+
+    if (
+      slug === 'laporan' ||
+      slug.startsWith('laporan-') ||
+      lower.includes('laporan')
+    ) {
+      return { slug: 'laporan', label: 'Laporan' };
+    }
+
+    if (
+      slug === 'hasil-penelitian-kajian' ||
+      slug === 'riset-studi' ||
+      lower.includes('penelitian') ||
+      lower.includes('kajian') ||
+      lower.includes('riset')
+    ) {
+      return { slug: 'hasil-penelitian-kajian', label: 'Hasil Penelitian & Kajian' };
+    }
+
+    if (
+      slug === 'buku-modul' ||
+      slug === 'kurikulum-modul' ||
+      slug === 'brosur-panduan' ||
+      lower.includes('buku') ||
+      lower.includes('modul') ||
+      lower.includes('panduan')
+    ) {
+      return { slug: 'buku-modul', label: 'Buku & Modul' };
+    }
+
+    if (!raw || lower === 'artikel') {
+      if (titleLower.includes('laporan')) {
+        return { slug: 'laporan', label: 'Laporan' };
+      }
+      if (titleLower.includes('penelitian') || titleLower.includes('kajian') || titleLower.includes('riset')) {
+        return { slug: 'hasil-penelitian-kajian', label: 'Hasil Penelitian & Kajian' };
+      }
+      return { slug: 'buku-modul', label: 'Buku & Modul' };
+    }
+
     const label = labelMap[lower] || labelMap[slug] || raw;
-    return { slug: slug || 'umum', label };
+    return { slug: slug || 'buku-modul', label };
+  }
+
+  function formatFileSize(sizeValue) {
+    if (!sizeValue) return '';
+    const raw = String(sizeValue).trim();
+    if (/^\d+$/.test(raw)) {
+      const bytes = Number(raw);
+      if (bytes >= 1024 * 1024) {
+        return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',').replace(/,0$/, '')} MB`;
+      }
+      if (bytes >= 1024) {
+        return `${Math.round(bytes / 1024)} KB`;
+      }
+      return `${bytes} B`;
+    }
+    return raw.replace('.', ',');
   }
 
   function getApiUrl() {
@@ -106,20 +158,29 @@
 
   function buildCategories(items) {
     const labelMap = getCategoryLabelMap();
-    const categories = new Map();
+    const present = new Map();
 
-    DEFAULT_FLIPBOOK_CATEGORIES.forEach((cat) => {
-      categories.set(cat.slug, cat.label);
-    });
-
+    // Hanya kumpulkan kategori yang sudah memiliki dokumen aktif
     items.forEach((item) => {
-      const cat = normalizeCategory(item.kategori || item.category, labelMap);
-      if (!categories.has(cat.slug)) {
-        categories.set(cat.slug, cat.label);
+      const cat = normalizeCategory(item.kategori || item.category, labelMap, item.judul || item.title);
+      if (!present.has(cat.slug)) {
+        present.set(cat.slug, cat.label);
       }
     });
 
-    return Array.from(categories.entries()).map(([slug, label]) => ({ slug, label }));
+    // Urutkan sesuai urutan kategori resmi (Laporan, Hasil Penelitian & Kajian, Buku & Modul), lalu kategori tambahan lainnya
+    const ordered = [];
+    DEFAULT_FLIPBOOK_CATEGORIES.forEach((def) => {
+      if (present.has(def.slug)) {
+        ordered.push({ slug: def.slug, label: present.get(def.slug) });
+        present.delete(def.slug);
+      }
+    });
+    present.forEach((label, slug) => {
+      ordered.push({ slug, label });
+    });
+
+    return ordered;
   }
 
   function renderCategoryFilters() {
@@ -149,14 +210,66 @@
     });
   }
 
+  function getItemYear(item) {
+    if (item && (item.tahun_terbit || item.tahun || item.year)) {
+      const y = String(item.tahun_terbit || item.tahun || item.year).match(/\b(19|20)\d{2}\b/);
+      if (y) return y[0];
+    }
+    const dateRaw = item && (item.created_at || item.updated_at);
+    if (dateRaw) {
+      const d = new Date(dateRaw);
+      if (!Number.isNaN(d.getTime())) {
+        return String(d.getFullYear());
+      }
+    }
+    const titleMatch = String((item && (item.judul || item.title)) || '').match(/\b(19|20)\d{2}\b/);
+    return titleMatch ? titleMatch[0] : '';
+  }
+
+  function sortNewestFirst(items) {
+    return [...items].sort((a, b) => {
+      const timeA = Date.parse(a.created_at || a.updated_at || '') || 0;
+      const timeB = Date.parse(b.created_at || b.updated_at || '') || 0;
+      if (timeB !== timeA) return timeB - timeA;
+
+      const yearA = Number(getItemYear(a)) || 0;
+      const yearB = Number(getItemYear(b)) || 0;
+      if (yearB !== yearA) return yearB - yearA;
+
+      return (Number(b.id) || 0) - (Number(a.id) || 0);
+    });
+  }
+
+  function renderYearFilter() {
+    const select = document.getElementById('publikasiYearFilter');
+    if (!select) return;
+
+    const years = Array.from(
+      new Set(state.items.map(getItemYear).filter(Boolean))
+    ).sort((a, b) => Number(b) - Number(a));
+
+    const options = ['<option value="all">Semua Tahun</option>'];
+    years.forEach((year) => {
+      const selected = state.activeYear === year ? ' selected' : '';
+      options.push(`<option value="${escapeHtml(year)}"${selected}>Tahun ${escapeHtml(year)}</option>`);
+    });
+
+    select.innerHTML = options.join('');
+    select.value = years.includes(state.activeYear) ? state.activeYear : 'all';
+  }
+
   function getFilteredItems() {
     const labelMap = getCategoryLabelMap();
     const query = state.searchQuery.trim().toLowerCase();
 
     return state.items.filter((item) => {
-      const cat = normalizeCategory(item.kategori || item.category, labelMap);
+      const cat = normalizeCategory(item.kategori || item.category, labelMap, item.judul || item.title);
       const matchesCat = state.activeCategory === 'all' || cat.slug === state.activeCategory;
       if (!matchesCat) return false;
+
+      if (state.activeYear !== 'all') {
+        if (getItemYear(item) !== state.activeYear) return false;
+      }
 
       if (!query) return true;
       const haystack = [
@@ -165,11 +278,62 @@
         item.deskripsi,
         item.description,
         cat.label,
-        item.file_name
+        item.file_name,
+        getItemYear(item)
       ].join(' ').toLowerCase();
 
       return haystack.includes(query);
     });
+  }
+
+  function buildStandardFileName(item, cat, year) {
+    const existingName = String(item.file_name || '').trim();
+    if (/^ACF_[A-Za-z0-9_-]+_\d{4}\.pdf$/i.test(existingName)) {
+      return existingName;
+    }
+    const catPart = String(cat.label || 'Dokumen')
+      .replace(/[^a-zA-Z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+    const titleWords = String(item.judul || item.title || 'Publikasi')
+      .trim()
+      .split(/\s+/)
+      .slice(0, 4)
+      .join('_')
+      .replace(/[^a-zA-Z0-9_-]+/g, '');
+    const yearPart = year || String(new Date().getFullYear());
+    return `ACF_${catPart}_${titleWords || 'Dokumen'}_${yearPart}.pdf`;
+  }
+
+  function isExternalUrl(url) {
+    return /^https?:\/\//i.test(String(url || '').trim());
+  }
+
+  async function renderPdfCovers() {
+    if (!window.pdfjsLib) return;
+    if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const canvases = document.querySelectorAll('canvas.publikasi-pdf-cover-canvas[data-pdf-url]');
+    for (const canvas of canvases) {
+      const pdfUrl = canvas.getAttribute('data-pdf-url');
+      if (!pdfUrl) continue;
+      try {
+        const loadingTask = window.pdfjsLib.getDocument({ url: pdfUrl, disableRange: true, disableStream: true });
+        const pdf = await loadingTask.promise;
+        const page = await pdf.getPage(1);
+        const viewport = page.getViewport({ scale: 0.7 });
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const ctx = canvas.getContext('2d');
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        canvas.style.display = 'block';
+        const fallback = canvas.parentElement && canvas.parentElement.querySelector('.publikasi-cover-fallback');
+        if (fallback) fallback.style.display = 'none';
+      } catch (_) {
+        canvas.style.display = 'none';
+      }
+    }
   }
 
   function renderGrid() {
@@ -197,56 +361,75 @@
 
     grid.innerHTML = filtered.map((item, idx) => {
       const title = item.judul || item.title || 'Dokumen Publikasi ACF Eduhub';
-      const desc = item.deskripsi || item.description || 'Dokumen resmi ACF Eduhub yang dapat dibaca langsung melalui Flipbook 3D atau diunduh dalam format PDF.';
-      const cat = normalizeCategory(item.kategori || item.category, labelMap);
-      const pages = item.total_pages ? `${item.total_pages} Halaman` : 'Flipbook 3D';
-      const size = item.file_size || 'PDF';
-      const dateLabel = formatDate(item.created_at || item.updated_at);
+      const desc = item.deskripsi || item.description || 'Dokumen resmi ACF Eduhub yang dapat dibaca secara daring maupun diunduh dalam format PDF.';
+      const cat = normalizeCategory(item.kategori || item.category, labelMap, title);
+      const year = getItemYear(item) || '2026';
+      const author = item.penulis || item.penyusun || item.author || 'ACF Eduhub';
+      const formattedSize = formatFileSize(item.file_size);
+      const fileInfo = formattedSize ? `PDF, ${formattedSize}` : 'PDF';
+      const totalPages = Number(item.total_pages) > 0 ? `${item.total_pages} Halaman` : '';
       const fileUrl = item.file_url || '';
+      const coverUrl = item.cover_url || '';
+      const externalDoc = isExternalUrl(fileUrl);
+      const standardDownloadName = buildStandardFileName(item, cat, year);
+      const readOnlineUrl = externalDoc
+        ? fileUrl
+        : `profil-lembaga.html?file=${encodeURIComponent(fileUrl)}&title=${encodeURIComponent(title)}&desc=${encodeURIComponent(desc)}&download=${encodeURIComponent(standardDownloadName)}&from=publikasi`;
+
+      const coverHtml = coverUrl
+        ? `<img src="${escapeHtml(coverUrl)}" alt="Sampul ${escapeHtml(title)}" class="publikasi-card-cover-img" loading="lazy">`
+        : `
+          <div class="publikasi-cover-fallback">
+            <div class="publikasi-doc-icon">
+              <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </div>
+            <span class="publikasi-cover-fallback-label">Dokumen PDF ACF Eduhub</span>
+          </div>
+          ${fileUrl ? `<canvas class="publikasi-pdf-cover-canvas" data-pdf-url="${escapeHtml(fileUrl)}" style="display:none;"></canvas>` : ''}
+        `;
 
       return `
         <article class="publikasi-card" data-doc-index="${idx}">
           <div class="publikasi-card-cover">
-            <div class="publikasi-card-top-badges">
-              <span class="publikasi-cat-badge">${escapeHtml(cat.label)}</span>
-              <span class="publikasi-format-badge">Flipbook 3D</span>
-            </div>
-            <div class="publikasi-cover-icon-row">
-              <div class="publikasi-doc-icon">
-                <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-              </div>
-              <div class="publikasi-cover-meta">
-                <div>${escapeHtml(pages)}</div>
-                <div>${escapeHtml(size)}</div>
-              </div>
-            </div>
+            ${coverHtml}
           </div>
 
           <div class="publikasi-card-body">
+            <div class="publikasi-card-meta-top">
+              <span class="publikasi-cat-badge">${escapeHtml(cat.label)}</span>
+              <span class="publikasi-year-badge">${escapeHtml(year)}</span>
+            </div>
+
             <h2 class="publikasi-card-title">${escapeHtml(title)}</h2>
+
+            <div class="publikasi-card-author">
+              <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>${escapeHtml(author)}</span>
+            </div>
+
             <p class="publikasi-card-desc">${escapeHtml(desc)}</p>
 
             <div class="publikasi-card-specs">
               <span class="publikasi-spec-item">
                 <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                ${escapeHtml(size)}
+                ${escapeHtml(fileInfo)}
               </span>
-              ${dateLabel ? `
+              ${totalPages ? `
               <span class="publikasi-spec-item">
-                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                ${escapeHtml(dateLabel)}
+                <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                ${escapeHtml(totalPages)}
               </span>` : ''}
             </div>
 
             <div class="publikasi-card-actions">
-              <button type="button" class="btn-publikasi-read" data-open-flipbook="${idx}">
+              <a href="${escapeHtml(readOnlineUrl)}" class="btn-publikasi-read" target="_blank" ${externalDoc ? 'rel="noopener noreferrer"' : ''} style="text-decoration: none;">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                <span>Baca Flipbook 3D</span>
-              </button>
+                <span>Baca Online</span>
+              </a>
               ${fileUrl ? `
-              <a href="${escapeHtml(fileUrl)}" class="btn-publikasi-download" target="_blank" rel="noopener noreferrer" download>
+              <a href="${escapeHtml(fileUrl)}" class="btn-publikasi-download" target="_blank" rel="noopener noreferrer" ${externalDoc ? '' : `download="${escapeHtml(standardDownloadName)}"`}>
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span>Unduh</span>
+                <span>${externalDoc ? 'Sumber Asli' : 'Unduh PDF'}</span>
               </a>` : ''}
             </div>
           </div>
@@ -267,31 +450,64 @@
         }
       });
     });
+
+    renderPdfCovers();
   }
 
   async function loadPublikasi() {
+    let rawItems = [];
     try {
       const response = await fetch(getApiUrl(), { cache: 'no-store' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const json = await response.json();
       if (json && json.success && json.data && Array.isArray(json.data.items)) {
-        state.items = json.data.items;
+        rawItems = json.data.items;
       } else {
-        state.items = getFallbackItems();
+        rawItems = getFallbackItems();
       }
     } catch (_) {
-      state.items = getFallbackItems();
+      rawItems = getFallbackItems();
     }
 
+    state.items = sortNewestFirst(rawItems);
     renderCategoryFilters();
+    renderYearFilter();
     renderGrid();
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const paramCat = params.get('kategori') || params.get('category');
+    const paramYear = params.get('tahun') || params.get('year');
+
+    if (paramCat) {
+      const normalized = slugify(paramCat);
+      if (normalized === 'laporan' || normalized.startsWith('laporan-')) {
+        state.activeCategory = 'laporan';
+      } else if (normalized === 'riset-studi' || normalized.includes('penelitian') || normalized.includes('kajian')) {
+        state.activeCategory = 'hasil-penelitian-kajian';
+      } else if (normalized === 'kurikulum-modul' || normalized === 'brosur-panduan' || normalized.includes('buku') || normalized.includes('modul')) {
+        state.activeCategory = 'buku-modul';
+      } else {
+        state.activeCategory = normalized;
+      }
+    }
+    if (paramYear && /^\d{4}$/.test(paramYear.trim())) {
+      state.activeYear = paramYear.trim();
+    }
+
     const searchInput = document.getElementById('publikasiSearchInput');
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
         state.searchQuery = e.target.value || '';
+        renderGrid();
+      });
+    }
+
+    const yearSelect = document.getElementById('publikasiYearFilter');
+    if (yearSelect) {
+      yearSelect.addEventListener('change', (e) => {
+        state.activeYear = e.target.value || 'all';
         renderGrid();
       });
     }

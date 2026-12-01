@@ -817,7 +817,7 @@
               <thead>
                 <tr>
                   <th style="width: 45px; text-align: center;">No</th>
-                  <th>Dokumen & Judul</th>
+                  <th>Sampul, Dokumen &amp; Judul</th>
                   <th>Target Halaman</th>
                   <th>Posisi Penempatan</th>
                   <th>Teks Tombol</th>
@@ -2254,17 +2254,24 @@
             <input type="text" id="flipbookFormJudul" class="form-input-field" placeholder="Contoh: Profil Lembaga ACF Eduhub" required style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
           </div>
 
-          <!-- Kategori Dokumen (Seperti di Kabar) -->
+          <!-- Kategori Dokumen (Sesuai Ketentuan Publikasi) -->
           <div style="margin-bottom: 16px;">
             <label class="form-label" for="flipbookFormKategori" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Kategori Dokumen <span style="color: #E11D48;">*</span></label>
             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
               <select id="flipbookFormKategori" class="form-select-field" required style="flex: 1; min-width: 220px; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
-                <option value="profil-lembaga">Profil Lembaga</option>
+                <option value="laporan">Laporan</option>
+                <option value="hasil-penelitian-kajian">Hasil Penelitian &amp; Kajian</option>
+                <option value="buku-modul">Buku &amp; Modul</option>
               </select>
               <button type="button" class="btn-outline-action btn-sm-action" id="btnToggleNewFlipbookCategory">
                 + Tambah Kategori Baru
               </button>
             </div>
+            <p style="margin: 6px 0 0; font-size: 0.76rem; color: #64748B; line-height: 1.5;">
+              <strong>Laporan</strong> (Tahunan, Keuangan Teraudit/WTP, Program &amp; Dampak) &bull;
+              <strong>Hasil Penelitian &amp; Kajian</strong> (Kajian internal, policy brief, studi kasus) &bull;
+              <strong>Buku &amp; Modul</strong> (Buku, modul pelatihan, panduan).
+            </p>
 
             <!-- Add New Flipbook Category Form -->
             <div id="newFlipbookCategoryInputWrap" class="wp-new-category-box" style="display: none; margin-top: 10px; padding: 10px 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px;">
@@ -2277,10 +2284,52 @@
             </div>
           </div>
 
-          <!-- Deskripsi Singkat / Subtitle -->
+          <!-- Tahun Terbit & Penyusun/Penulis -->
+          <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 12px; margin-bottom: 16px;">
+            <div>
+              <label class="form-label" for="flipbookFormTahunTerbit" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Tahun Terbit</label>
+              <input type="text" id="flipbookFormTahunTerbit" class="form-input-field" placeholder="Contoh: 2026" maxlength="10" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
+            </div>
+            <div>
+              <label class="form-label" for="flipbookFormPenulis" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Penyusun / Penulis</label>
+              <input type="text" id="flipbookFormPenulis" class="form-input-field" placeholder="Contoh: Tim Riset ACF Eduhub" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
+            </div>
+          </div>
+
+          <!-- Ringkasan 1-2 Kalimat -->
           <div style="margin-bottom: 16px;">
-            <label class="form-label" for="flipbookFormDeskripsi" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Deskripsi Singkat / Subtitle</label>
-            <input type="text" id="flipbookFormDeskripsi" class="form-input-field" placeholder="Contoh: Dokumen Resmi Profil & Portofolio Dampak Yayasan" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
+            <label class="form-label" for="flipbookFormDeskripsi" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Ringkasan Dokumen (1–2 Kalimat)</label>
+            <input type="text" id="flipbookFormDeskripsi" class="form-input-field" placeholder="Contoh: Laporan tahunan program pendidikan dan laporan keuangan teraudit opini WTP tahun 2025." style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
+          </div>
+
+          <!-- Gambar Sampul Landscape & Dinamis (Opsional) -->
+          <div style="margin-bottom: 18px;">
+            <label class="form-label" for="flipbookFormCoverFile" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Sampul Flipbook (Layout Landscape — Opsional)</label>
+            <input type="hidden" id="flipbookRemoveCoverFlag" value="0">
+            <input type="file" id="flipbookFormCoverFile" accept="image/jpeg,image/png,image/webp" style="display: none;">
+
+            <!-- Area Dropzone Landscape -->
+            <div id="flipbookCoverDropArea" style="width: 100%; max-width: 460px; aspect-ratio: 16 / 9; border: 2px dashed #CBD5E1; border-radius: 12px; background: #F8FAFC; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px; transition: all 0.2s ease; position: relative; overflow: hidden;">
+              <div id="flipbookCoverPlaceholder" style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#7D2280" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                <div style="font-weight: 600; color: #1E293B; font-size: 0.86rem;">Pilih atau seret gambar sampul landscape ke sini</div>
+                <div style="font-size: 0.74rem; color: #64748B;">Rasio 16:9 (JPG, PNG, WEBP, maks. 5MB)</div>
+              </div>
+
+              <!-- Preview Dinamis -->
+              <img id="flipbookCoverPreviewImg" src="" alt="Pratinjau Sampul Flipbook" style="display: none; width: 100%; height: 100%; object-fit: contain; background: #F1F5F9; border-radius: 8px;">
+            </div>
+
+            <div id="flipbookCoverActions" style="display: none; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+              <button type="button" id="btnChangeFlipbookCover" class="btn-outline-action btn-sm-action">Ganti Sampul</button>
+              <button type="button" id="btnRemoveFlipbookCover" class="btn-outline-action btn-sm-action" style="color: #E11D48; border-color: #FECDD3;">Hapus Sampul</button>
+              <span id="flipbookCurrentCoverInfo" style="font-size: 0.76rem; color: #7D2280; font-weight: 600;">Sampul aktif</span>
+            </div>
+            <p style="margin: 6px 0 0; font-size: 0.75rem; color: #64748B;">Jika dikosongkan, sampul kartu otomatis menampilkan halaman depan file PDF.</p>
           </div>
 
           <!-- File Upload PDF Area -->
@@ -2295,8 +2344,19 @@
                 <line x1="9" y1="15" x2="15" y2="15"></line>
               </svg>
               <div style="font-weight: 600; color: #1E293B; margin-bottom: 4px;" id="flipbookFileSelectedName">Pilih file PDF atau seret ke sini</div>
-              <div style="font-size: 0.78rem; color: #64748B;">Maksimal ukuran file 60MB (Format .pdf)</div>
+              <div style="font-size: 0.78rem; color: #64748B;">Ukuran file idealnya di bawah <strong>10 MB</strong> (kompres bila lebih; batas server 60 MB, format .pdf)</div>
               <input type="file" id="flipbookFormPdfFile" accept="application/pdf" style="display: none;">
+            </div>
+
+            <!-- Peringatan jika file > 10 MB -->
+            <div id="flipbookFileSizeWarning" style="display: none; margin-top: 8px; padding: 9px 12px; border-radius: 8px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; font-size: 0.8rem; font-weight: 600;">
+              Ukuran file melebihi 10 MB. Idealnya di bawah 10 MB — disarankan kompres file PDF terlebih dahulu agar cepat dibuka pengunjung.
+            </div>
+
+            <!-- Standar Nama File -->
+            <div style="margin-top: 8px; padding: 9px 12px; border-left: 3px solid #F5A623; background: #FFFBEB; border-radius: 0 8px 8px 0; font-size: 0.78rem; color: #475569; line-height: 1.5;">
+              <strong style="color: #7D2280;">Standar nama file:</strong>
+              <code>ACF_[Kategori]_[Judul-Singkat]_[Tahun].pdf</code> &mdash; contoh: <code>ACF_Laporan_Tahunan_2025.pdf</code>
             </div>
 
             <!-- Existing file info indicator -->
@@ -2305,11 +2365,19 @@
             </div>
           </div>
 
+          <!-- Tautan Dokumen Pihak Ketiga (Opsional) -->
+          <div style="margin-bottom: 16px;">
+            <label class="form-label" for="flipbookFormExternalUrl" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Atau Tautan Dokumen Pihak Ketiga (URL Eksternal)</label>
+            <input type="url" id="flipbookFormExternalUrl" class="form-input-field" placeholder="https://contoh-sumber-asli.org/penelitian.pdf" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
+            <p style="margin: 5px 0 0; font-size: 0.75rem; color: #64748B;">Dokumen pihak ketiga hanya ditautkan ke sumber aslinya, atau diunggah dengan izin tertulis.</p>
+          </div>
+
           <!-- Grid: Target Halaman & Posisi Penempatan -->
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
             <div>
               <label class="form-label" for="flipbookFormTargetHalaman" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Target Halaman Website <span style="color: #E11D48;">*</span></label>
               <select id="flipbookFormTargetHalaman" class="form-select-field" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
+                <option value="publikasi.html">Halaman Publikasi (Pustaka Resmi)</option>
                 <option value="kisah-kami.html">Cerita Kami (Kisah Kami)</option>
                 <option value="kabar.html">Halaman Kabar / Berita & Artikel</option>
                 <option value="donasi.html">Halaman Donasi</option>
@@ -2357,6 +2425,24 @@
                 <option value="nonaktif">Nonaktif (Draf)</option>
               </select>
             </div>
+          </div>
+
+          <!-- Daftar Periksa Sebelum Dokumen Terbit -->
+          <div style="margin-bottom: 16px; padding: 14px 16px; border-radius: 12px; border: 1px solid #E2E8F0; background: #F8FAFC;">
+            <div style="font-size: 0.86rem; font-weight: 700; color: #7D2280; margin-bottom: 8px;">Daftar Periksa Sebelum Dokumen Terbit</div>
+            <ul style="margin: 0 0 10px 18px; padding: 0; font-size: 0.78rem; color: #475569; line-height: 1.65;">
+              <li>Angka sama dengan yang di website (jumlah unit, siswa, penerima beasiswa, guru terlatih).</li>
+              <li>Tidak ada data pribadi siswa, orang tua, atau penerima bantuan.</li>
+              <li>Tidak memuat catatan atau data internal yang tidak untuk publik (misalnya hal terkait kendala biaya atau sekolah yang dialihkan pengelolaannya).</li>
+              <li>Dokumen pihak ketiga hanya ditautkan, atau diunggah dengan izin tertulis.</li>
+              <li>Nama dan atribusi konsisten: <strong>ACF Eduhub</strong>, dengan badan hukum <strong>Yayasan Pendidikan Anak Ceria</strong> bila diperlukan.</li>
+              <li>Ada tanggal terbit dan nomor versi di halaman depan dokumen.</li>
+              <li>Ukuran file idealnya di bawah <strong>10 MB</strong> (kompres bila lebih).</li>
+            </ul>
+            <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.8rem; font-weight: 600; color: #1E293B; cursor: pointer;">
+              <input type="checkbox" id="flipbookChecklistConfirm" style="margin-top: 3px; accent-color: #7D2280; width: 15px; height: 15px;">
+              <span>Saya sudah memeriksa seluruh poin di atas sebelum menerbitkan dokumen ini.</span>
+            </label>
           </div>
 
           <div id="flipbookUploadProgressBar" style="display: none; margin-top: 10px; margin-bottom: 16px;">
@@ -2497,7 +2583,7 @@
   </script>
   <script src="../js/api.js?v=20261116_v15"></script>
   <script src="../js/image-normalizer.js?v=20261124"></script>
-  <script src="../js/admin.js?v=20261116_v15"></script>
+  <script src="../js/admin.js?v=20261201_v19"></script>
 
 
 

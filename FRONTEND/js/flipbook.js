@@ -841,6 +841,21 @@
       }
     }
 
+    // Penempatan khusus di halaman publikasi.html: selalu tepat di bawah daftar flipbook
+    if (currentPage === 'publikasi.html') {
+      const slot = document.getElementById('publikasiFlipbookCtaSlot');
+      if (slot) {
+        const textSpan = btnWrap.querySelector('.btn-profil-text');
+        if (textSpan) textSpan.style.whiteSpace = 'nowrap';
+        btnWrap.style.margin = '0 auto';
+        btnWrap.style.display = 'inline-flex';
+        btnWrap.style.justifyContent = 'center';
+        slot.innerHTML = '';
+        slot.appendChild(btnWrap);
+        return;
+      }
+    }
+
     // Modal Article Watcher (Khusus halaman kabar.html saat membaca detail artikel)
     if (currentPage === 'kabar.html') {
       const artModal = document.getElementById('kabarDetailModal');
@@ -1272,6 +1287,9 @@
    * Inisialisasi flipbook dinamis berdasarkan halaman saat ini
    */
   async function initDynamicPageFlipbook() {
+    if (document.body && document.body.classList.contains('flipbook-standalone-body')) {
+      return;
+    }
     const pageName = getCurrentPageName();
     const doc = await fetchActiveFlipbook(pageName);
 
@@ -2383,6 +2401,64 @@
     }
 
     if (document.body && document.body.classList.contains('flipbook-standalone-body')) {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const paramFile = params.get('file');
+        const paramTitle = params.get('title');
+        const paramDesc = params.get('desc');
+        const paramDownload = params.get('download');
+        const paramFrom = params.get('from');
+
+        if (paramFile) {
+          PDF_FILE_PATH = paramFile;
+          activeFlipbookDoc = {
+            title: paramTitle || 'Dokumen Publikasi — ACF Eduhub',
+            judul: paramTitle || 'Dokumen Publikasi — ACF Eduhub',
+            description: paramDesc || 'Dokumen Resmi Yayasan ACF Eduhub',
+            file_url: paramFile,
+            file_name: paramDownload || paramFile.split('/').pop() || 'dokumen.pdf'
+          };
+
+          const titleEl = document.querySelector('.flipbook-doc-title');
+          if (titleEl && paramTitle) titleEl.textContent = paramTitle;
+          const subEl = document.querySelector('.flipbook-doc-subtitle');
+          if (subEl && paramDesc) subEl.textContent = paramDesc;
+          const loadTitleEl = document.querySelector('.flipbook-loading-title');
+          if (loadTitleEl && paramTitle) loadTitleEl.textContent = `Membuka ${paramTitle}`;
+          if (paramTitle) document.title = `${paramTitle} — ACF Eduhub`;
+
+          const dlBtn = document.querySelector('.btn-download-pdf');
+          if (dlBtn) {
+            dlBtn.setAttribute('href', paramFile);
+            if (paramDownload) dlBtn.setAttribute('download', paramDownload);
+          }
+        }
+
+        if (paramFrom === 'publikasi') {
+          const backBtn = document.querySelector('.flipbook-header-left a.flipbook-btn-tool');
+          if (backBtn) {
+            backBtn.setAttribute('href', 'publikasi.html');
+            backBtn.setAttribute('title', 'Kembali ke Halaman Publikasi');
+            const span = backBtn.querySelector('span');
+            if (span) span.textContent = 'Kembali ke Publikasi';
+            backBtn.addEventListener('click', (e) => {
+              e.preventDefault();
+              try {
+                if (window.opener && !window.opener.closed) {
+                  window.opener.focus();
+                }
+              } catch (_) {}
+              window.close();
+              setTimeout(() => {
+                if (!window.closed) {
+                  window.location.href = 'publikasi.html';
+                }
+              }, 120);
+            });
+          }
+        }
+      } catch (_) {}
+
       initNavbarToggle();
       loadAndRenderFlipbook();
     }

@@ -789,6 +789,10 @@
             </div>
 
             <div class="toolbar-filters" style="display: flex; gap: 8px; align-items: center;">
+              <select class="select-filter" id="filterFlipbookKategori">
+                <option value="all">Semua Kategori</option>
+              </select>
+
               <select class="select-filter" id="filterFlipbookHalaman">
                 <option value="all">Semua Halaman Target</option>
                 <option value="kisah-kami.html">Cerita Kami (kisah-kami.html)</option>
@@ -2248,6 +2252,29 @@
           <div style="margin-bottom: 16px;">
             <label class="form-label" for="flipbookFormJudul" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Judul Dokumen <span style="color: #E11D48;">*</span></label>
             <input type="text" id="flipbookFormJudul" class="form-input-field" placeholder="Contoh: Profil Lembaga ACF Eduhub" required style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
+          </div>
+
+          <!-- Kategori Dokumen (Seperti di Kabar) -->
+          <div style="margin-bottom: 16px;">
+            <label class="form-label" for="flipbookFormKategori" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Kategori Dokumen <span style="color: #E11D48;">*</span></label>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <select id="flipbookFormKategori" class="form-select-field" required style="flex: 1; min-width: 220px; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
+                <option value="profil-lembaga">Profil Lembaga</option>
+              </select>
+              <button type="button" class="btn-outline-action btn-sm-action" id="btnToggleNewFlipbookCategory">
+                + Tambah Kategori Baru
+              </button>
+            </div>
+
+            <!-- Add New Flipbook Category Form -->
+            <div id="newFlipbookCategoryInputWrap" class="wp-new-category-box" style="display: none; margin-top: 10px; padding: 10px 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px;">
+              <label class="wp-label" for="newFlipbookCategoryName" style="font-size: 0.76rem; font-weight: 600; color: #475569;">Nama Kategori Baru:</label>
+              <div style="display: flex; gap: 6px; margin-top: 6px;">
+                <input type="text" id="newFlipbookCategoryName" class="wp-input" placeholder="Nama kategori..." style="flex: 1; padding: 8px 12px; border-radius: 6px; border: 1px solid #CBD5E1; font-family: inherit;">
+                <button type="button" id="btnSaveNewFlipbookCategory" class="btn-outline-action btn-sm-action" style="background: var(--primary-purple); color: white; border-color: var(--primary-purple);">Tambah</button>
+                <button type="button" id="btnCancelNewFlipbookCategory" class="btn-outline-action btn-sm-action">Batal</button>
+              </div>
+            </div>
           </div>
 
           <!-- Deskripsi Singkat / Subtitle -->

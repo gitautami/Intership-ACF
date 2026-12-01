@@ -125,6 +125,7 @@ if ($method === 'GET') {
         $it['target_page'] = $it['target_halaman'];
         $it['title'] = $it['judul'];
         $it['description'] = $it['deskripsi'];
+        $it['category'] = $it['kategori'] ?? 'profil-lembaga';
     }
 
     jsonSuccess([
@@ -141,6 +142,7 @@ if ($method === 'POST') {
         $isMultipart = !empty($_FILES);
 
         $judul = trim($_POST['judul'] ?? ($_POST['title'] ?? ''));
+        $kategori = trim($_POST['kategori'] ?? ($_POST['category'] ?? 'profil-lembaga'));
         $deskripsi = trim($_POST['deskripsi'] ?? ($_POST['description'] ?? ''));
         $targetHalaman = trim($_POST['target_halaman'] ?? ($_POST['target_page'] ?? 'kisah-kami.html'));
         $posisi = trim($_POST['posisi'] ?? ($_POST['position'] ?? 'bawah_deskripsi_sejarah'));
@@ -151,12 +153,17 @@ if ($method === 'POST') {
         if (!$isMultipart) {
             $input = getJsonInput();
             $judul = trim($input['judul'] ?? ($input['title'] ?? ''));
+            $kategori = trim($input['kategori'] ?? ($input['category'] ?? 'profil-lembaga'));
             $deskripsi = trim($input['deskripsi'] ?? ($input['description'] ?? ''));
             $targetHalaman = trim($input['target_halaman'] ?? ($input['target_page'] ?? 'kisah-kami.html'));
             $posisi = trim($input['posisi'] ?? ($input['position'] ?? 'bawah_deskripsi_sejarah'));
             $buttonLabel = trim($input['button_label'] ?? ($input['buttonLabel'] ?? 'Profil Lembaga ACF Eduhub'));
             $rawStatus = trim($input['status'] ?? 'Aktif');
             $status = (strcasecmp($rawStatus, 'nonaktif') === 0) ? 'Nonaktif' : 'Aktif';
+        }
+
+        if (mb_strlen($kategori) > 150) {
+            $kategori = mb_substr($kategori, 0, 150);
         }
 
         if (empty($judul)) {
@@ -257,6 +264,7 @@ if ($method === 'POST') {
         if ($existingId > 0) {
             $stmt = $db->prepare("UPDATE flipbooks 
                                   SET judul = :judul, 
+                                      kategori = :kategori,
                                       deskripsi = :deskripsi, 
                                       file_url = :file_url, 
                                       file_name = :file_name, 
@@ -270,6 +278,7 @@ if ($method === 'POST') {
                                   WHERE id = :id");
             $stmt->execute([
                 ':judul'          => $judul,
+                ':kategori'       => $kategori ?: 'artikel',
                 ':deskripsi'      => $deskripsi ?: null,
                 ':file_url'       => $fileUrl,
                 ':file_name'      => $fileName ?: basename($fileUrl),
@@ -286,6 +295,8 @@ if ($method === 'POST') {
                 'id'             => $existingId,
                 'judul'          => $judul,
                 'title'          => $judul,
+                'kategori'       => $kategori ?: 'artikel',
+                'category'       => $kategori ?: 'artikel',
                 'deskripsi'      => $deskripsi,
                 'description'    => $deskripsi,
                 'file_url'       => $fileUrl,
@@ -300,11 +311,12 @@ if ($method === 'POST') {
                 'status'         => $status
             ], 'Dokumen Flipbook berhasil diperbarui.');
         } else {
-            $stmt = $db->prepare("INSERT INTO flipbooks (judul, deskripsi, file_url, file_name, file_size, total_pages, target_halaman, posisi, button_label, status)
-                                  VALUES (:judul, :deskripsi, :file_url, :file_name, :file_size, :total_pages, :target_halaman, :posisi, :button_label, :status)");
+            $stmt = $db->prepare("INSERT INTO flipbooks (judul, kategori, deskripsi, file_url, file_name, file_size, total_pages, target_halaman, posisi, button_label, status)
+                                  VALUES (:judul, :kategori, :deskripsi, :file_url, :file_name, :file_size, :total_pages, :target_halaman, :posisi, :button_label, :status)");
 
             $stmt->execute([
                 ':judul'          => $judul,
+                ':kategori'       => $kategori ?: 'artikel',
                 ':deskripsi'      => $deskripsi ?: null,
                 ':file_url'       => $fileUrl,
                 ':file_name'      => $fileName ?: basename($fileUrl),
@@ -322,6 +334,8 @@ if ($method === 'POST') {
                 'id'             => $newId,
                 'judul'          => $judul,
                 'title'          => $judul,
+                'kategori'       => $kategori ?: 'artikel',
+                'category'       => $kategori ?: 'artikel',
                 'deskripsi'      => $deskripsi,
                 'description'    => $deskripsi,
                 'file_url'       => $fileUrl,
@@ -374,6 +388,7 @@ if ($method === 'PUT' || $method === 'PATCH') {
     }
 
     $judul         = isset($input['judul']) ? trim($input['judul']) : (isset($input['title']) ? trim($input['title']) : $current['judul']);
+    $kategori      = isset($input['kategori']) ? trim($input['kategori']) : (isset($input['category']) ? trim($input['category']) : ($current['kategori'] ?? 'artikel'));
     $deskripsi     = isset($input['deskripsi']) ? trim($input['deskripsi']) : (isset($input['description']) ? trim($input['description']) : $current['deskripsi']);
     $targetHalaman = isset($input['target_halaman']) ? trim($input['target_halaman']) : (isset($input['target_page']) ? trim($input['target_page']) : $current['target_halaman']);
     $posisi        = isset($input['posisi']) ? trim($input['posisi']) : (isset($input['position']) ? trim($input['position']) : $current['posisi']);
@@ -393,6 +408,7 @@ if ($method === 'PUT' || $method === 'PATCH') {
 
     $updateSql = "UPDATE flipbooks 
                   SET judul = :judul, 
+                      kategori = :kategori,
                       deskripsi = :deskripsi, 
                       target_halaman = :target_halaman, 
                       posisi = :posisi, 
@@ -404,6 +420,7 @@ if ($method === 'PUT' || $method === 'PATCH') {
     $stmtUpdate = $db->prepare($updateSql);
     $stmtUpdate->execute([
         ':judul'          => $judul,
+        ':kategori'       => $kategori ?: 'artikel',
         ':deskripsi'      => $deskripsi,
         ':target_halaman' => $targetHalaman,
         ':posisi'         => $posisi,
@@ -416,6 +433,8 @@ if ($method === 'PUT' || $method === 'PATCH') {
         'id'             => $id,
         'judul'          => $judul,
         'title'          => $judul,
+        'kategori'       => $kategori ?: 'artikel',
+        'category'       => $kategori ?: 'artikel',
         'deskripsi'      => $deskripsi,
         'description'    => $deskripsi,
         'file_url'       => $current['file_url'],
@@ -478,6 +497,7 @@ function ensureFlipbookTableExists($db) {
         $db->exec("CREATE TABLE IF NOT EXISTS `flipbooks` (
             `id` INT AUTO_INCREMENT PRIMARY KEY,
             `judul` VARCHAR(255) NOT NULL,
+            `kategori` VARCHAR(150) NULL DEFAULT 'profil-lembaga',
             `deskripsi` TEXT NULL,
             `file_url` VARCHAR(500) NOT NULL,
             `file_name` VARCHAR(255) NOT NULL,
@@ -491,6 +511,12 @@ function ensureFlipbookTableExists($db) {
             `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             INDEX `idx_flipbooks_target` (`target_halaman`(191), `status`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
+
+        // Tambahkan kolom kategori secara otomatis jika tabel flipbooks sudah ada sebelumnya
+        $colCheck = $db->query("SHOW COLUMNS FROM `flipbooks` LIKE 'kategori'")->fetch();
+        if (!$colCheck) {
+            @$db->exec("ALTER TABLE `flipbooks` ADD COLUMN `kategori` VARCHAR(150) NULL DEFAULT 'profil-lembaga' AFTER `judul`");
+        }
 
         // Pastikan kolom dapat menampung teks panjang (hingga 255 karakter)
         @$db->exec("ALTER TABLE `flipbooks` 

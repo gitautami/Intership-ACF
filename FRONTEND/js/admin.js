@@ -298,6 +298,14 @@
   const formFlipbookAdmin = document.getElementById('formFlipbookAdmin');
   const flipbookFormId = document.getElementById('flipbookFormId');
   const flipbookFormJudul = document.getElementById('flipbookFormJudul');
+  const flipbookFormKategori = document.getElementById('flipbookFormKategori');
+  const btnToggleNewFlipbookCategory = document.getElementById('btnToggleNewFlipbookCategory');
+  const btnFlipbookManageCategories = document.getElementById('btnFlipbookManageCategories');
+  const newFlipbookCategoryInputWrap = document.getElementById('newFlipbookCategoryInputWrap');
+  const newFlipbookCategoryName = document.getElementById('newFlipbookCategoryName');
+  const btnSaveNewFlipbookCategory = document.getElementById('btnSaveNewFlipbookCategory');
+  const btnCancelNewFlipbookCategory = document.getElementById('btnCancelNewFlipbookCategory');
+  const filterFlipbookKategori = document.getElementById('filterFlipbookKategori');
   const flipbookFormDeskripsi = document.getElementById('flipbookFormDeskripsi');
   const flipbookDropArea = document.getElementById('flipbookDropArea');
   const flipbookFormPdfFile = document.getElementById('flipbookFormPdfFile');
@@ -1073,8 +1081,94 @@
       }
     }
 
+    renderFlipbookCategorySelects(selectedSlug);
+
     if (countArticleCategories) {
       countArticleCategories.textContent = dataCategories.length;
+    }
+  }
+
+  const DEFAULT_FLIPBOOK_CATEGORIES = [
+    { slug: 'profil-lembaga', label: 'Profil Lembaga' },
+    { slug: 'laporan-tahunan', label: 'Laporan Tahunan' },
+    { slug: 'brosur-panduan', label: 'Brosur & Panduan' },
+    { slug: 'kurikulum-modul', label: 'Kurikulum & Modul' },
+    { slug: 'riset-studi', label: 'Riset & Studi' },
+    { slug: 'program-layanan', label: 'Program Layanan' }
+  ];
+
+  function getFlipbookCategories() {
+    let custom = [];
+    try {
+      const raw = localStorage.getItem('acf_flipbook_categories');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) custom = parsed;
+      }
+    } catch (_) { }
+
+    const merged = [...DEFAULT_FLIPBOOK_CATEGORIES];
+    custom.forEach(c => {
+      if (c && c.slug && c.label && !merged.some(m => m.slug === c.slug)) {
+        merged.push(c);
+      }
+    });
+    return merged;
+  }
+
+  function registerFlipbookCategory(label) {
+    const clean = String(label || '').trim();
+    if (!clean) return null;
+    const slug = slugifyText(clean);
+    const all = getFlipbookCategories();
+    const existing = all.find(c => c.slug === slug);
+    if (existing) return existing;
+
+    const newCat = { slug, label: clean };
+    try {
+      const raw = localStorage.getItem('acf_flipbook_categories');
+      const custom = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(custom)) {
+        custom.push(newCat);
+        localStorage.setItem('acf_flipbook_categories', JSON.stringify(custom));
+      }
+    } catch (_) { }
+
+    renderFlipbookCategorySelects(slug);
+    return newCat;
+  }
+
+  function renderFlipbookCategorySelects(selectedSlug = '') {
+    const flipCats = getFlipbookCategories();
+
+    if (flipbookFormKategori) {
+      const currentFlipVal = selectedSlug || flipbookFormKategori.value;
+      flipbookFormKategori.innerHTML = '';
+      flipCats.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat.slug;
+        opt.textContent = cat.label;
+        flipbookFormKategori.appendChild(opt);
+      });
+      if (currentFlipVal && flipCats.some(c => c.slug === currentFlipVal)) {
+        flipbookFormKategori.value = currentFlipVal;
+      } else if (flipCats.length > 0) {
+        flipbookFormKategori.value = flipCats[0].slug;
+      }
+    }
+
+    if (filterFlipbookKategori) {
+      const currentFlipFilter = filterFlipbookKategori.value;
+      filterFlipbookKategori.innerHTML = '<option value="all">Semua Kategori</option>';
+      flipCats.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat.slug;
+        opt.textContent = cat.label;
+        filterFlipbookKategori.appendChild(opt);
+      });
+      if (currentFlipFilter && (currentFlipFilter === 'all' || flipCats.some(c => c.slug === currentFlipFilter))) {
+        filterFlipbookKategori.value = currentFlipFilter;
+      }
     }
   }
 
@@ -4554,6 +4648,7 @@
     flipbooksTableBody.innerHTML = '';
 
     const query = (searchFlipbookInput?.value || '').toLowerCase().trim();
+    const filterKategori = filterFlipbookKategori?.value || 'all';
     const filterHalaman = filterFlipbookHalaman?.value || 'all';
     const filterStatus = (filterFlipbookStatus?.value || 'all').toLowerCase();
 
@@ -4564,11 +4659,13 @@
         (item.file_name && item.file_name.toLowerCase().includes(query)) ||
         (item.button_label && item.button_label.toLowerCase().includes(query));
 
+      const itemCat = item.category || item.kategori || 'profil-lembaga';
+      const matchKategori = filterKategori === 'all' || !filterKategori || itemCat === filterKategori;
       const matchHalaman = filterHalaman === 'all' || !filterHalaman || item.target_page === filterHalaman;
       const itemStatus = String(item.status || 'aktif').toLowerCase();
       const matchStatus = filterStatus === 'all' || !filterStatus || itemStatus === filterStatus;
 
-      return matchQuery && matchHalaman && matchStatus;
+      return matchQuery && matchKategori && matchHalaman && matchStatus;
     });
 
     const tableEl = document.getElementById('tableFlipbooks');
@@ -4590,6 +4687,9 @@
       const posLabel = getPositionLabel(item.position);
       const fileSize = formatFileSize(item.file_size);
       const pagesText = item.total_pages ? `${item.total_pages} Halaman` : '-';
+      const catSlug = item.category || item.kategori || 'profil-lembaga';
+      const catObj = getFlipbookCategories().find(c => c.slug === catSlug);
+      const catLabel = catObj ? catObj.label : catSlug;
 
       tr.innerHTML = `
         <td style="font-weight: 600; color: #475569; width: 45px; text-align: center;">${index + 1}</td>
@@ -4602,7 +4702,10 @@
               </svg>
             </div>
             <div>
-              <div style="font-weight: 700; color: #1E293B; font-size: 0.95rem; line-height: 1.3;">${escapeHTML(item.title || 'Dokumen Tanpa Judul')}</div>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span style="font-weight: 700; color: #1E293B; font-size: 0.95rem; line-height: 1.3;">${escapeHTML(item.title || 'Dokumen Tanpa Judul')}</span>
+                <span style="background: rgba(125, 34, 128, 0.1); color: #7D2280; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;">${escapeHTML(catLabel)}</span>
+              </div>
               ${item.description ? `<div style="font-size: 0.8rem; color: #64748B; margin-top: 2px;">${escapeHTML(item.description)}</div>` : ''}
               <div style="font-size: 0.75rem; color: #94A3B8; margin-top: 4px; display: flex; align-items: center; gap: 8px;">
                 <span>📄 ${escapeHTML(item.file_name || 'document.pdf')}</span>
@@ -4661,6 +4764,9 @@
 
     if (flipbookFormId) flipbookFormId.value = '';
     if (flipbookFormJudul) flipbookFormJudul.value = '';
+    renderFlipbookCategorySelects('profil-lembaga');
+    if (newFlipbookCategoryInputWrap) newFlipbookCategoryInputWrap.style.display = 'none';
+    if (newFlipbookCategoryName) newFlipbookCategoryName.value = '';
     if (flipbookFormDeskripsi) flipbookFormDeskripsi.value = '';
     if (flipbookFormTargetHalaman) flipbookFormTargetHalaman.value = 'kisah-kami.html';
     if (flipbookFormTargetHalamanLainnya) flipbookFormTargetHalamanLainnya.value = '';
@@ -4701,6 +4807,9 @@
 
     if (flipbookFormId) flipbookFormId.value = item.id;
     if (flipbookFormJudul) flipbookFormJudul.value = item.title || '';
+    renderFlipbookCategorySelects(item.category || item.kategori || 'profil-lembaga');
+    if (newFlipbookCategoryInputWrap) newFlipbookCategoryInputWrap.style.display = 'none';
+    if (newFlipbookCategoryName) newFlipbookCategoryName.value = '';
     if (flipbookFormDeskripsi) flipbookFormDeskripsi.value = item.description || '';
 
     const standardPages = ['kisah-kami.html', 'kabar.html', 'donasi.html', 'index.html', 'program-layanan.html', 'visi-misi.html', 'unit-pendidikan.html'];
@@ -4765,6 +4874,7 @@
 
     const id = (flipbookFormId?.value || '').trim();
     const title = (flipbookFormJudul?.value || '').trim();
+    const category = (flipbookFormKategori?.value || 'profil-lembaga').trim();
     const description = (flipbookFormDeskripsi?.value || '').trim();
 
     let targetPage = flipbookFormTargetHalaman?.value || 'kisah-kami.html';
@@ -4839,6 +4949,8 @@
         formData.append('file', file);
         formData.append('title', title);
         formData.append('judul', title);
+        formData.append('category', category);
+        formData.append('kategori', category);
         formData.append('description', description);
         formData.append('deskripsi', description);
         formData.append('target_page', targetPage);
@@ -4873,6 +4985,8 @@
               id: id,
               title: title,
               judul: title,
+              category: category,
+              kategori: category,
               description: description,
               deskripsi: description,
               target_page: targetPage,
@@ -4907,6 +5021,8 @@
           id: returnedId || id || Date.now(),
           title: title,
           judul: title,
+          category: category,
+          kategori: category,
           description: description,
           deskripsi: description,
           target_page: targetPage,
@@ -5860,6 +5976,59 @@
     }
     if (formFlipbookAdmin) {
       formFlipbookAdmin.addEventListener('submit', handleSaveFlipbook);
+    }
+
+    if (filterFlipbookKategori) {
+      filterFlipbookKategori.addEventListener('change', renderTableFlipbooks);
+    }
+
+    if (btnToggleNewFlipbookCategory && newFlipbookCategoryInputWrap) {
+      btnToggleNewFlipbookCategory.addEventListener('click', () => {
+        const isHidden = newFlipbookCategoryInputWrap.style.display === 'none';
+        newFlipbookCategoryInputWrap.style.display = isHidden ? 'block' : 'none';
+        if (isHidden && newFlipbookCategoryName) {
+          newFlipbookCategoryName.value = '';
+          newFlipbookCategoryName.focus();
+        }
+      });
+    }
+
+    if (btnCancelNewFlipbookCategory && newFlipbookCategoryInputWrap) {
+      btnCancelNewFlipbookCategory.addEventListener('click', () => {
+        newFlipbookCategoryInputWrap.style.display = 'none';
+        if (newFlipbookCategoryName) newFlipbookCategoryName.value = '';
+      });
+    }
+
+    const handleSaveNewFlipbookCategory = () => {
+      const name = (newFlipbookCategoryName?.value || '').trim();
+      if (!name) {
+        showToast('Ketikkan nama kategori terlebih dahulu!', 'info');
+        if (newFlipbookCategoryName) newFlipbookCategoryName.focus();
+        return;
+      }
+      const added = registerFlipbookCategory(name);
+      if (added) {
+        if (flipbookFormKategori) flipbookFormKategori.value = added.slug;
+        showToast(`Kategori Flipbook "${added.label}" berhasil ditambahkan!`, 'success');
+      }
+      if (newFlipbookCategoryInputWrap) newFlipbookCategoryInputWrap.style.display = 'none';
+      if (newFlipbookCategoryName) newFlipbookCategoryName.value = '';
+    };
+
+    if (btnSaveNewFlipbookCategory) {
+      btnSaveNewFlipbookCategory.addEventListener('click', handleSaveNewFlipbookCategory);
+    }
+    if (newFlipbookCategoryName) {
+      newFlipbookCategoryName.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleSaveNewFlipbookCategory();
+        }
+      });
+    }
+    if (btnFlipbookManageCategories) {
+      btnFlipbookManageCategories.addEventListener('click', openCategoryManagerModal);
     }
 
     if (flipbookFormTargetHalaman) {

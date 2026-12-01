@@ -83,7 +83,7 @@ function initApresiasiSlider() {
   function getVisibleCount() {
     if (window.innerWidth <= 640) return 1;
     if (window.innerWidth <= 1199) return 2;
-    return 3;
+    return 4;
   }
 
   function getMaxIndex() {

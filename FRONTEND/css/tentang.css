@@ -93,6 +93,7 @@
     opacity: 0;
     transform: translateY(42px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -265,6 +266,7 @@
       opacity: 0;
       transform: translateY(28px);
     }
+
     100% {
       opacity: 1;
       transform: translateY(0);
@@ -972,8 +974,8 @@
   opacity: 0;
   transform: translateY(14px) scale(0.95);
   transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-              background-color 0.2s ease;
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.2s ease;
   border-radius: 10px;
 }
 
@@ -1012,9 +1014,20 @@
 }
 
 @keyframes compactNumGlow {
-  0% { transform: scale(0.85); filter: drop-shadow(0 0 0 rgba(245, 166, 35, 0)); }
-  60% { transform: scale(1.1); filter: drop-shadow(0 0 8px rgba(245, 166, 35, 0.3)); }
-  100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(245, 166, 35, 0)); }
+  0% {
+    transform: scale(0.85);
+    filter: drop-shadow(0 0 0 rgba(245, 166, 35, 0));
+  }
+
+  60% {
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 8px rgba(245, 166, 35, 0.3));
+  }
+
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 0 rgba(245, 166, 35, 0));
+  }
 }
 
 .compact-stat-label {
@@ -1095,7 +1108,7 @@
 .apresiasi-slider-wrapper {
   position: relative;
   margin-top: 12px;
-  padding: 0 28px;
+  padding: 0;
 }
 
 .apresiasi-slider-viewport {
@@ -1114,7 +1127,7 @@
 }
 
 .apresiasi-slider-track .apresiasi-card {
-  flex: 0 0 calc((100% - 48px) / 3);
+  flex: 0 0 calc((100% - 72px) / 4);
   box-sizing: border-box;
 }
 
@@ -1146,11 +1159,21 @@
 }
 
 .apresiasi-prev-btn {
-  left: -6px;
+  left: -22px;
 }
 
 .apresiasi-next-btn {
-  right: -6px;
+  right: -22px;
+}
+
+@media (max-width: 1280px) {
+  .apresiasi-prev-btn {
+    left: 4px;
+  }
+
+  .apresiasi-next-btn {
+    right: 4px;
+  }
 }
 
 .apresiasi-slider-dots {
@@ -1890,6 +1913,7 @@
     padding: 26px 20px;
   }
 }
+
 /* =============================================
    WTP di Dalam Kotak Legalitas Resmi (Tanpa Kotak Baru)
    ============================================= */

@@ -400,7 +400,7 @@ document.addEventListener('DOMContentLoaded', () => {
             setTranslateCookie(lang);
             syncButtonStates(lang);
             applyInstantUITranslation(lang);
-            try { window.dispatchEvent(new CustomEvent('acfLanguageChanged', { detail: { lang } })); } catch (e) {}
+            try { window.dispatchEvent(new CustomEvent('acfLanguageChanged', { detail: { lang } })); } catch (e) { }
 
             if (lang === 'id') {
                 // Bersihkan translasi seketika dan reload ke tampilan asli Bahasa Indonesia
@@ -505,9 +505,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         // 1a. SD Juara -> Juara Elementary School (baik berdiri sendiri maupun dengan nama kota)
                         .replace(/\bSD\s+(?:Juara|Champions?|Winners?)\b/gi, 'Juara Elementary School')
                         .replace(/\b(?:Champions?|Winners?)\s+SD\b/gi, 'Juara Elementary School')
-                        .replace(/\b(?:Champions?|Winners?)\s+Elementary\s+School\b/gi, 'Juara Elementary School')
-                        .replace(/\bElementary\s+School\s+(?:of\s+)?(?:Champions?|Winners?)\b/gi, 'Juara Elementary School')
-                        .replace(/\bElementary\s+School\s+((?:[A-Za-z]+\s+){1,3}?)(?:Champions?|Winners?)\b/gi, function(_, rest) { return 'Juara Elementary School ' + rest.trim(); })
+                        .replace(/\b(?:Champions?|Winners?)\s+Elementary\s+Schools?\b/gi, 'Juara Elementary School')
+                        .replace(/\bElementary\s+Schools?\s+(?:of\s+)?(?:Champions?|Winners?)\b/gi, 'Juara Elementary School')
+                        .replace(/\bElementary\s+Schools?\s+((?:[A-Za-z]+\s+){1,3}?)(?:Champions?|Winners?)\b/gi, function(_, rest) { return 'Juara Elementary School ' + rest.trim(); })
                         .replace(/\b((?:West|East|North|South|Central)\s+Jakarta|Jakarta\s+(?:Barat|Timur|Utara|Selatan|Pusat)|Bandung|Batam|Cilegon|Cimahi|Jayapura|Medan|Pekanbaru|Semarang|Surabaya|Tangerang|Yogyakarta)\s+(?:Champions?|Winners?)\s+Elementary\s+School\b/gi, 'Juara Elementary School $1')
                         .replace(/\bPersa\s+Juara\s+Elementary\s+School\b/gi, 'Juara Elementary School Persa')
                         .replace(/\b((?:West|East|North|South|Central)\s+Jakarta|Jakarta\s+(?:Barat|Timur|Utara|Selatan|Pusat)|Bandung|Batam|Cilegon|Cimahi|Jayapura|Medan|Pekanbaru|Semarang|Surabaya|Tangerang|Yogyakarta|Persa\s+Medan)\s+(?:Champions?|Winners?)\b/gi, 'Juara $1')
@@ -517,6 +517,15 @@ document.addEventListener('DOMContentLoaded', () => {
                         .replace(/\bSchool\s+(?:of\s+)?(?:Champions?|Winners?)\b/gi, 'Juara School')
                         // 1c. Nama channel/brand Juara lainnya
                         .replace(/\b(?:Champions?|Winners?)\s+TV\b/gi, 'JUARA TV');
+
+                    // Khusus pada tombol (button / link / span tombol): ganti kata "Daftar" (atau hasil terjemahan Register/Sign Up/List) menjadi "Enroll"
+                    const btnParent = parent.closest('button, [class*="btn"], [class*="cta"], [role="button"]');
+                    if (btnParent) {
+                        next = next
+                            .replace(/\b(?:Register|Sign\s+Up|Daftar)\b/gi, (m) => m === m.toUpperCase() ? 'ENROLL' : 'Enroll')
+                            .replace(/\bList\s+(Now|via|Through)\b/gi, 'Enroll $1')
+                            .replace(/^\s*List\s*$/gi, (m) => m.trim() === m.trim().toUpperCase() ? 'ENROLL' : 'Enroll');
+                    }
 
                     if (next !== orig) {
                         textNode.nodeValue = next;

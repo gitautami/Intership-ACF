@@ -390,7 +390,7 @@
 
       return `
         <article class="publikasi-card" data-doc-index="${idx}">
-          <div class="publikasi-card-cover">
+          <div class="publikasi-card-cover${coverUrl ? ' has-custom-cover' : ''}">
             ${coverHtml}
           </div>
 

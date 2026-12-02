@@ -25,13 +25,30 @@
 
   <style>
     .publikasi-hero-section {
-      padding: 138px 0 64px;
+      padding: 130px 0 60px;
       margin-top: 0;
-      background: #7D2280;
+      min-height: clamp(460px, 44vw, 620px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(125, 34, 128, 0.88) 0%, rgba(100, 20, 105, 0.78) 50%, rgba(45, 10, 50, 0.85) 100%),
+        url('../assets/publikasi/Foto Artikel 2026 43.png');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
       color: #FFFFFF;
       position: relative;
       overflow: hidden;
-      border-bottom: 3px solid #F5A623;
+      border-bottom: 2px solid rgba(245, 166, 35, 0.3);
+      box-sizing: border-box;
+    }
+    .publikasi-hero-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 20%, rgba(245, 166, 35, 0.22) 0%, transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);
+      pointer-events: none;
     }
     .publikasi-hero-glow {
       display: none;
@@ -180,7 +197,21 @@
       overflow: hidden;
       border-bottom: 1px solid #E2E8F0;
     }
-    .publikasi-card-cover-img,
+    .publikasi-card-cover.has-custom-cover {
+      height: auto;
+      aspect-ratio: 16 / 9;
+      padding: 0;
+    }
+    .publikasi-card-cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      position: relative;
+      z-index: 2;
+      background: #FFFFFF;
+    }
     .publikasi-pdf-cover-canvas {
       max-width: 100%;
       max-height: 100%;
@@ -967,7 +998,7 @@
   <script src="../js/api.js?v=20261020_4"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="../js/flipbook.js?v=20261201_standalone_v3"></script>
-  <script src="../js/publikasi.js?v=8"></script>
+  <script src="../js/publikasi.js?v=9"></script>
   <script src="../js/chatbot.js?v=59"></script>
 </body>
 </html>

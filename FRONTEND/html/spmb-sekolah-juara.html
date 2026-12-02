@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="../css/navbar.css?v=35">
   <link rel="stylesheet" href="../css/home.css">
   <link rel="stylesheet" href="../css/unit.css?v=22">
-  <link rel="stylesheet" href="../css/spmb.css?v=1">
+  <link rel="stylesheet" href="../css/spmb.css?v=4">
 </head>
 <body>
 
@@ -370,8 +370,22 @@
 
           <!-- Promo Highlight Box -->
           <div class="spmb-promo-pill">
-            <span class="spmb-promo-tag">PROMO TERBATAS</span>
-            <span>Potongan Biaya Masuk <strong>Rp1.000.000</strong> khusus pendaftaran kuota terbatas tahun ajaran 2027/2028!</span>
+            <div class="spmb-promo-top">
+              <span class="spmb-promo-tag">PROMO TERBATAS</span>
+              <span>Potongan Biaya Masuk <strong>Rp1.000.000</strong> khusus pendaftaran kuota terbatas tahun ajaran 2027/2028 hingga <strong>31 Desember 2026</strong>!</span>
+            </div>
+            <div class="spmb-promo-countdown" id="spmbPromoCountdown" aria-live="polite">
+              <span class="spmb-countdown-label">Berakhir dalam:</span>
+              <div class="spmb-countdown-boxes">
+                <div class="spmb-cd-item"><span class="spmb-cd-num" id="cdDays">00</span><span class="spmb-cd-unit">Hari</span></div>
+                <span class="spmb-cd-sep">:</span>
+                <div class="spmb-cd-item"><span class="spmb-cd-num" id="cdHours">00</span><span class="spmb-cd-unit">Jam</span></div>
+                <span class="spmb-cd-sep">:</span>
+                <div class="spmb-cd-item"><span class="spmb-cd-num" id="cdMinutes">00</span><span class="spmb-cd-unit">Menit</span></div>
+                <span class="spmb-cd-sep">:</span>
+                <div class="spmb-cd-item"><span class="spmb-cd-num" id="cdSeconds">00</span><span class="spmb-cd-unit">Detik</span></div>
+              </div>
+            </div>
           </div>
 
         </div>
@@ -809,6 +823,37 @@
 
         observer.observe(hero);
       }
+
+      // Countdown Promo s.d. 31 Desember 2026 23:59:59 WIB
+      const promoDeadline = new Date('2026-12-31T23:59:59+07:00').getTime();
+      const cdDays = document.getElementById('cdDays');
+      const cdHours = document.getElementById('cdHours');
+      const cdMinutes = document.getElementById('cdMinutes');
+      const cdSeconds = document.getElementById('cdSeconds');
+      const cdWrap = document.getElementById('spmbPromoCountdown');
+
+      function updatePromoCountdown() {
+        if (!cdDays || !cdHours || !cdMinutes || !cdSeconds) return;
+        const diff = promoDeadline - Date.now();
+        if (diff <= 0) {
+          if (cdWrap) {
+            cdWrap.innerHTML = '<span class="spmb-countdown-label">Periode promo telah berakhir pada 31 Desember 2026</span>';
+          }
+          return;
+        }
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((diff / (1000 * 60)) % 60);
+        const seconds = Math.floor((diff / 1000) % 60);
+
+        cdDays.textContent = String(days).padStart(2, '0');
+        cdHours.textContent = String(hours).padStart(2, '0');
+        cdMinutes.textContent = String(minutes).padStart(2, '0');
+        cdSeconds.textContent = String(seconds).padStart(2, '0');
+      }
+
+      updatePromoCountdown();
+      setInterval(updatePromoCountdown, 1000);
     });
   </script>
 </body>

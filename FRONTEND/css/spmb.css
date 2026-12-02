@@ -214,7 +214,7 @@ select {
 
 /* Judul */
 .spmb-hero-title {
-  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-size: clamp(1.75rem, 3.2vw, 2.55rem);
   font-weight: 800;
   line-height: 1.25;
   color: #FFFFFF;
@@ -301,16 +301,83 @@ select {
 /* Promo Box (Potongan Rp1.000.000) */
 .spmb-promo-pill {
   display: inline-flex;
+  flex-direction: row;
   align-items: center;
-  gap: 10px;
-  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  background: #FFFBEB;
   border: 1px solid #FDE68A;
   color: #92400E;
-  padding: 10px 22px;
+  padding: 8px 16px;
   border-radius: 12px;
-  font-size: 0.92rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  max-width: 100%;
+}
+
+.spmb-promo-top {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  text-align: center;
+}
+
+.spmb-promo-countdown {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 12px;
+  border-left: 1px solid rgba(217, 119, 6, 0.35);
+}
+
+.spmb-countdown-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #7D2280;
+}
+
+.spmb-countdown-boxes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.spmb-cd-item {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #7D2280;
+  color: #FFFFFF;
+  line-height: 1.15;
+}
+
+.spmb-cd-num {
+  font-size: 0.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.spmb-cd-unit {
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.spmb-cd-sep {
+  font-weight: 800;
+  color: #7D2280;
+  font-size: 0.8rem;
 }
 
 .spmb-promo-tag {

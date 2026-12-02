@@ -536,7 +536,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let node;
         while ((node = walker.nextNode())) {
             if (/\u00A9\s*\d{4}\s+ACF\s+Eduhub/i.test(node.nodeValue)) {
-                node.nodeValue = node.nodeValue.replace(/(\u00A9\s*)\d{4}(\s+ACF\s+Eduhub)/gi, $1${currentYear}$2);
+                node.nodeValue = node.nodeValue.replace(/(\u00A9\s*)\d{4}(\s+ACF\s+Eduhub)/gi, '$1' + currentYear + '$2');
             }
         }
     });

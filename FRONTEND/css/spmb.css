@@ -300,69 +300,77 @@ select {
 
 /* Promo Box (Potongan Rp1.000.000) */
 .spmb-promo-pill {
-  display: inline-flex;
+  display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px 12px;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 20px;
   background: #FFFBEB;
-  border: 1px solid #FDE68A;
+  border: 1.5px solid #FDE68A;
   color: #92400E;
-  padding: 8px 16px;
-  border-radius: 12px;
-  font-size: 0.84rem;
+  padding: 14px 24px;
+  border-radius: 14px;
+  font-size: 0.94rem;
   font-weight: 600;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
   max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .spmb-promo-top {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   flex-wrap: wrap;
-  gap: 8px;
-  text-align: center;
+  gap: 10px;
+  text-align: left;
+  flex: 1;
+  min-width: 0;
 }
 
 .spmb-promo-countdown {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
+  flex-shrink: 0;
   gap: 6px;
-  padding-left: 12px;
+  padding-left: 18px;
   border-left: 1px solid rgba(217, 119, 6, 0.35);
+  white-space: nowrap;
 }
 
 .spmb-countdown-label {
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: #7D2280;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
 }
 
 .spmb-countdown-boxes {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .spmb-cd-item {
   display: inline-flex;
-  flex-direction: row;
-  align-items: baseline;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 3px 7px;
-  border-radius: 6px;
+  min-width: 52px;
+  padding: 6px 10px;
+  border-radius: 8px;
   background: #7D2280;
   color: #FFFFFF;
   line-height: 1.15;
 }
 
 .spmb-cd-num {
-  font-size: 0.8rem;
+  font-size: 1.05rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -371,13 +379,14 @@ select {
   font-size: 0.65rem;
   font-weight: 600;
   text-transform: uppercase;
-  opacity: 0.9;
+  opacity: 0.92;
+  margin-top: 2px;
 }
 
 .spmb-cd-sep {
   font-weight: 800;
   color: #7D2280;
-  font-size: 0.8rem;
+  font-size: 1rem;
 }
 
 .spmb-promo-tag {
@@ -890,12 +899,25 @@ select {
   }
 
   .spmb-promo-pill {
-    padding: 9px 15px;
-    font-size: 0.84rem;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    flex-direction: column;
+    align-items: flex-start;
     flex-wrap: wrap;
     text-align: left;
     max-width: 100%;
     box-sizing: border-box;
+    gap: 10px;
+  }
+
+  .spmb-promo-countdown {
+    padding-left: 0;
+    padding-top: 8px;
+    border-left: none;
+    border-top: 1px dashed rgba(217, 119, 6, 0.35);
+    width: 100%;
+    align-items: center;
+    justify-content: center;
   }
 
   .spmb-btn-wa-hero {

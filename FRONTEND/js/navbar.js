@@ -476,10 +476,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.documentElement.classList.contains('translated-ltr') ||
                 document.documentElement.classList.contains('translated-rtl');
             if (isEnglishActive && document.body) {
-                const cityPat = '(?:West|East|North|South|Central)\\s+Jakarta|Jakarta\\s+(?:Barat|Timur|Utara|Selatan|Pusat)|Batam|Cilegon|Jayapura|Medan|Semarang|Surabaya|Tangerang|Bandung|Cimahi|Pekanbaru|Yogyakarta';
-                const reCityAfter = new RegExp('\\\\b(?:SD\\\\s+(?:Juara|Champion|Winner)s?|(?:Juara|Champion|Winner)s?\\\\s+(?:SD|Elementary\\\\s+School|School)|Sekolah\\\\s+Juara)\\\\s+(?:of\\\\s+)?(' + cityPat + ')\\\\b', 'gi');
-                const reCityBefore = new RegExp('\\\\b(' + cityPat + ')\\\\s+(?:(?:Juara|Champion|Winner)s?\\\\s+(?:SD|Elementary\\\\s+School|School)|SD\\\\s+(?:Juara|Champion|Winner)s?)\\\\b', 'gi');
-
                 const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
                 let textNode;
                 while ((textNode = walker.nextNode())) {
@@ -507,7 +503,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         .replace(/\b(?:Champions?|Winners?)\s+SD\b/gi, 'Juara Elementary School')
                         .replace(/\b(?:Champions?|Winners?)\s+Elementary\s+Schools?\b/gi, 'Juara Elementary School')
                         .replace(/\bElementary\s+Schools?\s+(?:of\s+)?(?:Champions?|Winners?)\b/gi, 'Juara Elementary School')
-                        .replace(/\bElementary\s+Schools?\s+((?:[A-Za-z]+\s+){1,3}?)(?:Champions?|Winners?)\b/gi, function(_, rest) { return 'Juara Elementary School ' + rest.trim(); })
+                        .replace(/\bElementary\s+Schools?\s+((?:[A-Za-z]+\s+){1,3}?)(?:Champions?|Winners?)\b/gi, function (_, rest) { return 'Juara Elementary School ' + rest.trim(); })
                         .replace(/\b((?:West|East|North|South|Central)\s+Jakarta|Jakarta\s+(?:Barat|Timur|Utara|Selatan|Pusat)|Bandung|Batam|Cilegon|Cimahi|Jayapura|Medan|Pekanbaru|Semarang|Surabaya|Tangerang|Yogyakarta)\s+(?:Champions?|Winners?)\s+Elementary\s+School\b/gi, 'Juara Elementary School $1')
                         .replace(/\bPersa\s+Juara\s+Elementary\s+School\b/gi, 'Juara Elementary School Persa')
                         .replace(/\b((?:West|East|North|South|Central)\s+Jakarta|Jakarta\s+(?:Barat|Timur|Utara|Selatan|Pusat)|Bandung|Batam|Cilegon|Cimahi|Jayapura|Medan|Pekanbaru|Semarang|Surabaya|Tangerang|Yogyakarta|Persa\s+Medan)\s+(?:Champions?|Winners?)\b/gi, 'Juara $1')

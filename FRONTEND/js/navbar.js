@@ -529,6 +529,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     initBilingualFeature();
 
+    // Auto-update copyright year (2026 -> 2027 dst.)
+    const currentYear = String(new Date().getFullYear());
+    document.querySelectorAll('.footer, .sidebar-copyright').forEach(el => {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+            if (/\u00A9\s*\d{4}\s+ACF\s+Eduhub/i.test(node.nodeValue)) {
+                node.nodeValue = node.nodeValue.replace(/(\u00A9\s*)\d{4}(\s+ACF\s+Eduhub)/gi, $1${currentYear}$2);
+            }
+        }
+    });
+
     // Auto-inject Chatbot "Cherry" across all pages
     const injectCherryChatbot = () => {
         if (!document.getElementById('cherryChatbotRoot') && !document.querySelector('script[src*="chatbot.js"]')) {

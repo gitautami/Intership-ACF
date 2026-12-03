@@ -1233,8 +1233,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (!catLabel) {
         catLabel = getCatLabel(art.category) || 'Artikel Pendidikan';
       }
-      const comments = art.comments || '0 comments';
-      modalMeta.textContent = `by ${author} | ${date} | ${catLabel} | ${comments}`;
+      modalMeta.textContent = `by ${author} | ${date} | ${catLabel}`;
     }
     if (modalContent) {
       modalContent.innerHTML = art.content || `<p>${escapeHTML(art.excerpt || '')}</p>`;

@@ -20,7 +20,7 @@
   <!-- CSS Stylesheets (Separated per module) -->
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="stylesheet" href="../css/navbar.css?v=35">
-  <link rel="stylesheet" href="../css/donasi.css?v=3">
+  <link rel="stylesheet" href="../css/donasi.css?v=7">
 </head>
 <body>
 
@@ -345,8 +345,17 @@
   <!-- ========== MAIN CONTENT ========== -->
   <main>
 
-    <!-- 1. Hero Donasi Banner (Gradasi Mewah & Elegan) -->
+    <!-- 1. Hero Donasi Banner (Slider Otomatis Tanpa Tombol) -->
     <section class="donasi-hero">
+      <div class="donasi-hero-slides" aria-hidden="true">
+        <div class="donasi-hero-slide active" style="background-image: url('../assets/donasi/47.png');"></div>
+        <div class="donasi-hero-slide" style="background-image: url('../assets/donasi/Kado Lebaran Penjaga Sekolah.jpg');"></div>
+        <div class="donasi-hero-slide" style="background-image: url('../assets/donasi/IMG_4483.JPG');"></div>
+        <div class="donasi-hero-slide" style="background-image: url('../assets/donasi/44.png');"></div>
+        <div class="donasi-hero-slide" style="background-image: url('../assets/donasi/45.png');"></div>
+        <div class="donasi-hero-slide" style="background-image: url('../assets/donasi/46.png');"></div>
+        <div class="donasi-hero-slide" style="background-image: url('../assets/donasi/Penyaluran Donasi ACF (1).jpg');"></div>
+      </div>
       <div class="donasi-hero-glow glow-1"></div>
       <div class="donasi-hero-glow glow-2"></div>
       <div class="container">
@@ -683,6 +692,19 @@
   <script src="../js/api.js"></script>
   <script src="../js/donasi.js?v=2"></script>
   <script src="../js/flipbook.js?v=20261117_baca_di_sini_v1"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const slides = document.querySelectorAll('.donasi-hero-slide');
+      if (slides.length > 1) {
+        let currentSlide = 0;
+        setInterval(() => {
+          slides[currentSlide].classList.remove('active');
+          currentSlide = (currentSlide + 1) % slides.length;
+          slides[currentSlide].classList.add('active');
+        }, 4500);
+      }
+    });
+  </script>
 </body>
 </html>
 

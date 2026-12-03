@@ -10,7 +10,7 @@
   --donasi-purple-light: #9333EA;
   --donasi-purple-soft: rgba(125, 34, 128, 0.08);
   --donasi-purple-glow: rgba(147, 51, 234, 0.35);
-  
+
   --donasi-gold-primary: #F5A623;
   --donasi-gold-hover: #D97706;
   --donasi-gold-light: #FBBF24;
@@ -30,20 +30,82 @@
 .donasi-hero {
   position: relative;
   width: 100%;
-  min-height: clamp(520px, 45.13vw, 720px);
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-image: linear-gradient(135deg, rgba(19, 2, 29, 0.78) 0%, rgba(46, 7, 73, 0.70) 40%, rgba(76, 14, 96, 0.65) 75%, rgba(26, 3, 39, 0.80) 100%), url('../assets/layanan-program/IMG_6465.jpg');
-  background-size: cover;
-  background-position: center 35%;
-  background-repeat: no-repeat;
+  background: transparent;
   color: #FFFFFF;
-  padding: 130px 0 60px;
+  padding: 110px 0 60px;
   text-align: center;
   overflow: hidden;
-  border-bottom: 2px solid transparent;
-  border-image: linear-gradient(90deg, #7D2280 0%, #F5A623 50%, #7D2280 100%) 1;
+  border-bottom: 2px solid rgba(245, 166, 35, 0.3);
+}
+
+.donasi-hero-slides {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: transparent;
+}
+
+.donasi-hero-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center 15%;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: none;
+  transition: opacity 1.2s ease-in-out;
+  will-change: opacity;
+}
+
+.donasi-hero-slide.active {
+  opacity: 1;
+}
+
+.donasi-slide-frame {
+  position: relative;
+  height: 100%;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.donasi-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(125, 34, 128, 0.88) 0%, rgba(100, 20, 105, 0.78) 50%, rgba(45, 10, 50, 0.85) 100%);
+}
+
+.donasi-slide-img {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.donasi-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle at 85% 20%, rgba(245, 166, 35, 0.22) 0%, transparent 55%),
+    radial-gradient(circle at 15% 85%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);
+}
+
+.donasi-hero .container {
+  position: relative;
+  z-index: 3;
 }
 
 /* Ambient Glow Orbs */
@@ -52,6 +114,7 @@
   border-radius: 50%;
   filter: blur(85px);
   pointer-events: none;
+  z-index: 2;
 }
 
 .donasi-hero-glow.glow-1 {
@@ -73,8 +136,15 @@
 }
 
 @keyframes floatOrb {
-  0% { transform: translate(0, 0) scale(0.95); opacity: 0.55; }
-  100% { transform: translate(25px, 20px) scale(1.1); opacity: 0.85; }
+  0% {
+    transform: translate(0, 0) scale(0.95);
+    opacity: 0.55;
+  }
+
+  100% {
+    transform: translate(25px, 20px) scale(1.1);
+    opacity: 0.85;
+  }
 }
 
 .donasi-hero-content-center {
@@ -138,6 +208,7 @@
     opacity: 0;
     transform: translateY(42px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -178,6 +249,7 @@
       opacity: 0;
       transform: translateY(28px);
     }
+
     100% {
       opacity: 1;
       transform: translateY(0);
@@ -210,6 +282,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .donasi-hero .donasi-hero-badge,
   .donasi-hero .donasi-hero-title,
   .donasi-hero .donasi-hero-desc,
@@ -533,7 +606,8 @@
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  background: #00A39E; /* Warna khas BSI Teal */
+  background: #00A39E;
+  /* Warna khas BSI Teal */
   color: #FFFFFF;
   font-size: 0.88rem;
   font-weight: 900;
@@ -670,9 +744,11 @@
     grid-template-columns: 1fr;
     gap: 28px;
   }
+
   .qris-card-wrapper {
     padding: 28px 18px;
   }
+
   .qris-frame-card {
     max-width: 100%;
   }
@@ -1114,9 +1190,11 @@
     padding: 130px 16px 65px;
     min-height: 460px;
   }
+
   .donasi-channels-section {
     padding: 55px 0 65px;
   }
+
   .donasi-gallery-section {
     padding: 55px 0 75px;
   }
@@ -1127,25 +1205,31 @@
     padding: 100px 14px 40px;
     min-height: auto;
   }
+
   .donasi-hero-title {
     font-size: clamp(1.6rem, 5.5vw, 2.1rem);
     margin-bottom: 10px;
   }
+
   .donasi-hero-desc {
     font-size: 0.9rem;
     line-height: 1.55;
     margin-bottom: 16px;
   }
+
   .donasi-hero-stats-row {
     gap: 10px;
   }
+
   .hero-stat-pill {
     padding: 10px 14px;
     flex: 1 1 100%;
   }
+
   .stat-pill-num {
     font-size: 1.05rem;
   }
+
   .stat-pill-label {
     font-size: 0.74rem;
   }
@@ -1154,20 +1238,24 @@
     padding: 20px 14px;
     border-radius: 18px;
   }
+
   .qris-frame-footer {
     flex-wrap: wrap;
     gap: 10px;
     justify-content: flex-start;
   }
+
   .btn-qris-download {
     width: 100%;
     justify-content: center;
     box-sizing: border-box;
   }
+
   .bank-rekening-row {
     flex-wrap: wrap;
     gap: 8px;
   }
+
   .btn-wa-confirm-global {
     width: 100%;
     justify-content: center;
@@ -1180,30 +1268,37 @@
   .channel-title {
     font-size: 1.35rem;
   }
+
   .channel-subtitle {
     font-size: 0.88rem;
   }
+
   .mitra-channels-grid {
     grid-template-columns: 1fr;
     gap: 18px;
   }
+
   .mitra-channel-card {
     padding: 22px 18px;
     border-radius: 18px;
   }
+
   .mitra-avatar {
     width: 48px;
     height: 48px;
     font-size: 1.15rem;
     border-radius: 13px;
   }
+
   .mitra-name {
     font-size: 1.15rem;
   }
+
   .mitra-card-desc {
     font-size: 0.88rem;
     line-height: 1.55;
   }
+
   .btn-channel-action {
     padding: 11px 14px;
     font-size: 0.85rem;
@@ -1220,6 +1315,7 @@
     grid-template-columns: 1fr;
     gap: 18px;
   }
+
   .donasi-gallery-img-box {
     height: 200px;
   }
@@ -1230,6 +1326,7 @@
     flex-wrap: wrap;
     gap: 10px;
   }
+
   .mitra-verified-tag {
     margin-left: 0;
   }

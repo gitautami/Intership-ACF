@@ -1454,6 +1454,11 @@
   justify-content: center;
 }
 
+.testimoni-grid-2 {
+  grid-template-columns: repeat(2, minmax(260px, 340px));
+  justify-content: center;
+}
+
 .testimoni-card {
   background: #FFFDF9;
   border: 1px solid rgba(125, 34, 128, 0.1);

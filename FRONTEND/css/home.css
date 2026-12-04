@@ -1476,6 +1476,7 @@
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
+  object-position: center top;
   border: 3px solid #FFFFFF;
   box-shadow: 0 4px 16px rgba(125, 34, 128, 0.18);
 }
@@ -1508,10 +1509,6 @@
   margin-bottom: 18px;
   flex-grow: 1;
   font-style: normal;
-  display: -webkit-box;
-  -webkit-line-clamp: 6;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .testimoni-author-box {

@@ -1444,6 +1444,15 @@
   margin-bottom: 0;
 }
 
+.testimoni-grid.testimoni-grid--5 {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+
+.testimoni-grid.testimoni-grid--5 .testimoni-card {
+  padding: 26px 16px 20px;
+}
+
 .testimoni-card {
   background: #FFFDF9;
   border: 1px solid rgba(125, 34, 128, 0.1);
@@ -1620,7 +1629,8 @@
 
 /* Responsive */
 @media (max-width: 1200px) {
-  .testimoni-grid {
+  .testimoni-grid,
+  .testimoni-grid.testimoni-grid--5 {
     grid-template-columns: repeat(2, 1fr);
     gap: 20px;
   }
@@ -1684,7 +1694,8 @@
   }
   .program-cards-grid,
   .units-grid,
-  .testimoni-grid {
+  .testimoni-grid,
+  .testimoni-grid.testimoni-grid--5 {
     grid-template-columns: 1fr;
   }
   .btn-testimoni-program {

@@ -178,6 +178,19 @@
   margin-bottom: 0;
 }
 
+.sds-text-body ul {
+  margin: -6px 0 18px 22px;
+  padding: 0;
+  list-style: disc;
+  color: #475569;
+  font-size: 1.02rem;
+  line-height: 1.8;
+}
+
+.sds-text-body li {
+  margin-bottom: 6px;
+}
+
 @media (max-width: 991px) {
   .sds-intro-grid {
     grid-template-columns: 1fr;

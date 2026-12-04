@@ -104,7 +104,7 @@
   display: grid;
   grid-template-columns: 1.1fr 1.2fr;
   gap: 48px;
-  align-items: center;
+  align-items: start;
 }
 
 .sds-left-media {
@@ -4046,7 +4046,7 @@ a.sj-school-location:hover svg.sj-loc-pin {
   position: relative;
   overflow: hidden;
   border-radius: 0;
-  background: #F8FAFC;
+  background: #FFFFFF;
   border: none;
   box-shadow: none;
   height: 330px;

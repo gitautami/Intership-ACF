@@ -2148,6 +2148,24 @@
             </div>
           </div>
 
+          <!-- Section 5b: Upload Proposal Program (PDF) -->
+          <div class="form-group" style="margin-bottom: 18px;">
+            <label class="form-label">Dokumen Proposal Program (PDF)</label>
+            <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px dashed #CBD5E1; border-radius: 10px; background: #F8FAFC;">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <label class="btn-outline-action" style="cursor: pointer; margin: 0; padding: 7px 14px; font-size: 0.82rem;">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+                  <span>Pilih File PDF Proposal</span>
+                  <input type="file" id="programProposalFileInput" accept=".pdf,application/pdf" style="display: none;">
+                </label>
+                <button type="button" class="btn-outline-action" id="btnResetProgramProposal" style="padding: 7px 12px; font-size: 0.82rem;">Hapus File</button>
+                <span id="programProposalFileName" style="font-size: 0.8rem; color: #64748B;">Belum ada file PDF dipilih (opsional)</span>
+              </div>
+              <input type="text" id="programProposalUrlInput" class="form-control" placeholder="Atau masukkan URL / path PDF proposal (contoh: ../assets/uploads/proposal.pdf)">
+            </div>
+            <small style="color: #64748B; font-size: 0.78rem;">Jika diunggah, tombol <strong>Unduh Proposal</strong> di card Program Layanan akan langsung mengunduh file ini.</small>
+          </div>
+
           <!-- Section 6: Tombol Aksi Kemitraan -->
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px;">
             <div class="form-group" style="margin: 0;">
@@ -2372,59 +2390,13 @@
             <p style="margin: 5px 0 0; font-size: 0.75rem; color: #64748B;">Dokumen pihak ketiga hanya ditautkan ke sumber aslinya, atau diunggah dengan izin tertulis.</p>
           </div>
 
-          <!-- Grid: Target Halaman & Posisi Penempatan -->
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
-            <div>
-              <label class="form-label" for="flipbookFormTargetHalaman" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Target Halaman Website <span style="color: #E11D48;">*</span></label>
-              <select id="flipbookFormTargetHalaman" class="form-select-field" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
-                <option value="publikasi.html">Halaman Publikasi (Pustaka Resmi)</option>
-                <option value="kisah-kami.html">Cerita Kami (Kisah Kami)</option>
-                <option value="kabar.html">Halaman Kabar / Berita & Artikel</option>
-                <option value="donasi.html">Halaman Donasi</option>
-                <option value="index.html">Beranda Utama</option>
-                <option value="program-layanan.html">Program Layanan</option>
-                <option value="visi-misi.html">Visi Misi</option>
-                <option value="unit-pendidikan.html">Unit Pendidikan</option>
-                <option value="lainnya">Lainnya (Ketik Bebas Halaman / Berita Apapun...)</option>
-              </select>
-              <!-- Input text untuk 'Lainnya' Target Halaman -->
-              <div id="wrapFlipbookTargetHalamanLainnya" style="display: none; margin-top: 8px;">
-                <input type="text" id="flipbookFormTargetHalamanLainnya" class="form-input-field" placeholder="Ketik bebas: kabar, judul artikel, donasi, kisah kami, dll" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #7D2280; font-family: inherit; font-size: 0.88rem; background: #FAF5FF;">
-                <span style="font-size: 0.74rem; color: #64748B; margin-top: 4px; display: block;">Ketik bebas nama halaman atau berita (misal: <strong>kabar</strong>, <strong>judul artikel</strong>, <strong>donasi</strong>). Tombol akan otomatis diarahkan dan tampil di sana.</span>
-              </div>
-            </div>
-
-            <div>
-              <label class="form-label" for="flipbookFormPosisi" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Posisi Penempatan di Halaman <span style="color: #E11D48;">*</span></label>
-              <select id="flipbookFormPosisi" class="form-select-field" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
-                <option value="bawah_deskripsi_sejarah">Di Bawah Deskripsi Sejarah Singkat (Cerita Kami)</option>
-                <option value="bawah_hero">Di Bawah Banner Hero Utama</option>
-                <option value="tengah_konten">Di Tengah Konten Halaman</option>
-                <option value="atas_footer">Di Bagian Bawah / Di Atas Footer</option>
-                <option value="lainnya">Lainnya (Ketik Bebas Posisi Mana Saja...)</option>
-              </select>
-              <!-- Input text untuk 'Lainnya' Posisi -->
-              <div id="wrapFlipbookPosisiLainnya" style="display: none; margin-top: 8px;">
-                <input type="text" id="flipbookFormPosisiLainnya" class="form-input-field" placeholder="Ketik bebas: kiri atas sosial media, bawah artikel, atas donasi, dll" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #7D2280; font-family: inherit; font-size: 0.88rem; background: #FAF5FF;">
-                <span style="font-size: 0.74rem; color: #64748B; margin-top: 4px; display: block;">Ketik bebas posisi yang diinginkan (contoh: <strong>kiri atas sosial media</strong>, <strong>bawah deskripsi</strong>, <strong>atas footer</strong>, <strong>tengah</strong>). Tombol akan langsung terpasang rapi di sana.</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Grid: Teks Tombol & Status -->
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
-            <div>
-              <label class="form-label" for="flipbookFormButtonLabel" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Teks Tombol / Label CTA <span style="color: #E11D48;">*</span></label>
-              <input type="text" id="flipbookFormButtonLabel" class="form-input-field" value="Profil Lembaga ACF Eduhub" required style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
-            </div>
-
-            <div>
-              <label class="form-label" for="flipbookFormStatus" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Status Publikasi <span style="color: #E11D48;">*</span></label>
-              <select id="flipbookFormStatus" class="form-select-field" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
-                <option value="aktif">Aktif (Tampilkan di Web)</option>
-                <option value="nonaktif">Nonaktif (Draf)</option>
-              </select>
-            </div>
+          <!-- Status Publikasi -->
+          <div style="margin-bottom: 16px;">
+            <label class="form-label" for="flipbookFormStatus" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Status Publikasi <span style="color: #E11D48;">*</span></label>
+            <select id="flipbookFormStatus" class="form-select-field" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
+              <option value="aktif">Aktif (Tampilkan di Web)</option>
+              <option value="nonaktif">Nonaktif (Draf)</option>
+            </select>
           </div>
 
           <!-- Daftar Periksa Sebelum Dokumen Terbit -->

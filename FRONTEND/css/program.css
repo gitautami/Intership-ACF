@@ -326,6 +326,35 @@
   background: #F59E0B;
 }
 
+.program-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.btn-unduh-proposal {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #FFFFFF;
+  color: #7D2280 !important;
+  border: 1.5px solid #7D2280;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 7px 16px;
+  border-radius: 9999px;
+  text-decoration: none;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-unduh-proposal:hover {
+  background: #FAF5FF;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(125, 34, 128, 0.16);
+}
+
 .btn-jadi-mitra-program {
   display: inline-flex;
   align-items: center;
@@ -339,7 +368,6 @@
   text-decoration: none;
   box-shadow: 0 3px 10px rgba(125, 34, 128, 0.22);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  margin-left: auto;
 }
 
 .btn-jadi-mitra-program:hover {
@@ -568,6 +596,15 @@
     box-sizing: border-box;
   }
 
+  .program-card-actions {
+    width: 100%;
+    margin-left: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .btn-unduh-proposal,
   .btn-jadi-mitra-program {
     width: 100%;
     justify-content: center;
@@ -658,6 +695,7 @@
     padding: 4px 10px;
   }
 
+  .btn-unduh-proposal,
   .btn-jadi-mitra-program {
     padding: 9px 14px;
     font-size: 0.82rem;

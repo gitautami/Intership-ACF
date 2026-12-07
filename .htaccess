@@ -46,6 +46,19 @@ ServerSignature Off
 
     # Arahkan root domain ke halaman beranda
     RewriteRule ^$ FRONTEND/html/index.html [L]
+
+    # Slug SPMB Sekolah Juara (acf.or.id/spmb-sekolahjuara)
+    RewriteCond %{THE_REQUEST} \s/+FRONTEND/html/spmb-sekolahjuara\.html[\s?] [NC]
+    RewriteRule ^ /spmb-sekolahjuara [R=301,L]
+    RewriteRule ^spmb-sekolahjuara/?$ FRONTEND/html/spmb-sekolahjuara.html [L]
+
+    # Dukungan path relatif (../css, ../js, ../assets, *.html) saat diakses lewat slug root
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(css|js|assets)/(.*)$ FRONTEND/$1/$2 [L]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^([^/]+\.html)$ FRONTEND/html/$1 [L]
 </IfModule>
 
 # 4. HTTP Security Headers (Hardening Browser)

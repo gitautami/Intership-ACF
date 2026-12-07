@@ -49,7 +49,7 @@ const DEFAULT_PROGRAMS = [
   {
     id: 'PRG-01',
     categoryId: 'kategori-1',
-    categoryNum: 1,
+    categoryNum: 4,
     categoryTitle: 'Keberlanjutan Unit Pendidikan',
     categoryDesc: 'Penguatan kelembagaan dan pendanaan mandiri untuk memastikan sekolah-sekolah di wilayah prasejahtera dapat beroperasi secara berkelanjutan dengan kualitas prima.',
     divisi: 'Sekolah Juara',
@@ -67,7 +67,7 @@ const DEFAULT_PROGRAMS = [
   {
     id: 'PRG-02',
     categoryId: 'kategori-1',
-    categoryNum: 1,
+    categoryNum: 4,
     categoryTitle: 'Keberlanjutan Unit Pendidikan',
     categoryDesc: 'Penguatan kelembagaan dan pendanaan mandiri untuk memastikan sekolah-sekolah di wilayah prasejahtera dapat beroperasi secara berkelanjutan dengan kualitas prima.',
     divisi: 'Sekolah Daya Setara',
@@ -85,7 +85,7 @@ const DEFAULT_PROGRAMS = [
   {
     id: 'PRG-03',
     categoryId: 'kategori-2',
-    categoryNum: 2,
+    categoryNum: 1,
     categoryTitle: 'Tanggap Bencana & Pemulihan',
     categoryDesc: 'Respons cepat terintegrasi mencakup dukungan psikososial anak, pelatihan psikososial guru terdampak, hingga bantuan dasar pangan, sandang, dan hunian darurat.',
     divisi: 'Guruverse.ID & ACF Educare (lintas-divisi)',
@@ -103,7 +103,7 @@ const DEFAULT_PROGRAMS = [
   {
     id: 'PRG-04',
     categoryId: 'kategori-3',
-    categoryNum: 3,
+    categoryNum: 2,
     categoryTitle: 'Kesejahteraan Ekosistem Sekolah',
     categoryDesc: 'Dukungan terpadu berkelanjutan bagi guru honorer, tenaga penunjang, dan keluarga prasejahtera di sekitar lingkungan sekolah sepanjang tahun.',
     divisi: 'ACF Educare (Donasi Pendidikan)',
@@ -121,7 +121,7 @@ const DEFAULT_PROGRAMS = [
   {
     id: 'PRG-05',
     categoryId: 'kategori-4',
-    categoryNum: 4,
+    categoryNum: 3,
     categoryTitle: 'Kemanusiaan Internasional',
     categoryDesc: 'Penyaluran bantuan kemanusiaan dan kebutuhan dasar bagi anak-anak di wilayah krisis serta konflik global.',
     divisi: 'ACF Educare (Donasi Pendidikan)',
@@ -329,11 +329,19 @@ document.addEventListener('DOMContentLoaded', () => {
       categoryMap.get(catKey).programs.push(p);
     });
 
-    // Urutkan kategori berdasarkan nomor
-    const sortedCategories = Array.from(categoryMap.values()).sort((a, b) => a.num - b.num);
+    // Urutkan kategori: Sosial dulu (kategori-2, kategori-3, kategori-4) lalu Pendidikan (kategori-1, kategori-5, kategori-6)
+    const categoryOrder = ['kategori-2', 'kategori-3', 'kategori-4', 'kategori-1', 'kategori-5', 'kategori-6'];
+    const sortedCategories = Array.from(categoryMap.values()).sort((a, b) => {
+      const idxA = categoryOrder.indexOf(a.id);
+      const idxB = categoryOrder.indexOf(b.id);
+      const rankA = idxA !== -1 ? idxA : 100 + (a.num || 0);
+      const rankB = idxB !== -1 ? idxB : 100 + (b.num || 0);
+      return rankA - rankB;
+    });
 
     let html = '';
-    sortedCategories.forEach(cat => {
+    sortedCategories.forEach((cat, idx) => {
+      const displayNum = idx + 1;
       const programCount = cat.programs.length;
       const countSuffix = ` (${programCount} Program)`;
       const fullTitle = `${cat.title}${countSuffix}`;
@@ -343,7 +351,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <section class="program-category-section" id="${cat.id}">
           <div class="container">
             <div class="category-block-header reveal visible">
-              <div class="category-block-num">${cat.num}</div>
+              <div class="category-block-num">${displayNum}</div>
               <div>
                 <h2 class="category-block-title">${fullTitle}</h2>
                 <p class="category-block-desc">${cat.desc}</p>
@@ -375,9 +383,15 @@ document.addEventListener('DOMContentLoaded', () => {
                           <span class="metric-bullet"></span>
                           <span>${prg.metric || 'Program Aktif ACF'}</span>
                         </div>
-                        <a href="${getMitraActionLink(prg)}" class="btn-jadi-mitra-program">
-                          ${prg.actionText || 'Jadi Mitra Program'} <span class="arrow-icon">&rarr;</span>
-                        </a>
+                        <div class="program-card-actions">
+                          <a href="${prg.proposalUrl ? prg.proposalUrl : `jadi-mitra-program.html?program=${encodeURIComponent(prg.title || '')}&kebutuhan=proposal#formMitraProgram`}" class="btn-unduh-proposal" ${prg.proposalUrl ? `target="_blank" rel="noopener noreferrer" download="${(prg.title || 'proposal-program').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}.pdf"` : ''}>
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Unduh Proposal
+                          </a>
+                          <a href="${getMitraActionLink(prg)}" class="btn-jadi-mitra-program">
+                            ${prg.actionText || 'Jadi Mitra Program'} <span class="arrow-icon">&rarr;</span>
+                          </a>
+                        </div>
                       </div>
                     </div>
                   </div>

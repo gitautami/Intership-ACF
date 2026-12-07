@@ -259,6 +259,10 @@
   const programCoverFileInput = document.getElementById('programCoverFileInput');
   const programCoverUrlInput = document.getElementById('programCoverUrlInput');
   const btnResetProgramCover = document.getElementById('btnResetProgramCover');
+  const programProposalFileInput = document.getElementById('programProposalFileInput');
+  const programProposalUrlInput = document.getElementById('programProposalUrlInput');
+  const programProposalFileName = document.getElementById('programProposalFileName');
+  const btnResetProgramProposal = document.getElementById('btnResetProgramProposal');
   const programActionText = document.getElementById('programActionText');
   const programActionLink = document.getElementById('programActionLink');
   const programLivePreviewContainer = document.getElementById('programLivePreviewContainer');
@@ -4038,10 +4042,16 @@
               <span class="metric-bullet"></span>
               <span style="font-weight: 600; color: #1E293B; font-size: 0.88rem;">${metric}</span>
             </div>
-            <a href="${actionLink}" class="btn-jadi-mitra-program" onclick="return false;">
-              <span>${actionText}</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-            </a>
+            <div class="program-card-actions">
+              <a href="${prog.proposalUrl ? escapeHTML(prog.proposalUrl) : '#'}" class="btn-unduh-proposal" onclick="return false;">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Unduh Proposal</span>
+              </a>
+              <a href="${actionLink}" class="btn-jadi-mitra-program" onclick="return false;">
+                <span>${actionText}</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </a>
+            </div>
           </div>
         </div>
       </article>
@@ -4060,6 +4070,7 @@
       kebutuhanDukungan: programKebutuhanDukungan?.value.trim() || '',
       metric: programMetric?.value.trim() || 'Capaian Program',
       cover: programCoverUrlInput?.value.trim() || '../assets/unit-pendidikan/Sekolah Juara.jpg',
+      proposalUrl: programProposalUrlInput?.value.trim() || '',
       actionText: programActionText?.value.trim() || 'Jadi Mitra Program',
       actionLink: programActionLink?.value.trim() || 'jadi-mitra-program.html'
     };
@@ -4104,6 +4115,9 @@
     }
     if (programActionText) programActionText.value = 'Jadi Mitra Program';
     if (programActionLink) programActionLink.value = 'jadi-mitra-program.html';
+    if (programProposalUrlInput) programProposalUrlInput.value = '';
+    if (programProposalFileInput) programProposalFileInput.value = '';
+    if (programProposalFileName) programProposalFileName.textContent = 'Belum ada file PDF dipilih (opsional)';
 
     updateProgramLivePreview();
     modal.classList.add('show');
@@ -4151,6 +4165,13 @@
     }
     if (programActionText) programActionText.value = prog.actionText || 'Jadi Mitra Program';
     if (programActionLink) programActionLink.value = prog.actionLink || 'jadi-mitra-program.html';
+    if (programProposalUrlInput) programProposalUrlInput.value = prog.proposalUrl || '';
+    if (programProposalFileInput) programProposalFileInput.value = '';
+    if (programProposalFileName) {
+      programProposalFileName.textContent = prog.proposalUrl
+        ? (prog.proposalUrl.startsWith('data:') ? 'File PDF proposal tersimpan' : prog.proposalUrl)
+        : 'Belum ada file PDF dipilih (opsional)';
+    }
 
     updateProgramLivePreview();
     modal.classList.add('show');
@@ -4245,6 +4266,7 @@
       divisi,
       title,
       cover: programCoverUrlInput?.value.trim() || '../assets/unit-pendidikan/Sekolah Juara.jpg',
+      proposalUrl: programProposalUrlInput?.value.trim() || '',
       quote,
       buktiKapasitas: programBuktiKapasitas?.value.trim() || '',
       kebutuhanDukungan: programKebutuhanDukungan?.value.trim() || '',
@@ -4986,28 +5008,9 @@
     const coverFile = flipbookFormCoverFile?.files && flipbookFormCoverFile.files[0];
     const removeCover = (flipbookRemoveCoverFlag?.value || '0') === '1';
 
-    let targetPage = flipbookFormTargetHalaman?.value || 'kisah-kami.html';
-    if (targetPage === 'lainnya') {
-      let customPage = (flipbookFormTargetHalamanLainnya?.value || '').trim();
-      if (!customPage) {
-        showToast('Harap masukkan nama halaman atau berita untuk opsi Lainnya!', 'warning');
-        flipbookFormTargetHalamanLainnya?.focus();
-        return;
-      }
-      targetPage = customPage;
-    }
-
-    let position = flipbookFormPosisi?.value || 'bawah_deskripsi_sejarah';
-    if (position === 'lainnya') {
-      let customPos = (flipbookFormPosisiLainnya?.value || '').trim();
-      if (!customPos) {
-        showToast('Harap masukkan posisi penempatan untuk opsi Lainnya!', 'warning');
-        flipbookFormPosisiLainnya?.focus();
-        return;
-      }
-      position = customPos;
-    }
-    const buttonLabel = (flipbookFormButtonLabel?.value || '').trim() || 'Profil Lembaga ACF Eduhub';
+    const targetPage = 'publikasi.html';
+    const position = 'bawah_deskripsi_sejarah';
+    const buttonLabel = 'Baca Online';
     const status = flipbookFormStatus?.value || 'aktif';
     const file = flipbookFormPdfFile?.files && flipbookFormPdfFile.files[0];
     const externalUrl = (flipbookFormExternalUrl?.value || '').trim();
@@ -6087,6 +6090,59 @@
           programCoverPreviewWrap.style.height = '95px';
         }
         if (programCoverFileInput) programCoverFileInput.value = '';
+        updateProgramLivePreview();
+      });
+    }
+
+    // Program proposal PDF upload
+    if (programProposalFileInput) {
+      programProposalFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        if (!isPdf) {
+          showToast('Harap pilih file dokumen PDF.', 'warning');
+          programProposalFileInput.value = '';
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          showToast('Ukuran file PDF maksimal 5MB agar dapat tersimpan dengan baik.', 'warning');
+          programProposalFileInput.value = '';
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          if (programProposalUrlInput) programProposalUrlInput.value = evt.target.result;
+          if (programProposalFileName) {
+            const kb = Math.max(1, Math.round(file.size / 1024));
+            programProposalFileName.textContent = `${file.name} (${kb} KB)`;
+          }
+          updateProgramLivePreview();
+          showToast('File proposal PDF siap disimpan.', 'success');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    if (programProposalUrlInput) {
+      programProposalUrlInput.addEventListener('input', () => {
+        const val = programProposalUrlInput.value.trim();
+        if (programProposalFileName) {
+          programProposalFileName.textContent = val
+            ? (val.startsWith('data:') ? 'File PDF proposal tersimpan' : val)
+            : 'Belum ada file PDF dipilih (opsional)';
+        }
+        updateProgramLivePreview();
+      });
+    }
+
+    if (btnResetProgramProposal) {
+      btnResetProgramProposal.addEventListener('click', () => {
+        if (programProposalUrlInput) programProposalUrlInput.value = '';
+        if (programProposalFileInput) programProposalFileInput.value = '';
+        if (programProposalFileName) programProposalFileName.textContent = 'Belum ada file PDF dipilih (opsional)';
         updateProgramLivePreview();
       });
     }

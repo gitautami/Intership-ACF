@@ -1468,7 +1468,7 @@
   background: #FFFDF9;
   border: 1px solid rgba(125, 34, 128, 0.1);
   border-radius: 20px;
-  padding: 28px 20px 22px;
+  padding: 22px 18px 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1526,7 +1526,7 @@
   font-size: 0.9rem;
   line-height: 1.65;
   color: #475569;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
   flex-grow: 1;
   font-style: normal;
 }
@@ -1534,8 +1534,16 @@
 .testimoni-author-box {
   width: 100%;
   border-top: 1px solid rgba(125, 34, 128, 0.08);
-  padding-top: 16px;
+  padding-top: 12px;
   margin-top: auto;
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.sj-testimoni-grid .testimoni-author-box {
+  min-height: 88px;
 }
 
 .testimoni-name {

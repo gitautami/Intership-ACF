@@ -69,11 +69,12 @@ if ($method === 'POST' && ($action === 'login' || empty($action))) {
         $upd = $db->prepare("UPDATE admin_users SET last_login = NOW() WHERE id = :id");
         $upd->execute([':id' => $user['id']]);
 
+        $userRole = !empty($user['role']) ? $user['role'] : 'superadmin';
         $_SESSION['acf_admin_logged_in'] = true;
         $_SESSION['acf_admin_user_id']   = (int)$user['id'];
         $_SESSION['acf_admin_username']  = $user['username'];
         $_SESSION['acf_admin_name']      = $user['full_name'];
-        $_SESSION['acf_admin_role']      = 'superadmin';
+        $_SESSION['acf_admin_role']      = $userRole;
         $_SESSION['acf_last_activity']   = time();
         $_SESSION['acf_csrf_token']      = bin2hex(random_bytes(32));
 
@@ -84,7 +85,7 @@ if ($method === 'POST' && ($action === 'login' || empty($action))) {
                 'username'  => $user['username'],
                 'full_name' => $user['full_name'],
                 'email'     => $user['email'],
-                'role'      => 'superadmin'
+                'role'      => $userRole
             ],
             'csrf_token' => $_SESSION['acf_csrf_token'],
             'session_token' => createSignedSessionToken(session_id())
@@ -173,6 +174,156 @@ if ($method === 'POST' && $action === 'change_password') {
         'csrf_token' => $_SESSION['acf_csrf_token'],
         'session_token' => createSignedSessionToken(session_id())
     ], 'Password admin berhasil diperbarui.');
+}
+
+// 5. LIST KOLABORATOR (KHUSUS SUPERADMIN)
+if ($method === 'GET' && $action === 'collaborators') {
+    requireSuperAdminAuth(false);
+    ensureCollabPasswordColumn($db);
+
+    $stmt = $db->query(
+        "SELECT id, username, full_name, email, role, password_hint, created_at, last_login
+         FROM admin_users
+         WHERE role = 'kolaborator'
+         ORDER BY id DESC"
+    );
+    $rows = $stmt->fetchAll();
+    foreach ($rows as &$r) {
+        $r['plain_password'] = decryptCollabPassword($r['password_hint'] ?? null);
+        unset($r['password_hint']);
+    }
+    unset($r);
+    jsonSuccess($rows, 'Daftar kolaborator berhasil dimuat.');
+}
+
+// 6. TAMBAH KOLABORATOR (KHUSUS SUPERADMIN)
+if ($method === 'POST' && $action === 'create_collaborator') {
+    requireSuperAdminAuth(true);
+
+    $input    = getJsonInput();
+    $username = trim($input['username'] ?? '');
+    $fullName = trim($input['full_name'] ?? '');
+    $email    = trim($input['instansi'] ?? ($input['email'] ?? ''));
+    $password = (string)($input['password'] ?? '');
+
+    if ($username === '' || $fullName === '' || $email === '' || $password === '') {
+        jsonError('Nama lengkap, username, jabatan/instansi, dan password kolaborator wajib diisi.', 422);
+    }
+    if (!preg_match('/^[a-zA-Z0-9._-]{3,50}$/', $username)) {
+        jsonError('Username minimal 3 karakter dan hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung.', 422);
+    }
+    if (strlen($password) < 6) {
+        jsonError('Password kolaborator minimal 6 karakter.', 422);
+    }
+
+    $chk = $db->prepare("SELECT id FROM admin_users WHERE username = :u LIMIT 1");
+    $chk->execute([':u' => $username]);
+    if ($chk->fetch()) {
+        jsonError('Username sudah digunakan. Silakan pilih username lain.', 409);
+    }
+
+    ensureCollabPasswordColumn($db);
+    $hash = password_hash($password, PASSWORD_BCRYPT);
+    $hint = encryptCollabPassword($password);
+    $ins = $db->prepare(
+        "INSERT INTO admin_users (username, password, password_hint, full_name, email, role)
+         VALUES (:u, :p, :ph, :f, :e, 'kolaborator')"
+    );
+    $ins->execute([
+        ':u'  => $username,
+        ':p'  => $hash,
+        ':ph' => $hint,
+        ':f'  => $fullName,
+        ':e'  => $email !== '' ? $email : null,
+    ]);
+
+    $newId = (int)$db->lastInsertId();
+    jsonSuccess([
+        'id'        => $newId,
+        'username'  => $username,
+        'full_name' => $fullName,
+        'email'     => $email,
+        'role'      => 'kolaborator',
+    ], 'Akun kolaborator berhasil dibuat.', 201);
+}
+
+// 6b. EDIT KOLABORATOR (KHUSUS SUPERADMIN)
+if ($method === 'POST' && $action === 'update_collaborator') {
+    requireSuperAdminAuth(true);
+
+    $input    = getJsonInput();
+    $id       = (int)($input['id'] ?? 0);
+    $username = trim($input['username'] ?? '');
+    $fullName = trim($input['full_name'] ?? '');
+    $email    = trim($input['instansi'] ?? ($input['email'] ?? ''));
+    $password = (string)($input['password'] ?? '');
+
+    if ($id <= 0) {
+        jsonError('ID kolaborator tidak valid.', 422);
+    }
+    if ($username === '' || $fullName === '' || $email === '') {
+        jsonError('Nama lengkap, username, dan jabatan/instansi wajib diisi.', 422);
+    }
+    if (!preg_match('/^[a-zA-Z0-9._-]{3,50}$/', $username)) {
+        jsonError('Username minimal 3 karakter dan hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung.', 422);
+    }
+    if ($password !== '' && strlen($password) < 6) {
+        jsonError('Password baru minimal 6 karakter.', 422);
+    }
+
+    $chkUser = $db->prepare("SELECT id FROM admin_users WHERE id = :id AND role = 'kolaborator' LIMIT 1");
+    $chkUser->execute([':id' => $id]);
+    if (!$chkUser->fetch()) {
+        jsonError('Akun kolaborator tidak ditemukan.', 404);
+    }
+
+    $chkDup = $db->prepare("SELECT id FROM admin_users WHERE username = :u AND id != :id LIMIT 1");
+    $chkDup->execute([':u' => $username, ':id' => $id]);
+    if ($chkDup->fetch()) {
+        jsonError('Username sudah digunakan akun lain.', 409);
+    }
+
+    ensureCollabPasswordColumn($db);
+    if ($password !== '') {
+        $hash = password_hash($password, PASSWORD_BCRYPT);
+        $hint = encryptCollabPassword($password);
+        $upd = $db->prepare(
+            "UPDATE admin_users SET username = :u, full_name = :f, email = :e, password = :p, password_hint = :ph WHERE id = :id AND role = 'kolaborator'"
+        );
+        $upd->execute([':u' => $username, ':f' => $fullName, ':e' => $email, ':p' => $hash, ':ph' => $hint, ':id' => $id]);
+    } else {
+        $upd = $db->prepare(
+            "UPDATE admin_users SET username = :u, full_name = :f, email = :e WHERE id = :id AND role = 'kolaborator'"
+        );
+        $upd->execute([':u' => $username, ':f' => $fullName, ':e' => $email, ':id' => $id]);
+    }
+
+    jsonSuccess([
+        'id'        => $id,
+        'username'  => $username,
+        'full_name' => $fullName,
+        'email'     => $email,
+        'role'      => 'kolaborator',
+    ], 'Data kolaborator berhasil diperbarui.');
+}
+
+// 7. HAPUS KOLABORATOR (KHUSUS SUPERADMIN)
+if (($method === 'POST' || $method === 'DELETE') && $action === 'delete_collaborator') {
+    requireSuperAdminAuth(true);
+
+    $input = getJsonInput();
+    $id = (int)($input['id'] ?? ($_GET['id'] ?? 0));
+    if ($id <= 0) {
+        jsonError('ID kolaborator tidak valid.', 422);
+    }
+
+    $del = $db->prepare("DELETE FROM admin_users WHERE id = :id AND role = 'kolaborator'");
+    $del->execute([':id' => $id]);
+    if ($del->rowCount() === 0) {
+        jsonError('Akun kolaborator tidak ditemukan.', 404);
+    }
+
+    jsonSuccess(['id' => $id], 'Akun kolaborator berhasil dihapus.');
 }
 
 jsonError('Endpoint autentikasi tidak valid.', 404);

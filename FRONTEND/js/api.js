@@ -139,6 +139,7 @@
             if (res.data.session_token) {
               sessionStorage.setItem('acf_session_token', res.data.session_token);
             }
+            localStorage.setItem('acf_admin_auth', JSON.stringify(res.data));
           } else {
             sessionStorage.removeItem('acf_csrf_token');
             sessionStorage.removeItem('acf_session_token');
@@ -166,6 +167,31 @@
           localStorage.removeItem('acf_admin_auth');
         }
         return { success: true, message: 'Logout berhasil' };
+      },
+
+      async listCollaborators() {
+        return apiFetch('auth.php?action=collaborators', { method: 'GET' });
+      },
+
+      async createCollaborator(payload) {
+        return apiFetch('auth.php?action=create_collaborator', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+      },
+
+      async updateCollaborator(payload) {
+        return apiFetch('auth.php?action=update_collaborator', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+      },
+
+      async deleteCollaborator(id) {
+        return apiFetch('auth.php?action=delete_collaborator', {
+          method: 'POST',
+          body: JSON.stringify({ id })
+        });
       }
     },
 

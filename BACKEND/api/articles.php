@@ -14,6 +14,23 @@ if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
     requireAdminAuth(true);
 }
 
+// Pastikan kolom created_by_user_id tersedia pada tabel articles
+function ensureArticleOwnerColumn(PDO $db) {
+    static $checked = false;
+    if ($checked) return;
+    $checked = true;
+    try {
+        $col = $db->query("SHOW COLUMNS FROM articles LIKE 'created_by_user_id'")->fetch();
+        if (!$col) {
+            $db->exec("ALTER TABLE articles ADD COLUMN created_by_user_id INT NULL AFTER author");
+        }
+    } catch (Throwable $e) {
+        error_log('[ACF Article Owner Column] ' . $e->getMessage());
+    }
+}
+
+ensureArticleOwnerColumn($db);
+
 // Helper function slugify
 function slugifyArticle($text) {
     $text = preg_replace('~[^\pL\d]+~u', '-', $text);
@@ -74,6 +91,12 @@ if ($method === 'GET') {
         $params[':status'] = $status;
     }
 
+    // Jika kolaborator membuka daftar artikel di Portal Admin (status=all), tampilkan hanya artikel miliknya
+    if (isAdminLoggedIn() && getCurrentAdminRole() === 'kolaborator' && ($_GET['status'] ?? '') === 'all') {
+        $where[] = "created_by_user_id = :owner_id";
+        $params[':owner_id'] = (int)($_SESSION['acf_admin_user_id'] ?? 0);
+    }
+
     if (!empty($category) && $category !== 'all') {
         $where[] = "category_slug = :cat";
         $params[':cat'] = $category;
@@ -87,7 +110,7 @@ if ($method === 'GET') {
     }
 
     $whereSql = !empty($where) ? "WHERE " . implode(" AND ", $where) : "";
-    $sql = "SELECT id, title, title_color, seo_title, focus_keyphrase, slug, category_slug as category, category_label as categoryLabel, author, date_display as date, cover_image as cover, excerpt, content, status, views, created_at FROM articles {$whereSql} ORDER BY created_at DESC, id DESC";
+    $sql = "SELECT id, title, title_color, seo_title, focus_keyphrase, slug, category_slug as category, category_label as categoryLabel, author, created_by_user_id, date_display as date, cover_image as cover, excerpt, content, status, views, created_at FROM articles {$whereSql} ORDER BY created_at DESC, id DESC";
 
     if ($limit !== null && $limit > 0) {
         $sql .= " LIMIT {$limit} OFFSET {$offset}";
@@ -146,9 +169,19 @@ if ($method === 'POST') {
     $catCheck = $db->prepare("INSERT INTO categories (slug, label) VALUES (:slug, :label) ON DUPLICATE KEY UPDATE label = :label2");
     $catCheck->execute([':slug' => $categorySlug, ':label' => $categoryLabel, ':label2' => $categoryLabel]);
 
+    $currentUserId = (int)($_SESSION['acf_admin_user_id'] ?? 0);
+    if (getCurrentAdminRole() === 'kolaborator') {
+        $ownCheck = $db->prepare("SELECT created_by_user_id FROM articles WHERE id = :id LIMIT 1");
+        $ownCheck->execute([':id' => $id]);
+        $ownRow = $ownCheck->fetch();
+        if ($ownRow && (int)($ownRow['created_by_user_id'] ?? 0) !== $currentUserId) {
+            jsonError('Anda tidak memiliki izin untuk mengubah artikel milik pengguna lain.', 403);
+        }
+    }
+
     // Insert artikel
-    $stmt = $db->prepare("INSERT INTO articles (id, title, title_color, seo_title, focus_keyphrase, slug, category_slug, category_label, author, date_display, cover_image, excerpt, content, status) 
-                          VALUES (:id, :title, :title_color, :seo_title, :focus_keyphrase, :slug, :cat_slug, :cat_label, :author, :date_d, :cover, :excerpt, :content, :status)
+    $stmt = $db->prepare("INSERT INTO articles (id, title, title_color, seo_title, focus_keyphrase, slug, category_slug, category_label, author, created_by_user_id, date_display, cover_image, excerpt, content, status) 
+                          VALUES (:id, :title, :title_color, :seo_title, :focus_keyphrase, :slug, :cat_slug, :cat_label, :author, :owner_id, :date_d, :cover, :excerpt, :content, :status)
                           ON DUPLICATE KEY UPDATE 
                           title = VALUES(title), title_color = VALUES(title_color), seo_title = VALUES(seo_title), focus_keyphrase = VALUES(focus_keyphrase), slug = VALUES(slug), category_slug = VALUES(category_slug),
                           category_label = VALUES(category_label), author = VALUES(author), date_display = VALUES(date_display),
@@ -164,6 +197,7 @@ if ($method === 'POST') {
         ':cat_slug'        => $categorySlug,
         ':cat_label'       => $categoryLabel,
         ':author'          => $author,
+        ':owner_id'        => $currentUserId > 0 ? $currentUserId : null,
         ':date_d'          => $dateDisplay,
         ':cover'           => $cover,
         ':excerpt'         => $excerpt,
@@ -205,6 +239,10 @@ if ($method === 'PUT' || $method === 'PATCH') {
 
     if (!$existing) {
         jsonError('Artikel tidak ditemukan.', 404);
+    }
+
+    if (getCurrentAdminRole() === 'kolaborator' && (int)($existing['created_by_user_id'] ?? 0) !== (int)($_SESSION['acf_admin_user_id'] ?? 0)) {
+        jsonError('Anda hanya dapat mengedit artikel yang Anda unggah sendiri.', 403);
     }
 
     $title = isset($input['title']) ? trim($input['title']) : $existing['title'];
@@ -279,6 +317,18 @@ if ($method === 'DELETE') {
 
     if (empty($id)) {
         jsonError('ID artikel yang akan dihapus wajib disertakan.', 422);
+    }
+
+    if (getCurrentAdminRole() === 'kolaborator') {
+        $chk = $db->prepare("SELECT created_by_user_id FROM articles WHERE id = :id LIMIT 1");
+        $chk->execute([':id' => $id]);
+        $row = $chk->fetch();
+        if (!$row) {
+            jsonError('Artikel tidak ditemukan.', 404);
+        }
+        if ((int)($row['created_by_user_id'] ?? 0) !== (int)($_SESSION['acf_admin_user_id'] ?? 0)) {
+            jsonError('Anda hanya dapat menghapus artikel yang Anda unggah sendiri.', 403);
+        }
     }
 
     $stmt = $db->prepare("DELETE FROM articles WHERE id = :id");

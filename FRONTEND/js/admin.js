@@ -167,6 +167,29 @@
   const badgeNavArticlesCount = document.getElementById('badgeNavArticlesCount');
   const viewDashboardForms = document.getElementById('viewDashboardForms');
   const viewDashboardArticles = document.getElementById('viewDashboardArticles');
+  const displayAdminUser = document.getElementById('displayAdminUser');
+  const displayAdminRole = document.getElementById('displayAdminRole');
+  const displayAdminAvatar = document.getElementById('displayAdminAvatar');
+
+  // Collaborator Modal Elements
+  const btnOpenCollaboratorModal = document.getElementById('btnOpenCollaboratorModal');
+  const collaboratorModal = document.getElementById('collaboratorModal');
+  const btnCloseCollaboratorModal = document.getElementById('btnCloseCollaboratorModal');
+  const collaboratorForm = document.getElementById('collaboratorForm');
+  const collabEditId = document.getElementById('collabEditId');
+  const collabFormTitle = document.getElementById('collabFormTitle');
+  const collabFullName = document.getElementById('collabFullName');
+  const collabUsername = document.getElementById('collabUsername');
+  const collabEmail = document.getElementById('collabEmail');
+  const collabPassword = document.getElementById('collabPassword');
+  const btnToggleCollabPassword = document.getElementById('btnToggleCollabPassword');
+  const collabPasswordStar = document.getElementById('collabPasswordStar');
+  const btnCancelCollabEdit = document.getElementById('btnCancelCollabEdit');
+  const btnSaveCollaboratorText = document.getElementById('btnSaveCollaboratorText');
+  const collaboratorListWrap = document.getElementById('collaboratorListWrap');
+
+  let currentAdminUser = null;
+  let currentAdminRole = 'superadmin';
 
   // Dashboard 1 (Forms) Elements
   const countMitraEl = document.getElementById('countMitra');
@@ -639,10 +662,47 @@
   /* ===================================================
      1. AUTHENTICATION & DASHBOARD SWITCHER
      =================================================== */
+  function syncCurrentAuthUser(userObj) {
+    if (userObj && typeof userObj === 'object') {
+      currentAdminUser = userObj;
+      currentAdminRole = userObj.role === 'kolaborator' ? 'kolaborator' : 'superadmin';
+      return;
+    }
+    try {
+      const cached = JSON.parse(localStorage.getItem('acf_admin_auth') || '{}');
+      if (cached && cached.user) {
+        currentAdminUser = cached.user;
+        currentAdminRole = cached.user.role === 'kolaborator' ? 'kolaborator' : 'superadmin';
+      }
+    } catch (e) {}
+  }
+
+  function applyRolePermissions() {
+    syncCurrentAuthUser();
+    const isCollab = currentAdminRole === 'kolaborator';
+    const fullName = (currentAdminUser && currentAdminUser.full_name) || (isCollab ? 'Kolaborator' : 'Administrator');
+
+    if (displayAdminUser) displayAdminUser.textContent = fullName;
+    if (displayAdminRole) displayAdminRole.textContent = isCollab ? 'Kolaborator Kabar' : 'Super Admin ACF';
+    if (displayAdminAvatar) displayAdminAvatar.textContent = (fullName.trim().charAt(0) || 'A').toUpperCase();
+
+    if (btnNavForms) btnNavForms.style.display = isCollab ? 'none' : '';
+    if (btnNavPrograms) btnNavPrograms.style.display = isCollab ? 'none' : '';
+    if (btnNavFlipbooks) btnNavFlipbooks.style.display = isCollab ? 'none' : '';
+    if (btnOpenCollaboratorModal) btnOpenCollaboratorModal.style.display = isCollab ? 'none' : '';
+
+    if (isCollab) {
+      activeDashboard = 'viewDashboardArticles';
+      const preStyle = document.getElementById('preRenderViewStyle');
+      if (preStyle) preStyle.remove();
+    }
+  }
+
   async function initAuth() {
     // Tampilkan dashboard langsung sementara memverifikasi sesi ke server jika flag sesi aktif
     const hadSession = sessionStorage.getItem('acf_admin_session') === 'active';
     if (hadSession) {
+      syncCurrentAuthUser();
       showDashboard();
     }
 
@@ -650,6 +710,7 @@
       if (window.ACF_API && window.ACF_API.auth) {
         const res = await window.ACF_API.auth.check();
         if (res && res.success && res.data && res.data.authenticated) {
+          syncCurrentAuthUser(res.data.user);
           sessionStorage.setItem('acf_admin_session', 'active');
           showDashboard();
           return true;
@@ -682,6 +743,7 @@
       dashboardScreen.style.display = 'flex';
       dashboardScreen.classList.add('active');
     }
+    applyRolePermissions();
     loadAllData();
     renderAll();
     switchDashboardView(activeDashboard);
@@ -731,6 +793,7 @@
       if (window.ACF_API && window.ACF_API.auth) {
         const res = await window.ACF_API.auth.login(user, pass);
         if (res && res.success) {
+          syncCurrentAuthUser(res.data?.user);
           sessionStorage.setItem('acf_admin_session', 'active');
           if (loginAlert) loginAlert.classList.remove('show');
           showLoginSuccessAlert(res.data?.user?.full_name || 'Administrator');
@@ -832,6 +895,10 @@
       const preStyle = document.getElementById('preRenderViewStyle');
       if (preStyle) preStyle.remove();
     } catch (e) { }
+
+    if (currentAdminRole === 'kolaborator') {
+      viewId = 'viewDashboardArticles';
+    }
 
     if (viewId === 'viewDashboardFlipbooks') {
       if (btnNavFlipbooks) btnNavFlipbooks.classList.add('active');
@@ -1388,8 +1455,8 @@
     try {
       await loadCategories();
 
-      // Mitra - Ambil langsung dari MySQL Backend API
-      if (window.ACF_API && window.ACF_API.mitra) {
+      // Mitra & Relawan - Hanya dimuat untuk Super Admin
+      if (currentAdminRole !== 'kolaborator' && window.ACF_API && window.ACF_API.mitra) {
         const fetchedMitra = await window.ACF_API.mitra.getAll();
         dataMitra = Array.isArray(fetchedMitra) ? fetchedMitra.filter(item => !isMockItem(item)) : [];
       } else {
@@ -1397,8 +1464,7 @@
       }
       localStorage.removeItem('acf_admin_data_mitra');
 
-      // Relawan - Ambil langsung dari MySQL Backend API
-      if (window.ACF_API && window.ACF_API.relawan) {
+      if (currentAdminRole !== 'kolaborator' && window.ACF_API && window.ACF_API.relawan) {
         const fetchedRelawan = await window.ACF_API.relawan.getAll();
         dataRelawan = Array.isArray(fetchedRelawan) ? fetchedRelawan.filter(item => !isMockItem(item)) : [];
       } else {
@@ -5952,6 +6018,177 @@
     }
     if (btnNavFlipbooks) {
       btnNavFlipbooks.addEventListener('click', () => switchDashboardView('viewDashboardFlipbooks'));
+    }
+
+    // Collaborator Modal Listeners (Superadmin only)
+    async function loadCollaborators() {
+      if (!collaboratorListWrap) return;
+      collaboratorListWrap.innerHTML = '<div style="font-size: 0.85rem; color: #64748B;">Memuat daftar kolaborator...</div>';
+      try {
+        const res = await window.ACF_API.auth.listCollaborators();
+        const rows = (res && res.success && Array.isArray(res.data)) ? res.data : [];
+        if (rows.length === 0) {
+          collaboratorListWrap.innerHTML = '<div style="padding: 14px; border-radius: 10px; background: #F8FAFC; border: 1px dashed #CBD5E1; font-size: 0.84rem; color: #64748B; text-align: center;">Belum ada akun kolaborator. Tambahkan melalui form di atas.</div>';
+          return;
+        }
+        collaboratorListWrap.innerHTML = rows.map(c => `
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #E2E8F0; border-radius: 10px; background: #FFFFFF;">
+            <div>
+              <div style="font-weight: 700; color: #1E293B; font-size: 0.9rem;">${escapeHTML(c.full_name || c.username)}</div>
+              <div style="font-size: 0.8rem; color: #64748B;">Username: <strong>${escapeHTML(c.username)}</strong>${c.email ? ` &bull; ${escapeHTML(c.email)}` : ''}</div>
+              <div style="font-size: 0.78rem; color: #64748B; margin-top: 3px; display: flex; align-items: center; gap: 6px;">
+                <span>Password:</span>
+                ${c.plain_password
+                  ? `<code data-collab-pass-text="${c.id}" data-visible="0" style="background: #F1F5F9; padding: 1px 6px; border-radius: 4px; color: #1E293B; font-weight: 600;">••••••••</code>
+                     <button type="button" data-toggle-collab-pass="${c.id}" style="background: transparent; border: none; color: #7D2280; font-size: 0.76rem; font-weight: 600; cursor: pointer; padding: 0 4px;">Lihat</button>`
+                  : `<span style="font-style: italic; color: #94A3B8;">Klik Edit untuk atur ulang</span>`}
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+              <button type="button" class="btn-outline-action" data-edit-collab-id="${c.id}" style="padding: 6px 12px; font-size: 0.78rem; color: #7D2280; border-color: #E9D5FF;">Edit</button>
+              <button type="button" class="btn-outline-action" data-delete-collab-id="${c.id}" style="padding: 6px 12px; font-size: 0.78rem; color: #E11D48; border-color: #FECDD3;">Hapus</button>
+            </div>
+          </div>
+        `).join('');
+
+        collaboratorListWrap.querySelectorAll('[data-toggle-collab-pass]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.getAttribute('data-toggle-collab-pass'));
+            const item = rows.find(r => Number(r.id) === id);
+            const codeEl = collaboratorListWrap.querySelector(`[data-collab-pass-text="${id}"]`);
+            if (!item || !codeEl || !item.plain_password) return;
+            const isVisible = codeEl.getAttribute('data-visible') === '1';
+            if (isVisible) {
+              codeEl.textContent = '••••••••';
+              codeEl.setAttribute('data-visible', '0');
+              btn.textContent = 'Lihat';
+            } else {
+              codeEl.textContent = item.plain_password;
+              codeEl.setAttribute('data-visible', '1');
+              btn.textContent = 'Sembunyikan';
+            }
+          });
+        });
+
+        collaboratorListWrap.querySelectorAll('[data-edit-collab-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.getAttribute('data-edit-collab-id'));
+            const item = rows.find(r => Number(r.id) === id);
+            if (!item) return;
+            if (collabEditId) collabEditId.value = String(item.id);
+            if (collabFormTitle) collabFormTitle.textContent = 'Edit Akun Kolaborator';
+            if (collabFullName) collabFullName.value = item.full_name || '';
+            if (collabUsername) collabUsername.value = item.username || '';
+            if (collabEmail) collabEmail.value = item.email || '';
+            if (collabPassword) {
+              collabPassword.value = '';
+              collabPassword.required = false;
+              collabPassword.placeholder = 'Kosongkan jika tidak ubah password';
+            }
+            if (collabPasswordStar) collabPasswordStar.style.display = 'none';
+            if (btnSaveCollaboratorText) btnSaveCollaboratorText.textContent = 'Simpan Perubahan';
+            if (btnCancelCollabEdit) btnCancelCollabEdit.style.display = '';
+            if (collabFullName) collabFullName.focus();
+          });
+        });
+
+        collaboratorListWrap.querySelectorAll('[data-delete-collab-id]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = Number(btn.getAttribute('data-delete-collab-id'));
+            if (!id) return;
+            try {
+              const delRes = await window.ACF_API.auth.deleteCollaborator(id);
+              if (delRes && delRes.success) {
+                showToast('Akun kolaborator berhasil dihapus.', 'success');
+                loadCollaborators();
+              } else {
+                showToast((delRes && delRes.message) || 'Gagal menghapus kolaborator.', 'error');
+              }
+            } catch (err) {
+              showToast((err && err.message) || 'Gagal menghapus kolaborator.', 'error');
+            }
+          });
+        });
+      } catch (err) {
+        collaboratorListWrap.innerHTML = '<div style="font-size: 0.84rem; color: #E11D48;">Gagal memuat daftar kolaborator.</div>';
+      }
+    }
+
+    function resetCollaboratorForm() {
+      if (collaboratorForm) collaboratorForm.reset();
+      if (collabEditId) collabEditId.value = '';
+      if (collabFormTitle) collabFormTitle.textContent = 'Tambah Akun Kolaborator Baru';
+      if (collabPassword) {
+        collabPassword.type = 'password';
+        collabPassword.required = true;
+        collabPassword.placeholder = 'Minimal 6 karakter';
+      }
+      if (btnToggleCollabPassword) btnToggleCollabPassword.style.color = '#64748B';
+      if (collabPasswordStar) collabPasswordStar.style.display = '';
+      if (btnSaveCollaboratorText) btnSaveCollaboratorText.textContent = 'Tambah Kolaborator';
+      if (btnCancelCollabEdit) btnCancelCollabEdit.style.display = 'none';
+    }
+
+    function openCollaboratorModal() {
+      if (currentAdminRole === 'kolaborator' || !collaboratorModal) return;
+      resetCollaboratorForm();
+      collaboratorModal.classList.add('show');
+      updateBodyScrollLock();
+      loadCollaborators();
+    }
+
+    function closeCollaboratorModal() {
+      if (!collaboratorModal) return;
+      collaboratorModal.classList.remove('show');
+      updateBodyScrollLock();
+    }
+
+    if (btnCancelCollabEdit) {
+      btnCancelCollabEdit.addEventListener('click', resetCollaboratorForm);
+    }
+
+    if (btnToggleCollabPassword && collabPassword) {
+      btnToggleCollabPassword.addEventListener('click', () => {
+        const isPass = collabPassword.type === 'password';
+        collabPassword.type = isPass ? 'text' : 'password';
+        btnToggleCollabPassword.style.color = isPass ? '#7D2280' : '#64748B';
+      });
+    }
+
+    if (btnOpenCollaboratorModal) {
+      btnOpenCollaboratorModal.addEventListener('click', openCollaboratorModal);
+    }
+    if (btnCloseCollaboratorModal) {
+      btnCloseCollaboratorModal.addEventListener('click', closeCollaboratorModal);
+    }
+    if (collaboratorModal) {
+      collaboratorModal.addEventListener('click', (e) => {
+        if (e.target === collaboratorModal) closeCollaboratorModal();
+      });
+    }
+    if (collaboratorForm) {
+      collaboratorForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const editId = Number(collabEditId?.value || 0);
+        const full_name = (collabFullName?.value || '').trim();
+        const username = (collabUsername?.value || '').trim();
+        const email = (collabEmail?.value || '').trim();
+        const password = (collabPassword?.value || '');
+        try {
+          const res = editId > 0
+            ? await window.ACF_API.auth.updateCollaborator({ id: editId, full_name, username, email, password })
+            : await window.ACF_API.auth.createCollaborator({ full_name, username, email, password });
+          if (res && res.success) {
+            showToast(editId > 0 ? 'Data kolaborator berhasil diperbarui.' : 'Akun kolaborator berhasil dibuat.', 'success');
+            resetCollaboratorForm();
+            loadCollaborators();
+          } else {
+            showToast((res && res.message) || 'Gagal menyimpan data kolaborator.', 'error');
+          }
+        } catch (err) {
+          showToast((err && err.message) || 'Gagal menyimpan data kolaborator.', 'error');
+        }
+      });
     }
 
     // Program Layanan Listeners

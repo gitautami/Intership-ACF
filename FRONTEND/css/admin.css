@@ -376,22 +376,25 @@ body {
 .admin-nav-tab {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 18px;
+  gap: 7px;
+  padding: 8px 14px;
   border-radius: 9999px;
   border: none;
   background: transparent;
   color: #64748B;
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: all 0.2s ease;
   text-decoration: none;
 }
 
 .admin-nav-tab svg {
   stroke: currentColor;
+  flex-shrink: 0;
   transition: stroke 0.2s ease;
 }
 

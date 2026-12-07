@@ -17,7 +17,7 @@ if ($method === 'POST' && isset($_POST['_method'])) {
 
 // Semua aksi mutasi flipbook wajib login superadmin + CSRF
 if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
-    requireAdminAuth(true);
+    requireSuperAdminAuth(true);
 }
 
 // Ensure table exists & seed default if empty
@@ -33,7 +33,7 @@ if ($method === 'GET') {
 
     // A. Single by ID (Admin)
     if (!empty($id)) {
-        requireAdminAuth(false);
+        requireSuperAdminAuth(false);
         $stmt = $db->prepare("SELECT * FROM flipbooks WHERE id = :id LIMIT 1");
         $stmt->execute([':id' => $id]);
         $data = $stmt->fetch();
@@ -108,7 +108,7 @@ if ($method === 'GET') {
     // C. List Flipbooks (Publik boleh mengambil list yang statusnya 'Aktif' untuk halaman Publikasi)
     $isPublicActiveList = !empty($status) && strcasecmp($status, 'Aktif') === 0;
     if (!$isPublicActiveList) {
-        requireAdminAuth(false);
+        requireSuperAdminAuth(false);
     }
     $where = [];
     $params = [];

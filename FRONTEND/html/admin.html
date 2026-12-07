@@ -70,7 +70,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/admin.css?v=20261201_v16">
+  <link rel="stylesheet" href="../css/admin.css?v=20261207_nav1">
   <link rel="stylesheet" href="../css/program.css">
   <link rel="stylesheet" href="../css/flipbook.css?v=20261117_mobile_single_v17">
 </head>
@@ -176,10 +176,10 @@
       <div class="admin-topbar-actions">
         
         <div class="admin-user-info">
-          <div class="user-avatar">A</div>
+          <div class="user-avatar" id="displayAdminAvatar">A</div>
           <div class="user-details">
             <span class="user-name" id="displayAdminUser">Administrator</span>
-            <span class="user-role">Super Admin ACF</span>
+            <span class="user-role" id="displayAdminRole">Super Admin ACF</span>
           </div>
         </div>
 
@@ -221,9 +221,15 @@
         
         <!-- Page Header & Action Controls -->
         <div class="dashboard-header-row">
-          <div>
-            <h2 class="page-title">Manajemen & Publikasi Kabar</h2>
-            <p class="page-subtitle">Upload artikel baru, kelola publikasi berita ACF Eduhub, dan arsip kabar edukasi.</p>
+          <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 16px; flex-wrap: wrap;">
+            <div>
+              <h2 class="page-title">Manajemen & Publikasi Kabar</h2>
+              <p class="page-subtitle">Upload artikel baru, kelola publikasi berita ACF Eduhub, dan arsip kabar edukasi.</p>
+            </div>
+            <button type="button" class="btn-outline-action" id="btnOpenCollaboratorModal" title="Kelola Akun Kolaborator Kabar/Artikel" style="padding: 9px 18px; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; border-radius: 9999px; background: linear-gradient(135deg, #7D2280 0%, #A02688 60%, #F59E0B 100%); color: #FFFFFF; border: none; box-shadow: 0 4px 12px rgba(125, 34, 128, 0.25);">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+              <span>Kolaborator</span>
+            </button>
           </div>
 
           <div class="header-action-buttons">
@@ -2539,6 +2545,73 @@
     </div>
   </div>
 
+  <!-- ==========================================
+       MODAL: KELOLA KOLABORATOR KABAR / ARTIKEL
+       ========================================== -->
+  <div class="admin-modal-backdrop" id="collaboratorModal" role="dialog" aria-modal="true" aria-labelledby="collaboratorModalTitle">
+    <div class="admin-modal-box" style="max-width: 680px; width: 95%; max-height: 90vh; display: flex; flex-direction: column;">
+      <div class="modal-header" style="padding: 18px 24px; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span class="badge-cat" style="background: #F3E8FF; color: #7D2280; padding: 4px 10px; border-radius: 99px; font-size: 0.74rem; font-weight: 700;">Kabar / Artikel</span>
+          <h3 class="modal-title" id="collaboratorModalTitle" style="font-size: 1.15rem; font-weight: 700; color: #1E293B; margin: 0;">Kelola Kolaborator Kabar</h3>
+        </div>
+        <button type="button" class="btn-modal-close" id="btnCloseCollaboratorModal" aria-label="Tutup Modal" style="background: transparent; border: none; font-size: 1.5rem; color: #94A3B8; cursor: pointer;">&times;</button>
+      </div>
+
+      <div class="modal-body" style="padding: 20px 24px; overflow-y: auto; flex: 1;">
+        <p style="margin: 0 0 16px; font-size: 0.85rem; color: #475569; line-height: 1.6;">
+          Kolaborator hanya dapat masuk dan mengelola halaman <strong>Kabar / Artikel</strong> (tulis, edit, hapus, dan kategori berita) tanpa akses ke menu admin lainnya.
+        </p>
+
+        <!-- Form Tambah / Edit Kolaborator -->
+        <form id="collaboratorForm" autocomplete="off" style="padding: 16px; border: 1px solid #E2E8F0; border-radius: 12px; background: #F8FAFC; margin-bottom: 20px;">
+          <input type="hidden" id="collabEditId" value="">
+          <div id="collabFormTitle" style="font-size: 0.9rem; font-weight: 700; color: #1E293B; margin-bottom: 12px;">Tambah Akun Kolaborator Baru</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label for="collabFullName" class="form-label" style="font-size: 0.82rem; font-weight: 600; color: #334155; display: block; margin-bottom: 5px;">Nama Lengkap <span class="required-star">*</span></label>
+              <input type="text" id="collabFullName" class="form-control" placeholder="Contoh: Siti Rahmawati" required>
+            </div>
+            <div>
+              <label for="collabUsername" class="form-label" style="font-size: 0.82rem; font-weight: 600; color: #334155; display: block; margin-bottom: 5px;">Username Login <span class="required-star">*</span></label>
+              <input type="text" id="collabUsername" class="form-control" placeholder="Contoh: kolabsiti" required>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+            <div>
+              <label for="collabEmail" class="form-label" style="font-size: 0.82rem; font-weight: 600; color: #334155; display: block; margin-bottom: 5px;">Jabatan / Instansi <span class="required-star">*</span></label>
+              <input type="text" id="collabEmail" class="form-control" placeholder="Contoh: Humas / Guru SD Juara" required>
+            </div>
+            <div>
+              <label for="collabPassword" class="form-label" style="font-size: 0.82rem; font-weight: 600; color: #334155; display: block; margin-bottom: 5px;">Password <span class="required-star" id="collabPasswordStar">*</span></label>
+              <div style="position: relative; display: flex; align-items: center;">
+                <input type="password" id="collabPassword" class="form-control" placeholder="Minimal 6 karakter" minlength="6" required style="padding-right: 40px;">
+                <button type="button" id="btnToggleCollabPassword" title="Lihat / Sembunyikan Password" aria-label="Lihat Password" style="position: absolute; right: 10px; background: transparent; border: none; color: #64748B; cursor: pointer; display: inline-flex; align-items: center; padding: 4px;">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="button" class="btn-outline-action" id="btnCancelCollabEdit" style="display: none; padding: 9px 14px; font-size: 0.85rem;">Batal Edit</button>
+            <button type="submit" class="btn-create-article" id="btnSaveCollaborator" style="padding: 9px 18px; font-size: 0.85rem;">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+              <span id="btnSaveCollaboratorText">Tambah Kolaborator</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Daftar Kolaborator -->
+        <div>
+          <div style="font-size: 0.9rem; font-weight: 700; color: #1E293B; margin-bottom: 10px;">Daftar Akun Kolaborator Aktif</div>
+          <div id="collaboratorListWrap" style="display: flex; flex-direction: column; gap: 10px;">
+            <!-- Diisi via JavaScript -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div class="admin-toast-container" id="toastContainer"></div>
 
@@ -2553,9 +2626,9 @@
       document.write('<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"><\/script>');
     }
   </script>
-  <script src="../js/api.js?v=20261116_v15"></script>
+  <script src="../js/api.js?v=20261207_collab"></script>
   <script src="../js/image-normalizer.js?v=20261124"></script>
-  <script src="../js/admin.js?v=20261201_v20"></script>
+  <script src="../js/admin.js?v=20261207_collab"></script>
 
 
 

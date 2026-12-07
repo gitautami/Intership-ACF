@@ -32,6 +32,48 @@ function verifySignedSessionToken($token) {
     return hash_equals($expected, $sig) ? $sid : null;
 }
 
+function encryptCollabPassword($plain) {
+    if ($plain === '' || !function_exists('openssl_encrypt')) {
+        return null;
+    }
+    $key = hash('sha256', getSessionSigningSecret(), true);
+    $iv = random_bytes(16);
+    $cipher = openssl_encrypt($plain, 'aes-256-cbc', $key, OPENSSL_RAW_DATA, $iv);
+    if ($cipher === false) {
+        return null;
+    }
+    return base64_encode($iv . $cipher);
+}
+
+function decryptCollabPassword($encoded) {
+    if (empty($encoded) || !function_exists('openssl_decrypt')) {
+        return null;
+    }
+    $raw = base64_decode((string)$encoded, true);
+    if ($raw === false || strlen($raw) <= 16) {
+        return null;
+    }
+    $iv = substr($raw, 0, 16);
+    $cipher = substr($raw, 16);
+    $key = hash('sha256', getSessionSigningSecret(), true);
+    $plain = openssl_decrypt($cipher, 'aes-256-cbc', $key, OPENSSL_RAW_DATA, $iv);
+    return $plain !== false ? $plain : null;
+}
+
+function ensureCollabPasswordColumn(PDO $db) {
+    static $checked = false;
+    if ($checked) return;
+    $checked = true;
+    try {
+        $col = $db->query("SHOW COLUMNS FROM admin_users LIKE 'password_hint'")->fetch();
+        if (!$col) {
+            $db->exec("ALTER TABLE admin_users ADD COLUMN password_hint TEXT NULL AFTER password");
+        }
+    } catch (Throwable $e) {
+        error_log('[ACF Collab Column] ' . $e->getMessage());
+    }
+}
+
 /**
  * Initialize PHP session with hardened cookie parameters.
  */
@@ -87,7 +129,8 @@ function isAdminLoggedIn() {
         return false;
     }
 
-    if (($_SESSION['acf_admin_role'] ?? '') !== 'superadmin') {
+    $role = $_SESSION['acf_admin_role'] ?? '';
+    if (!in_array($role, ['superadmin', 'kolaborator'], true)) {
         return false;
     }
 
@@ -100,6 +143,11 @@ function isAdminLoggedIn() {
 
     $_SESSION['acf_last_activity'] = time();
     return true;
+}
+
+function getCurrentAdminRole() {
+    initSecureSession();
+    return (string)($_SESSION['acf_admin_role'] ?? '');
 }
 
 /**
@@ -141,6 +189,16 @@ function requireAdminAuth($checkCsrf = true) {
         if (!verifyCsrfToken()) {
             jsonError('Token keamanan (CSRF) tidak valid atau kedaluwarsa. Silakan muat ulang halaman.', 403);
         }
+    }
+}
+
+/**
+ * Require authenticated superadmin role specifically (blocks kolaborator from non-article admin APIs).
+ */
+function requireSuperAdminAuth($checkCsrf = true) {
+    requireAdminAuth($checkCsrf);
+    if (getCurrentAdminRole() !== 'superadmin') {
+        jsonError('Akses ditolak. Fitur ini hanya tersedia untuk Super Admin.', 403);
     }
 }
 
@@ -231,6 +289,39 @@ function ensureDefaultAdminExists(PDO $db) {
                 ':e' => 'admin@acf.or.id',
                 ':r' => 'superadmin',
             ]);
+        }
+
+        // Pastikan akun kolaborator default AdminKabar tersedia
+        ensureCollabPasswordColumn($db);
+        $collabCheck = $db->prepare("SELECT id, email, password, password_hint FROM admin_users WHERE username = 'AdminKabar' LIMIT 1");
+        $collabCheck->execute();
+        $collabRow = $collabCheck->fetch();
+        if (!$collabRow) {
+            $collabPassword = getenv('DEFAULT_COLLAB_PASSWORD') ?: 'superkabar26';
+            $collabHash = password_hash($collabPassword, PASSWORD_BCRYPT);
+            $collabHint = encryptCollabPassword($collabPassword);
+            $insCollab = $db->prepare(
+                "INSERT INTO admin_users (username, password, password_hint, full_name, email, role)
+                 VALUES (:u, :p, :ph, :f, :e, :r)"
+            );
+            $insCollab->execute([
+                ':u'  => 'AdminKabar',
+                ':p'  => $collabHash,
+                ':ph' => $collabHint,
+                ':f'  => 'Admin Kabar ACF Eduhub',
+                ':e'  => null,
+                ':r'  => 'kolaborator',
+            ]);
+        } else {
+            if (($collabRow['email'] ?? '') === 'kabar@acf.or.id') {
+                $clr = $db->prepare("UPDATE admin_users SET email = NULL WHERE id = :id");
+                $clr->execute([':id' => $collabRow['id']]);
+            }
+            if (empty($collabRow['password_hint']) && password_verify('superkabar26', (string)$collabRow['password'])) {
+                $hint = encryptCollabPassword('superkabar26');
+                $updHint = $db->prepare("UPDATE admin_users SET password_hint = :ph WHERE id = :id");
+                $updHint->execute([':ph' => $hint, ':id' => $collabRow['id']]);
+            }
         }
     } catch (Throwable $e) {
         error_log('[ACF Auth Bootstrap] ' . $e->getMessage());

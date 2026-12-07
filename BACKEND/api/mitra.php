@@ -11,7 +11,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 // Data mitra berisi PII: hanya POST (formulir publik) yang terbuka tanpa login
 if ($method !== 'POST') {
-    requireAdminAuth(true);
+    requireSuperAdminAuth(true);
 }
 
 // 1. GET ALL MITRA APPLICATIONS (ADMIN DASHBOARD)

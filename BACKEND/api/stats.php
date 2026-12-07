@@ -6,7 +6,7 @@
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/auth_middleware.php';
 
-requireAdminAuth(false);
+requireSuperAdminAuth(false);
 
 $db = getDbConnection();
 

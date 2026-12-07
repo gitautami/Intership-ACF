@@ -225,7 +225,7 @@ function ensureDefaultAdminExists(PDO $db) {
                  VALUES (:u, :p, :f, :e, :r)"
             );
             $stmt->execute([
-                ':u' => 'adminacf',
+                ':u' => 'SuperAdminACF',
                 ':p' => $hash,
                 ':f' => 'Admin Utama ACF Eduhub',
                 ':e' => 'admin@acf.or.id',

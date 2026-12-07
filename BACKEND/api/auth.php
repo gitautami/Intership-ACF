@@ -13,23 +13,17 @@ $db     = getDbConnection();
 $method = $_SERVER['REQUEST_METHOD'];
 $action = $_GET['action'] ?? '';
 
-// Pastikan akun default superadmin tersedia & aman (bcrypt) jika DB baru / masih memakai password lama
+// Pastikan akun default superadmin tersedia & termigrasi ke SuperAdminACF / CERIA2627
 ensureDefaultAdminExists($db);
 try {
     $legacyCheck = $db->prepare("SELECT id, password FROM admin_users WHERE username = 'adminacf' LIMIT 1");
     $legacyCheck->execute();
     $legacyRow = $legacyCheck->fetch();
     if ($legacyRow) {
-        $storedPass = (string)$legacyRow['password'];
-        $isLegacyPlaintext = strpos($storedPass, '$2') !== 0;
-        $isLegacyOldPass   = password_verify('ACFCERIA26', $storedPass);
-
-        if ($isLegacyPlaintext || $isLegacyOldPass) {
-            $defaultPass = getenv('DEFAULT_ADMIN_PASSWORD') ?: 'CERIA2627';
-            $upgradedHash = password_hash($defaultPass, PASSWORD_BCRYPT);
-            $upStmt = $db->prepare("UPDATE admin_users SET password = :p, role = 'superadmin' WHERE id = :id");
-            $upStmt->execute([':p' => $upgradedHash, ':id' => $legacyRow['id']]);
-        }
+        $defaultPass = getenv('DEFAULT_ADMIN_PASSWORD') ?: 'CERIA2627';
+        $upgradedHash = password_hash($defaultPass, PASSWORD_BCRYPT);
+        $upStmt = $db->prepare("UPDATE admin_users SET username = 'SuperAdminACF', password = :p, role = 'superadmin' WHERE id = :id");
+        $upStmt->execute([':p' => $upgradedHash, ':id' => $legacyRow['id']]);
     }
 } catch (Throwable $e) {
     error_log('[ACF Auth Upgrade] ' . $e->getMessage());

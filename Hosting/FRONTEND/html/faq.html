@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Jawaban atas pertanyaan umum tentang ACF Eduhub: unit pendidikan, Program Layanan, kemitraan, donasi, serta legalitas dan transparansi lembaga.">
+  <title>FAQ | Pertanyaan Umum tentang ACF Eduhub</title>
+  
+  <!-- Favicon / Tab Icon & Mobile App Icon -->
+  <link rel="icon" type="image/png" href="../assets/logo-acf/icon tab.png">
+  <link rel="shortcut icon" type="image/png" href="../assets/logo-acf/icon tab.png">
+  <link rel="apple-touch-icon" href="../assets/logo-acf/icon tab.png">
+
+  <!-- Google Fonts (Poppins) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/navbar.css?v=35">
+  <link rel="stylesheet" href="../css/flipbook.css">
+
+  <style>
+    /* ========== FAQ PAGE SPECIFIC STYLES ========== */
+    .faq-hero {
+      background: linear-gradient(135deg, #1B0B2E 0%, #2D144B 50%, #150626 100%);
+      padding: 130px 20px 65px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      color: #FFFFFF;
+    }
+    .faq-hero::before {
+      content: '';
+      position: absolute;
+      top: -120px;
+      right: -100px;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(245, 166, 35, 0.16) 0%, rgba(245, 166, 35, 0) 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .faq-hero::after {
+      content: '';
+      position: absolute;
+      bottom: -150px;
+      left: -120px;
+      width: 460px;
+      height: 460px;
+      background: radial-gradient(circle, rgba(162, 53, 191, 0.22) 0%, rgba(162, 53, 191, 0) 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .faq-hero-container {
+      max-width: 820px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+    .faq-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(245, 166, 35, 0.14);
+      color: #F5A623;
+      border: 1px solid rgba(245, 166, 35, 0.35);
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-bottom: 20px;
+      text-transform: none;
+    }
+    .faq-hero-title {
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 16px;
+      color: #F5A623;
+    }
+    .faq-hero-title span {
+      color: #F5A623;
+      background: none;
+      -webkit-background-clip: unset;
+      -webkit-text-fill-color: initial;
+    }
+    .faq-hero-desc {
+      font-size: clamp(0.95rem, 1.8vw, 1.08rem);
+      color: rgba(255, 255, 255, 0.84);
+      line-height: 1.7;
+      margin-bottom: 30px;
+    }
+    .faq-hero-desc a {
+      color: #FFD074;
+      text-decoration: underline;
+      text-underline-offset: 7px;
+      text-decoration-thickness: 1.5px;
+      text-decoration-color: rgba(255, 208, 116, 0.75);
+      transition: all 0.22s ease;
+    }
+    .faq-hero-desc a:hover {
+      color: #FFFFFF;
+      text-decoration-color: #FFFFFF;
+      text-underline-offset: 9px;
+    }
+    .faq-search-box {
+      position: relative;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+    .faq-search-input {
+      width: 100%;
+      padding: 16px 20px 16px 50px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid transparent;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      color: #1E293B;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+      transition: all 0.25s ease;
+      outline: none;
+    }
+    .faq-search-input:focus {
+      background: #FFFFFF;
+      border-color: #F5A623;
+      box-shadow: 0 12px 34px rgba(245, 166, 35, 0.3);
+    }
+    .faq-search-icon {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      color: #64748B;
+      pointer-events: none;
+    }
+
+    /* FAQ MAIN CONTENT */
+    .faq-section {
+      padding: 60px 20px 90px;
+      background: #F8FAFC;
+    }
+    .faq-container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .faq-filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 36px;
+    }
+    .faq-pill-btn {
+      padding: 9px 20px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1.5px solid #E2E8F0;
+      background: #FFFFFF;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .faq-pill-btn:hover {
+      border-color: #CBD5E1;
+      color: #1E293B;
+    }
+    .faq-pill-btn.active {
+      background: #2D144B;
+      border-color: #2D144B;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(45, 20, 75, 0.25);
+    }
+
+    .faq-category-block {
+      margin-bottom: 40px;
+    }
+    .faq-category-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #E2E8F0;
+    }
+    .faq-category-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(125, 34, 128, 0.1);
+      color: #7D2280;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .faq-category-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #7D2280;
+      margin: 0;
+    }
+
+    .faq-item-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      transition: all 0.25s ease;
+    }
+    .faq-item-card:hover {
+      border-color: #CBD5E1;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
+    }
+    .faq-item-card.open {
+      border-color: #C084FC;
+      box-shadow: 0 8px 24px rgba(162, 53, 191, 0.12);
+    }
+    .faq-item-trigger {
+      width: 100%;
+      text-align: left;
+      padding: 18px 22px;
+      background: transparent;
+      border: none;
+      font-family: inherit;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: #1E293B;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      transition: color 0.2s ease;
+    }
+    .faq-item-card.open .faq-item-trigger {
+      color: #2D144B;
+    }
+    .faq-chevron {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #F1F5F9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #64748B;
+      transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+    }
+    .faq-item-card.open .faq-chevron {
+      transform: rotate(180deg);
+      background: #2D144B;
+      color: #FFFFFF;
+    }
+    .faq-item-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      padding: 0 22px;
+      color: #475569;
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+    .faq-item-content-inner {
+      padding-bottom: 20px;
+      border-top: 1px dashed #E2E8F0;
+      padding-top: 14px;
+    }
+    .faq-item-content a {
+      color: #7C3AED;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+    .faq-item-content a:hover {
+      color: #5B21B6;
+    }
+    .faq-item-content ul {
+      list-style: disc !important;
+      padding-left: 22px !important;
+      margin: 12px 0 0 0 !important;
+    }
+    .faq-item-content ul li {
+      margin-bottom: 6px;
+      line-height: 1.7;
+      color: #334155;
+    }
+    .faq-item-content ul li::marker {
+      color: #0F172A;
+      font-size: 1.05em;
+    }
+    .faq-step-list {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .faq-step-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.65;
+    }
+    .faq-step-num {
+      color: #7D2280;
+      font-weight: 800;
+      font-size: 1.02rem;
+      min-width: 20px;
+      flex-shrink: 0;
+      line-height: 1.65;
+    }
+    .faq-step-text {
+      flex: 1;
+    }
+
+    /* FAQ CTA SUPPORT BOX (Horizontal Banner Bar style seperti Gambar 2) */
+    .faq-cta-box {
+      margin: 48px auto 0;
+      width: 100%;
+      max-width: 860px;
+      background: linear-gradient(135deg, #7D2280 0%, #5B145E 100%);
+      border-radius: 16px;
+      padding: 20px 32px;
+      text-align: left;
+      color: #FFFFFF;
+      box-shadow: 0 8px 24px rgba(125, 34, 128, 0.22);
+      position: relative;
+      overflow: hidden;
+      box-sizing: border-box;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .faq-cta-box:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 32px rgba(125, 34, 128, 0.32);
+      filter: brightness(1.02);
+    }
+    .faq-cta-orb {
+      display: none;
+    }
+    .faq-cta-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .faq-cta-left {
+      flex: 1;
+      min-width: 0;
+    }
+    .faq-cta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: rgba(245, 166, 35, 0.18);
+      border: 1px solid rgba(245, 166, 35, 0.4);
+      color: #FDE68A;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .faq-cta-title {
+      font-size: clamp(1.08rem, 2vw, 1.32rem);
+      font-weight: 700;
+      color: #FFFFFF !important;
+      margin: 0 0 4px 0;
+      letter-spacing: -0.2px;
+      line-height: 1.3;
+    }
+    .faq-cta-desc {
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.92);
+      margin: 0;
+      line-height: 1.5;
+    }
+    .faq-cta-phone-link {
+      color: #FDE68A;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: color 0.2s ease;
+    }
+    .faq-cta-phone-link:hover {
+      color: #FFFFFF;
+    }
+    .faq-cta-actions {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .btn-faq-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 26px;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-faq-wa {
+      background: linear-gradient(135deg, #F5A623 0%, #E09112 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 15px rgba(245, 166, 35, 0.45);
+    }
+    .btn-faq-wa:hover {
+      background: linear-gradient(135deg, #FFB43A 0%, #EA9A1A 100%);
+      transform: scale(1.04);
+      box-shadow: 0 6px 20px rgba(245, 166, 35, 0.55);
+      color: #FFFFFF;
+    }
+
+    .faq-no-results {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+      background: #FFFFFF;
+      border-radius: 16px;
+      border: 1px dashed #CBD5E1;
+      color: #64748B;
+    }
+    .faq-no-results.show {
+      display: block;
+    }
+
+    @media (max-width: 640px) {
+      .faq-hero {
+        padding: 110px 16px 50px;
+      }
+      .faq-item-trigger {
+        font-size: 0.95rem;
+        padding: 16px 16px;
+      }
+      .faq-item-content {
+        padding: 0 16px;
+        font-size: 0.9rem;
+      }
+      .faq-cta-box {
+        padding: 18px 20px;
+        border-radius: 14px;
+      }
+      .faq-cta-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      .faq-cta-actions {
+        width: 100%;
+      }
+      .btn-faq-action {
+        width: 100%;
+        justify-content: center;
+        padding: 10px 20px;
+        font-size: 0.86rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== TOP NAVIGATION BAR ========== -->
+  <header>
+    <nav class="main-navbar" id="mainNavbar" aria-label="Navigasi Utama">
+      <div class="nav-container">
+        
+        <a href="index.html" class="brand-link" aria-label="Beranda ACF Eduhub">
+          <img src="../assets/logo-acf/LOGO_ACF-removebg-preview.png" alt="ACF Eduhub Logo" class="brand-logo-img" decoding="async">
+        </a>
+
+        <!-- Desktop Navigation Items -->
+        <ul class="desktop-nav-menu" role="menubar">
+          
+          <li class="nav-item" role="none">
+            <a href="index.html" class="nav-link" role="menuitem">Beranda</a>
+          </li>
+
+          <li class="nav-item" role="none">
+            <a href="program-layanan.html" class="nav-link" role="menuitem">Program Layanan</a>
+          </li>
+
+          <li class="nav-item" role="none">
+            <a href="unit-pendidikan.html" class="nav-link" role="menuitem">
+              Unit Pendidikan
+              <svg class="nav-arrow" viewBox="0 0 20 20"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+            </a>
+            <div class="nav-dropdown">
+              <div class="dropdown-grid">
+                <a href="sekolah-juara.html" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Sekolah Juara</span>
+                    <span class="item-sub">Pendidikan formal berprestasi</span>
+                  </div>
+                </a>
+                <a href="sekolah-daya-setara.html" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Sekolah Daya Setara</span>
+                    <span class="item-sub">Pendidikan non-formal & vokasi</span>
+                  </div>
+                </a>
+                <a href="https://www.guruverse.id/" target="_blank" rel="noopener noreferrer" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Guruverse.ID</span>
+                    <span class="item-sub">Platform pelatihan digital guru</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </li>
+
+          <li class="nav-item" role="none">
+            <a href="visi-misi.html" class="nav-link" role="menuitem">
+              Tentang Kami
+              <svg class="nav-arrow" viewBox="0 0 20 20"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+            </a>
+            <div class="nav-dropdown">
+              <div class="dropdown-grid">
+                <a href="kisah-kami.html" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Cerita Kami</span>
+                    <span class="item-sub">Legalitas, milestone, dampak</span>
+                  </div>
+                </a>
+                <a href="visi-misi.html" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Visi & Misi</span>
+                    <span class="item-sub">Nilai luhur & model perubahan</span>
+                  </div>
+                </a>
+                <a href="mitra.html" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Mitra</span>
+                    <span class="item-sub">Logo showcase kemitraan</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </li>
+
+          <li class="nav-item" role="none">
+            <a href="kerjasama.html" class="nav-link" role="menuitem">
+              Kerjasama
+              <svg class="nav-arrow" viewBox="0 0 20 20"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+            </a>
+            <div class="nav-dropdown">
+              <div class="dropdown-grid">
+                <a href="jadi-mitra-program.html" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Jadi Mitra Program</span>
+                    <span class="item-sub">Kolaborasi CSR & pendanaan</span>
+                  </div>
+                </a>
+                <a href="jadi-relawan.html" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Jadi Relawan</span>
+                    <span class="item-sub">Sahabat Eduhub & volunteer</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </li>
+
+          <li class="nav-item" role="none">
+            <a href="kabar.html" class="nav-link" role="menuitem">
+              Kabar
+              <svg class="nav-arrow" viewBox="0 0 20 20"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+            </a>
+            <div class="nav-dropdown">
+              <div class="dropdown-grid">
+                <a href="kabar.html" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Kabar &amp; Artikel</span>
+                    <span class="item-sub">Berita, liputan lapangan &amp; artikel</span>
+                  </div>
+                </a>
+                <a href="publikasi.html" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Publikasi</span>
+                    <span class="item-sub">Dokumen resmi, laporan &amp; flipbook</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </li>
+        </ul>
+
+        <div class="nav-actions">
+          <a href="donasi.html" class="btn-donasi" aria-label="Salurkan Donasi">
+            <span>Salurkan Donasi</span>
+          </a>
+          <!-- Bilingual Switcher -->
+          <div class="lang-pill-switch" role="group" aria-label="Pilihan Bahasa">
+            <button type="button" class="lang-pill-btn active" data-lang="id" aria-pressed="true" title="Bahasa Indonesia">ID</button>
+            <button type="button" class="lang-pill-btn" data-lang="en" aria-pressed="false" title="English">EN</button>
+          </div>
+
+          <button class="btn-sidebar-trigger btn-open-sidebar" aria-label="Buka Menu Kesamping">
+            <svg class="hamburger-icon" viewBox="0 0 24 24">
+              <line x1="4" y1="6" x2="20" y2="6"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <line x1="4" y1="18" x2="20" y2="18"/>
+            </svg>
+            <span>Menu</span>
+          </button>
+        </div>
+
+      </div>
+    </nav>
+  </header>
+
+  <!-- ========== SIDEBAR OVERLAY ========== -->
+  <div class="sidebar-nav-overlay" id="sidebarNavOverlay"></div>
+
+  <!-- ========== SIDEBAR NAVBAR ========== -->
+  <aside class="sidebar-nav-drawer" id="sidebarNavDrawer" aria-label="Menu Navigasi Mobile">
+    <div class="sidebar-nav-header">
+      <a href="index.html" class="sidebar-nav-logo">
+        <img src="../assets/logo-acf/LOGO_ACF-removebg-preview.png" alt="ACF Eduhub Logo" class="sidebar-logo-img" decoding="async">
+      </a>
+      <button class="btn-sidebar-close" id="btnSidebarClose" aria-label="Tutup Menu">
+        <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="sidebar-nav-body">
+      <ul class="sidebar-menu-list">
+        <li><a href="index.html" class="sidebar-link">Beranda</a></li>
+        <li><a href="program-layanan.html" class="sidebar-link">Program Layanan</a></li>
+        <li><a href="unit-pendidikan.html" class="sidebar-link">Unit Pendidikan</a></li>
+        <li><a href="sekolah-juara.html" class="sidebar-sub-link">&bull; Sekolah Juara</a></li>
+        <li><a href="sekolah-daya-setara.html" class="sidebar-sub-link">&bull; Sekolah Daya Setara</a></li>
+        <li><a href="https://www.guruverse.id/" target="_blank" rel="noopener noreferrer" class="sidebar-sub-link">&bull; Guruverse.ID</a></li>
+        <li><a href="visi-misi.html" class="sidebar-link">Tentang Kami</a></li>
+        <li><a href="kisah-kami.html" class="sidebar-sub-link">&bull; Cerita Kami</a></li>
+        <li><a href="visi-misi.html" class="sidebar-sub-link">&bull; Visi & Misi</a></li>
+        <li><a href="mitra.html" class="sidebar-sub-link">&bull; Mitra</a></li>
+        <li><a href="kerjasama.html" class="sidebar-link">Kerjasama</a></li>
+        <li><a href="jadi-mitra-program.html" class="sidebar-sub-link">&bull; Jadi Mitra Program</a></li>
+        <li><a href="jadi-relawan.html" class="sidebar-sub-link">&bull; Jadi Relawan</a></li>
+        <li><a href="kabar.html" class="sidebar-link">Kabar</a></li>
+        <li><a href="kabar.html" class="sidebar-sub-link">&bull; Kabar &amp; Artikel</a></li>
+        <li><a href="publikasi.html" class="sidebar-sub-link">&bull; Publikasi</a></li>
+        <li><a href="faq.html" class="sidebar-link active">FAQ (Tanya Jawab)</a></li>
+      </ul>
+      <div class="sidebar-actions-wrap">
+        <a href="donasi.html" class="btn-sidebar-donasi">Salurkan Donasi</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <main>
+    <!-- 1. HERO SECTION -->
+    <section class="faq-hero">
+      <div class="faq-hero-container">
+        <div class="faq-hero-badge">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+          <span>FAQ | Pertanyaan Umum tentang ACF Eduhub</span>
+        </div>
+        <h1 class="faq-hero-title">Pertanyaan yang Sering Diajukan</h1>
+        <p class="faq-hero-desc">
+          Temukan jawaban seputar ACF Eduhub, unit pendidikan kami, cara bermitra, dan cara berdonasi. Belum ketemu? <a href="#hubungi-kami">Hubungi kami di bagian paling bawah halaman ini</a>.
+        </p>
+
+        <!-- Search Bar -->
+        <div class="faq-search-box">
+          <svg class="faq-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="faqSearchInput" class="faq-search-input" placeholder="Cari pertanyaan... (contoh: donasi, sekolah juara, legalitas)" autocomplete="off">
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ACCORDION ACCORDION SECTION -->
+    <section class="faq-section">
+      <div class="faq-container">
+        
+        <!-- Category Filter Pills -->
+        <div class="faq-filter-pills" id="faqPills">
+          <button type="button" class="faq-pill-btn active" data-filter="all">Semua Pertanyaan</button>
+          <button type="button" class="faq-pill-btn" data-filter="umum">Tentang ACF Eduhub</button>
+          <button type="button" class="faq-pill-btn" data-filter="unit">Unit Pendidikan</button>
+          <button type="button" class="faq-pill-btn" data-filter="mitra">Program Layanan & Kemitraan</button>
+          <button type="button" class="faq-pill-btn" data-filter="donasi">Donasi</button>
+          <button type="button" class="faq-pill-btn" data-filter="legalitas">Legalitas & Transparansi</button>
+        </div>
+
+        <!-- No Results Notice -->
+        <div class="faq-no-results" id="faqNoResults">
+          <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.8" style="margin: 0 auto 12px; display: block; color: #94A3B8;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <h4 style="margin: 0 0 6px 0; color: #1E293B; font-weight: 700;">Pertanyaan tidak ditemukan</h4>
+          <p style="margin: 0; font-size: 0.92rem;">Coba gunakan kata kunci lain atau langsung hubungi tim kami melalui tombol bantuan di bawah.</p>
+        </div>
+
+        <!-- CATEGORY 1: TENTANG ACF EDUHUB -->
+        <div class="faq-category-block" data-category="umum">
+          <div class="faq-category-header">
+            <div class="faq-category-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <h2 class="faq-category-title">Tentang ACF Eduhub</h2>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Apa itu ACF Eduhub?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                ACF Eduhub sebagai edusocial enterprise Philanthropy yang telah beroperasi sejak 2016. Kami menjalankan langsung jaringan pendidikan formal dan non-formal di berbagai kota di Indonesia, serta mengembangkan Guruverse.ID, platform pelatihan digital untuk guru. Model kerja kami dirancang untuk berkelanjutan secara finansial, sambil tetap membuka akses pendidikan bagi yang membutuhkan.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Apa bedanya ACF Eduhub, Anak Ceria Foundation, dan Yayasan Pendidikan Anak Ceria?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Ketiganya adalah lembaga yang sama. Kami berdiri pada 2016 sebagai Yayasan Pendidikan Anak Ceria, memakai nama Anak Ceria Foundation sejak 2023, dan melakukan rebranding menjadi ACF Eduhub pada 2025. Badan hukum resminya tetap Yayasan Pendidikan Anak Ceria; ACF Eduhub adalah nama brand lembaga.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Apa saja yang dikelola ACF Eduhub?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Saat ini kami mengelola 17 unit pendidikan di 12 kota/kabupaten, terdiri dari:
+                <ul style="margin: 10px 0 0 20px; line-height: 1.8;">
+                  <li><strong>Sekolah Juara</strong> — pendidikan formal jenjang SD (10 sekolah)</li>
+                  <li><strong>Sekolah Daya Setara</strong> — pendidikan kesetaraan jenjang SMP & SMA (7 unit)</li>
+                  <li><strong>Guruverse.ID</strong> — platform pelatihan digital untuk guru</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Apa arti "Edusocial Enterprise Philanthropy"?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Kami menjalankan pendidikan dengan tujuan agar akses pendidikan berkualitas tetap terbuka bagi yang membutuhkan. Saat ini 518 siswa Sekolah Juara belajar dengan beasiswa, dan seluruh warga belajar Sekolah Daya Setara (150 orang) adalah penerima beasiswa. Biaya operasional ditopang bersama oleh siswa reguler, layanan berbayar, dan dukungan mitra.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CATEGORY 2: UNIT PENDIDIKAN -->
+        <div class="faq-category-block" data-category="unit">
+          <div class="faq-category-header">
+            <div class="faq-category-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            </div>
+            <h2 class="faq-category-title">Unit Pendidikan</h2>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Apa itu Sekolah Juara?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Sekolah Juara adalah pendidikan formal jenjang SD yang dikelola ACF Eduhub dengan Kurikulum Langit, berfokus pada pengembangan karakter, akademik dan non-akademik, serta kecintaan terhadap Al-Qur'an, didukung tenaga pengajar profesional dan pembelajaran yang holistik.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Apa itu Kurikulum Langit?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Kurikulum karakter yang kami susun bersama Sekolah Juara. Kurikulum nasional dipadukan dengan nilai-nilai karakter dari Al-Qur'an, Hadits, dan kitab adab, diwujudkan lewat 7 Habits Juara dan 12 Adab Juara. Pendekatannya mendapat apresiasi dari Pusat Kurikulum Kemendikdasmen.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Apa itu Sekolah Daya Setara?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Sekolah Daya Setara menyediakan pendidikan kesetaraan jenjang SMA dengan kurikulum nasional, keterampilan vokasi, dan ijazah resmi, termasuk homeschooling SMP berbasis online dalam lingkungan aman tanpa perundungan (zero bully).
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Bagaimana cara mendaftar dan berapa biayanya?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Pendaftaran (SPMB) dan brosur biaya tersedia di halaman masing-masing sekolah. Anda juga bisa langsung menghubungi CS di sekolah yang dituju:
+                <ul style="margin: 10px 0 0 20px; line-height: 1.8;">
+                  <li><strong>Sekolah Juara</strong> — <a href="sekolah-juara.html">lihat halaman Sekolah Juara</a></li>
+                  <li><strong>Sekolah Daya Setara</strong> — <a href="sekolah-daya-setara.html">lihat halaman Sekolah Daya Setara</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Apa itu Guruverse.ID?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Platform Learning & Teaching Management System (LTMS) untuk guru, berisi modul, pelatihan, dan komunitas yang membantu guru menjadi lebih kompeten secara pedagogik, profesional, personal, sosial, digital, dan inovatif. Lebih dari 2.000 guru telah terlatih lewat Guruverse.ID.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Siapa yang bisa mengikuti pelatihan Guruverse.ID dan berapa biayanya?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Pelatihan terbuka bagi seluruh guru di Indonesia dari berbagai jenjang, menyesuaikan topik yang dibahas. Pelatihan umumnya berbayar dan member Guruverse.ID mendapat potongan harga. Pelatihan gratis sesekali diadakan; informasinya diumumkan lewat kanal resmi kami.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CATEGORY 3: PROGRAM LAYANAN & KEMITRAAN -->
+        <div class="faq-category-block" data-category="mitra">
+          <div class="faq-category-header">
+            <div class="faq-category-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            </div>
+            <h2 class="faq-category-title">Program Layanan & Kemitraan</h2>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Apa itu Program Layanan?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Program Layanan adalah katalog program pendidikan dan sosial yang kami jalankan dan terbuka untuk didukung oleh mitra maupun donatur.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Program apa saja yang ada di Program Layanan?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Saat ini tersedia:
+                <ul style="margin: 10px 0 0 20px; line-height: 1.8;">
+                  <li><strong>Program Beasiswa & Keberlanjutan Sekolah Juara</strong></li>
+                  <li><strong>Kesejahteraan Guru & Operasional Sekolah Daya Setara</strong></li>
+                  <li><strong>Layanan Pascabencana</strong></li>
+                  <li><strong>Kesejahteraan Ekosistem Sekolah</strong></li>
+                  <li><strong>Bantuan Kemanusiaan Internasional</strong></li>
+                  <li><strong>Education Outlook — Forum Tahunan Pendidikan</strong></li>
+                  <li><strong>Konsultasi & Penyelenggaraan Acara Pendidikan</strong></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Siapa yang bisa menjadi mitra ACF Eduhub?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Perusahaan (CSR), lembaga pemerintah dan dinas, NGO atau lembaga filantropi, serta individu yang ingin berkontribusi pada program pendidikan.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Bentuk dukungan apa yang bisa diberikan mitra?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Dukungan dana (penuh atau sebagian untuk program tertentu), dukungan in-kind seperti barang, tempat, atau media, dan dukungan keahlian teknis.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Bagaimana cara mulai bermitra?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Prosesnya sederhana dan dimulai dari percakapan:
+                <ol class="faq-step-list">
+                  <li>
+                    <span class="faq-step-num">1.</span>
+                    <span class="faq-step-text">Hubungi kami lewat <a href="https://wa.me/6285196380634" target="_blank" rel="noopener noreferrer">WhatsApp</a> dan sampaikan lembaga Anda, program yang diminati, dan bentuk dukungan yang dibayangkan.</span>
+                  </li>
+                  <li>
+                    <span class="faq-step-num">2.</span>
+                    <span class="faq-step-text">Diskusi awal: kami memahami tujuan dan kebutuhan Anda, lalu memilih program dari Program Layanan atau merancangnya bersama.</span>
+                  </li>
+                  <li>
+                    <span class="faq-step-num">3.</span>
+                    <span class="faq-step-text">Kami menyusun proposal berisi rincian program, lokasi, anggaran, target, dan hasil yang diharapkan.</span>
+                  </li>
+                  <li>
+                    <span class="faq-step-num">4.</span>
+                    <span class="faq-step-text">Kesepakatan kerja sama dituangkan dalam MoU atau perjanjian kerja sama.</span>
+                  </li>
+                  <li>
+                    <span class="faq-step-num">5.</span>
+                    <span class="faq-step-text">Pelaksanaan program dan penyaluran dukungan.</span>
+                  </li>
+                  <li>
+                    <span class="faq-step-num">6.</span>
+                    <span class="faq-step-text">Pelaporan dan dokumentasi kepada mitra, dilanjutkan evaluasi dan pembahasan kerja sama berikutnya.</span>
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Apakah ACF Eduhub melayani konsultasi atau penyelenggaraan acara untuk sekolah lain?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Ya. Lewat Guruverse.ID, kami melayani konsultasi manajemen sekolah, strategi penerimaan siswa baru, studi kelayakan sekolah, serta penyelenggaraan seminar dan pelatihan. Topiknya fleksibel sesuai kebutuhan, termasuk parenting. Layanan ini berbayar dan disesuaikan dengan kebutuhan klien.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CATEGORY 4: DONASI -->
+        <div class="faq-category-block" data-category="donasi">
+          <div class="faq-category-header">
+            <div class="faq-category-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            </div>
+            <h2 class="faq-category-title">Donasi</h2>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Bagaimana cara berdonasi?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Saat ini donasi dapat disalurkan lewat:
+                <ul style="margin: 10px 0 0 20px; line-height: 1.8;">
+                  <li><strong>QRIS</strong></li>
+                  <li><strong>Transfer ke rekening bank (saat ini tersedia BSI)</strong></li>
+                  <li><strong>Kitabisa.org</strong></li>
+                  <li><strong>SharingHappiness.org</strong></li>
+                  <li><strong>AmalSholeh.org</strong></li>
+                </ul>
+                <div style="margin-top: 12px;">
+                  Detail nomor rekening, scan QRIS, dan link platform donasi resmi dapat diakses di halaman <a href="donasi.html">Donasi</a>.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Ke mana donasi saya disalurkan?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Sesuai program yang Anda pilih, misalnya beasiswa siswa, kesejahteraan guru, bantuan bagi korban bencana, atau bantuan kemanusiaan.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Bagaimana saya tahu donasi sudah disalurkan?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Laporan penyaluran disampaikan secara berkala. Sebagian dikirim langsung kepada donatur, sebagian lagi diperbarui di halaman campaign pada platform donasi digital yang digunakan. Selain itu, laporan keuangan kami diaudit dan memperoleh opini Wajar Tanpa Pengecualian (WTP) sejak 2024.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CATEGORY 5: LEGALITAS & TRANSPARANSI -->
+        <div class="faq-category-block" data-category="legalitas">
+          <div class="faq-category-header">
+            <div class="faq-category-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h2 class="faq-category-title">Legalitas & Transparansi</h2>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Apakah ACF Eduhub berbadan hukum?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Ya. Badan hukum resmi kami adalah Yayasan Pendidikan Anak Ceria, dengan SK Kemenkumham, NIB, dan NPWP. Dokumen lengkapnya dapat dilihat di halaman <a href="kisah-kami.html">Cerita Kami</a>.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Apakah laporan keuangan ACF Eduhub diaudit?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Ya. Laporan keuangan kami diaudit setiap tahun dan memperoleh opini Wajar Tanpa Pengecualian (WTP) sejak 2024.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item-card">
+            <button type="button" class="faq-item-trigger">
+              <span>Penghargaan apa saja yang pernah diterima ACF Eduhub?</span>
+              <span class="faq-chevron"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </button>
+            <div class="faq-item-content">
+              <div class="faq-item-content-inner">
+                Beberapa penghargaan yang pernah kami terima:
+                <ul>
+                  <li><strong>2023</strong> — Anugerah Literasi Indonesia (Forum Indonesia Menulis)</li>
+                  <li><strong>2025</strong> — Mitra Kolaborasi Kebaikan, Happiness Awards 2024 (Rumah Zakat)</li>
+                  <li><strong>2025</strong> — Inisiator Program Terbaik (Yayasan Kebaikan Indonesia)</li>
+                  <li><strong>2026</strong> — Indonesia Most Reputable Companies, Kategori Social Enterprise (SWA Media Group)</li>
+                  <li><strong>2026</strong> — Penghargaan sebagai Happiness Hero pada A Decade of Togetherness oleh SharingHappiness</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. CONTACT / SUPPORT CTA BANNER -->
+        <div class="faq-cta-box" id="hubungi-kami">
+          <div class="faq-cta-orb faq-cta-orb-1"></div>
+          <div class="faq-cta-orb faq-cta-orb-2"></div>
+
+          <div class="faq-cta-content">
+            <div class="faq-cta-left">
+              <div class="faq-cta-badge">
+                <span>Layanan Bantuan & Informasi</span>
+              </div>
+
+              <h3 class="faq-cta-title">Masih Ada Pertanyaan?</h3>
+              <p class="faq-cta-desc">
+                Hubungi kami lewat WhatsApp di <a href="https://wa.me/6285179797661" target="_blank" rel="noopener noreferrer" class="faq-cta-phone-link">0851-7979-7661</a>, atau lewat media sosial kami.
+              </p>
+            </div>
+
+            <div class="faq-cta-actions">
+              <a href="https://wa.me/6285179797661" target="_blank" rel="noopener noreferrer" class="btn-faq-action btn-faq-wa" title="Hubungi Kami via WhatsApp">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm.01 1.67c4.54 0 8.24 3.7 8.24 8.24 0 2.2-.86 4.27-2.42 5.82a8.18 8.18 0 01-5.82 2.42c-1.44 0-2.85-.38-4.09-1.1l-.29-.17-3.05.8.82-2.97-.19-.3a8.182 8.182 0 01-1.25-4.5c0-4.54 3.7-8.24 8.24-8.24zm4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.24-.75-.67-1.25-1.49-1.4-1.74-.14-.25-.02-.39.11-.51.11-.11.25-.29.37-.43.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.84-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07s.89 2.4 1.01 2.57c.13.17 1.76 2.68 4.25 3.76.59.26 1.06.41 1.42.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.23-.17-.48-.3z"/></svg>
+                <span>Hubungi via WhatsApp</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-main-grid">
+        
+        <!-- Kolom 1: Logo & Alamat (Tanpa Kotak) -->
+        <div class="footer-brand-col">
+          <div class="footer-brand-wrap">
+            <img src="../assets/logo-acf/Logo ACF Eduhub - putih (2).png" alt="ACF Eduhub Logo" class="footer-logo-img" decoding="async">
+          </div>
+          <div class="footer-address-wrap">
+            <a href="https://maps.app.goo.gl/GZM6nCS82CcettDcA" target="_blank" rel="noopener noreferrer" class="footer-address-link" title="Buka Lokasi di Google Maps">
+              <span class="footer-address-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              </span>
+              <span class="footer-address-text">
+                Jl. Jati Mulya No.9, Gumuruh, Kec. Batununggal, Kota Bandung, Jawa Barat 40275
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Kolom 2: Sub Menu Langsung Klik ke Page -->
+        <div class="footer-nav-col">
+          <div class="footer-nav-menu">
+            <a href="program-layanan.html" class="footer-direct-nav-link">PROGRAM LAYANAN</a>
+            <a href="unit-pendidikan.html" class="footer-direct-nav-link">UNIT PENDIDIKAN</a>
+            <a href="kerjasama.html" class="footer-direct-nav-link">KERJASAMA</a>
+            <a href="donasi.html" class="footer-direct-nav-link">DONASI</a>
+            <a href="publikasi.html" class="footer-direct-nav-link">PUBLIKASI</a>
+            <a href="faq.html" class="footer-direct-nav-link">FAQ</a>
+          </div>
+        </div>
+
+        <!-- Kolom 3: Kontak -->
+        <div class="footer-contact-col">
+          <div class="footer-contact-box">
+            <div class="footer-contact-group">
+              <div class="footer-contact-label">TELEPON</div>
+              <a href="tel:+6285179797661" class="footer-contact-value" title="Hubungi Telepon Kami">
+                +62 851-7979-7661
+              </a>
+            </div>
+
+            <div class="footer-contact-group">
+              <div class="footer-contact-label">EMAIL</div>
+              <a href="mailto:welcome@acf.or.id" class="footer-contact-value" title="Kirim Email ke ACF Eduhub">
+                welcome@acf.or.id
+              </a>
+            </div>
+
+            <div class="footer-contact-group">
+              <div class="footer-contact-label">IKUTI</div>
+              <div class="footer-social-boxes">
+                <a href="https://www.instagram.com/acf.eduhub?stkn=NjA0a2p5eWd4a2N5" target="_blank" rel="noopener noreferrer" class="social-box instagram" title="Kunjungi Instagram ACF Eduhub" aria-label="Instagram">
+                  <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="#FFFFFF" stroke-width="2"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z" fill="none" stroke="#FFFFFF" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.5" fill="#FFFFFF"/></svg>
+                </a>
+                <a href="https://web.facebook.com/acf.eduhub?_rdc=1&_rdr#" target="_blank" rel="noopener noreferrer" class="social-box facebook" title="Kunjungi Facebook ACF Eduhub" aria-label="Facebook">
+                  <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z" fill="#FFFFFF"/></svg>
+                </a>
+                <a href="https://www.linkedin.com/company/acf-eduhub" target="_blank" rel="noopener noreferrer" class="social-box linkedin" title="Kunjungi LinkedIn ACF Eduhub" aria-label="LinkedIn">
+                  <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z" fill="#FFFFFF"/><circle cx="4" cy="4" r="2" fill="#FFFFFF"/></svg>
+                </a>
+                <a href="https://www.youtube.com/@JUARATV" target="_blank" rel="noopener noreferrer" class="social-box youtube" title="Kunjungi YouTube JUARA TV" aria-label="YouTube">
+                  <svg viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 00-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 00-1.94 2A29 29 0 001 11.75a29 29 0 00.46 5.33A2.78 2.78 0 003.4 19.1c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 001.94-2 29 29 0 00.46-5.25 29 29 0 00-.46-5.43z" fill="#FFFFFF"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" fill="#FF0000"/></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 20px; font-size: 0.8rem; color: #94A3B8; flex-wrap: wrap; gap: 12px;">
+        <span>&copy; 2026 ACF Eduhub. All rights reserved.</span>
+        <span>Edusocial Enterprise Philanthropy</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========== JAVASCRIPT FILES ========== -->
+  <script src="../js/navbar.js?v=21"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/chatbot.js?v=59"></script>
+  <script src="../js/flipbook.js?v=20261117_baca_di_sini_v1"></script>
+
+  <!-- Interactive FAQ Accordion & Live Search Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const cards = document.querySelectorAll('.faq-item-card');
+      const searchInput = document.getElementById('faqSearchInput');
+      const pills = document.querySelectorAll('.faq-pill-btn');
+      const blocks = document.querySelectorAll('.faq-category-block');
+      const noResults = document.getElementById('faqNoResults');
+
+      // 1. Accordion Toggle
+      cards.forEach(card => {
+        const trigger = card.querySelector('.faq-item-trigger');
+        const content = card.querySelector('.faq-item-content');
+
+        trigger.addEventListener('click', () => {
+          const isOpen = card.classList.contains('open');
+
+          // Close other cards in same category if desired, or toggle independently
+          cards.forEach(c => {
+            if (c !== card && c.classList.contains('open')) {
+              c.classList.remove('open');
+              c.querySelector('.faq-item-content').style.maxHeight = null;
+            }
+          });
+
+          if (isOpen) {
+            card.classList.remove('open');
+            content.style.maxHeight = null;
+          } else {
+            card.classList.add('open');
+            content.style.maxHeight = content.scrollHeight + 30 + 'px';
+          }
+        });
+      });
+
+      // 2. Filter Pills
+      let activeFilter = 'all';
+      pills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          pills.forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          activeFilter = pill.getAttribute('data-filter');
+          applyFilterAndSearch();
+        });
+      });
+
+      // 3. Realtime Search
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          applyFilterAndSearch();
+        });
+      }
+
+      function applyFilterAndSearch() {
+        const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
+        let visibleCount = 0;
+
+        blocks.forEach(block => {
+          const category = block.getAttribute('data-category');
+          const isCategoryMatch = activeFilter === 'all' || activeFilter === category;
+          const items = block.querySelectorAll('.faq-item-card');
+          let blockHasVisible = false;
+
+          items.forEach(item => {
+            const questionText = item.querySelector('.faq-item-trigger span').textContent.toLowerCase();
+            const answerText = item.querySelector('.faq-item-content').textContent.toLowerCase();
+            const matchesQuery = !query || questionText.includes(query) || answerText.includes(query);
+
+            if (isCategoryMatch && matchesQuery) {
+              item.style.display = 'block';
+              blockHasVisible = true;
+              visibleCount++;
+            } else {
+              item.style.display = 'none';
+            }
+          });
+
+          if (blockHasVisible) {
+            block.style.display = 'block';
+          } else {
+            block.style.display = 'none';
+          }
+        });
+
+        if (visibleCount === 0) {
+          noResults.classList.add('show');
+        } else {
+          noResults.classList.remove('show');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

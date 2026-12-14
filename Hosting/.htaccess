@@ -1,0 +1,134 @@
+# ==============================================================================
+# ACF EDUHUB - ROOT APACHE / LITESPEED SECURITY & CLEAN URL ROUTING (.htaccess)
+# Kompatibel dengan Shared Hosting cPanel Rumahweb (root maupun subfolder /acf)
+# ==============================================================================
+
+# 1. Matikan Directory Listing & tetapkan index utama
+Options -Indexes
+DirectoryIndex index.php FRONTEND/html/index.html index.html
+
+# 2. Proteksi File Sensitif & Konfigurasi (Blokir Total via HTTP)
+<FilesMatch "(^\.env|^\.git|^\.htaccess$|composer\.(json|lock)|package(-lock)?\.json|\.(sql|log|bak|old|swp|key|md|txt|ini|yml|yaml|sh|ps1|zip)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Izinkan robots.txt & sitemap.xml jika ada di root
+<FilesMatch "^(robots\.txt|sitemap\.xml)$">
+    <IfModule mod_authz_core.c>
+        Require all granted
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Allow from all
+    </IfModule>
+</FilesMatch>
+
+# 3. Proteksi Folder Internal & Clean URL Masking (Tanpa FRONTEND/ dan .html)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Force HTTPS untuk domain utama acf.or.id (mendukung reverse proxy/Cloudflare)
+    RewriteCond %{HTTP_HOST} ^(www\.)?acf\.or\.id$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Opsional: aktifkan 4 baris di bawah jika SSL pada registermember.xyz sudah aktif
+    # RewriteCond %{HTTP_HOST} ^(www\.)?registermember\.xyz$ [NC]
+    # RewriteCond %{HTTPS} !=on
+    # RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Izinkan .well-known (diperlukan AutoSSL / Let's Encrypt cPanel)
+    RewriteRule ^\.well-known/ - [L]
+
+    # Blokir akses ke seluruh file/direktori yang diawali titik (.git, .vscode, .env)
+    RewriteRule (^|/)\. - [F,L]
+
+    # Blokir akses langsung ke folder database, scratch, dan BACKEND/config
+    RewriteRule ^(database|scratch|BACKEND/config)(/|$) - [F,L]
+
+    # Redirect URL lama /FRONTEND/html/index.html -> /<base>/
+    RewriteCond %{THE_REQUEST} \s+([^?\s]*)/FRONTEND/html/index\.html[\s?] [NC]
+    RewriteRule ^FRONTEND/html/index\.html$ %1/ [R=301,L]
+
+    # Redirect URL lama /FRONTEND/html/<slug>.html -> /<base>/<slug>
+    RewriteCond %{THE_REQUEST} \s+([^?\s]*)/FRONTEND/html/([a-z0-9-]+)\.html[\s?] [NC]
+    RewriteRule ^FRONTEND/html/([a-z0-9-]+)\.html$ %1/%2 [R=301,L]
+
+    # Redirect /<base>/index.html -> /<base>/
+    RewriteCond %{THE_REQUEST} \s+([^?\s]*)/index\.html[\s?] [NC]
+    RewriteRule ^index\.html$ %1/ [R=301,L]
+
+    # Redirect /<base>/<slug>.html -> /<base>/<slug>
+    RewriteCond %{THE_REQUEST} \s+([^?\s]*)/([a-z0-9-]+)\.html[\s?] [NC]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^([a-z0-9-]+)\.html$ %1/%2 [R=301,L]
+
+    # Dukungan path pendek (/acf/css/..., /acf/js/..., /acf/assets/...)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(css|js|assets)/(.*)$ FRONTEND/$1/$2 [L]
+
+    # Root (/acf/ atau /) -> tampilkan beranda tanpa mengubah URL bar
+    RewriteRule ^$ router.php?page=index [L,QSA]
+
+    # Clean URL halaman (/acf/admin, /acf/kabar, /acf/donasi, /acf/spmb-sekolahjuara, dst.)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^([a-z0-9-]+)/?$ router.php?page=$1 [L,QSA]
+</IfModule>
+
+# 4. HTTP Security Headers (Hardening Browser)
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+</IfModule>
+
+# 5. Cegah Search Engine mengindeks halaman Admin Portal
+<Files "admin.html">
+    <IfModule mod_headers.c>
+        Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+    </IfModule>
+</Files>
+
+# 6. Kompresi Gzip / Deflate (Percepat Transfer HTML, CSS, JS, JSON, SVG)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/plain text/html text/xml text/css text/javascript
+    AddOutputFilterByType DEFLATE application/javascript application/x-javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# 7. Browser Caching Aset Statis (Hemat Bandwidth & Percepat Kunjungan Ulang)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 6 months"
+    ExpiresByType image/png "access plus 6 months"
+    ExpiresByType image/webp "access plus 6 months"
+    ExpiresByType image/gif "access plus 6 months"
+    ExpiresByType image/svg+xml "access plus 6 months"
+    ExpiresByType image/x-icon "access plus 6 months"
+    ExpiresByType application/pdf "access plus 1 month"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(jpg|jpeg|png|webp|gif|svg|ico|woff2)$">
+        Header set Cache-Control "public, max-age=15552000"
+    </FilesMatch>
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>

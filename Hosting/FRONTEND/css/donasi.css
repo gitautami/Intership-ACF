@@ -1,0 +1,1333 @@
+/* =======================================================
+   ACF EDUHUB — HALAMAN DONASI (PALET UNGU & KUNING/GOLD)
+   Palet Warna: Royal Purple (#7D2280), Golden Spark (#F5A623 / #FBBF24), Deep Violet (#160321)
+   ======================================================= */
+
+:root {
+  --donasi-purple-deep: #160321;
+  --donasi-purple-dark: #2A0845;
+  --donasi-purple-primary: #7D2280;
+  --donasi-purple-light: #9333EA;
+  --donasi-purple-soft: rgba(125, 34, 128, 0.08);
+  --donasi-purple-glow: rgba(147, 51, 234, 0.35);
+
+  --donasi-gold-primary: #F5A623;
+  --donasi-gold-hover: #D97706;
+  --donasi-gold-light: #FBBF24;
+  --donasi-gold-soft: rgba(245, 166, 35, 0.12);
+  --donasi-gold-glow: rgba(245, 166, 35, 0.4);
+
+  --donasi-card-bg: #FFFFFF;
+  --donasi-border: #E2E8F0;
+  --donasi-text-dark: #0F172A;
+  --donasi-text-body: #475569;
+  --donasi-text-muted: #64748B;
+}
+
+/* -------------------------------------------------------
+   1. HERO BANNER DONASI (Gradasi Ungu & Emas Elegan)
+   ------------------------------------------------------- */
+.donasi-hero {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: #FFFFFF;
+  padding: 110px 0 60px;
+  text-align: center;
+  overflow: hidden;
+  border-bottom: 2px solid rgba(245, 166, 35, 0.3);
+}
+
+.donasi-hero-slides {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: transparent;
+}
+
+.donasi-hero-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center 15%;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: none;
+  transition: opacity 1.2s ease-in-out;
+  will-change: opacity;
+}
+
+.donasi-hero-slide.active {
+  opacity: 1;
+}
+
+.donasi-slide-frame {
+  position: relative;
+  height: 100%;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.donasi-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(125, 34, 128, 0.88) 0%, rgba(100, 20, 105, 0.78) 50%, rgba(45, 10, 50, 0.85) 100%);
+}
+
+.donasi-slide-img {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.donasi-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle at 85% 20%, rgba(245, 166, 35, 0.22) 0%, transparent 55%),
+    radial-gradient(circle at 15% 85%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);
+}
+
+.donasi-hero .container {
+  position: relative;
+  z-index: 3;
+}
+
+/* Ambient Glow Orbs */
+.donasi-hero-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(85px);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.donasi-hero-glow.glow-1 {
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, rgba(245, 166, 35, 0.32) 0%, transparent 70%);
+  top: -80px;
+  right: 12%;
+  animation: floatOrb 9s ease-in-out infinite alternate;
+}
+
+.donasi-hero-glow.glow-2 {
+  width: 460px;
+  height: 460px;
+  background: radial-gradient(circle, rgba(147, 51, 234, 0.42) 0%, transparent 70%);
+  bottom: -90px;
+  left: 10%;
+  animation: floatOrb 11s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes floatOrb {
+  0% {
+    transform: translate(0, 0) scale(0.95);
+    opacity: 0.55;
+  }
+
+  100% {
+    transform: translate(25px, 20px) scale(1.1);
+    opacity: 0.85;
+  }
+}
+
+.donasi-hero-content-center {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.donasi-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(245, 166, 35, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(245, 166, 35, 0.45);
+  padding: 8px 22px;
+  border-radius: 9999px;
+  color: #FBBF24;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+}
+
+.donasi-hero-title {
+  font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.22;
+  margin-bottom: 18px;
+  color: #FFFFFF;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+}
+
+.donasi-hero-title span {
+  background: linear-gradient(135deg, #FFF1C5 0%, #FBBF24 45%, #F5A623 85%, #FFD54F 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+}
+
+.donasi-hero-desc {
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: #F1F5F9;
+  margin-bottom: 0;
+  max-width: 680px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* =============================================
+   Animasi Masuk dari Bawah (Slide-Up Staggered Fade-In)
+   ============================================= */
+@keyframes donasiHeroSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(42px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.donasi-hero .donasi-hero-badge {
+  animation: donasiHeroSlideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+  will-change: transform, opacity;
+}
+
+.donasi-hero .donasi-hero-title {
+  animation: donasiHeroSlideUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+  will-change: transform, opacity;
+}
+
+.donasi-hero .donasi-hero-desc {
+  animation: donasiHeroSlideUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both;
+  will-change: transform, opacity;
+}
+
+/* Re-triggered saat scroll bolak-balik */
+.donasi-hero.is-animated .donasi-hero-badge {
+  animation: donasiHeroSlideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+}
+
+.donasi-hero.is-animated .donasi-hero-title {
+  animation: donasiHeroSlideUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+}
+
+.donasi-hero.is-animated .donasi-hero-desc {
+  animation: donasiHeroSlideUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both;
+}
+
+@media (max-width: 768px) {
+  @keyframes donasiHeroSlideUpMobile {
+    0% {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .donasi-hero .donasi-hero-badge {
+    animation-name: donasiHeroSlideUpMobile;
+  }
+
+  .donasi-hero .donasi-hero-title {
+    animation-name: donasiHeroSlideUpMobile;
+  }
+
+  .donasi-hero .donasi-hero-desc {
+    animation-name: donasiHeroSlideUpMobile;
+  }
+
+  .donasi-hero.is-animated .donasi-hero-badge {
+    animation-name: donasiHeroSlideUpMobile;
+  }
+
+  .donasi-hero.is-animated .donasi-hero-title {
+    animation-name: donasiHeroSlideUpMobile;
+  }
+
+  .donasi-hero.is-animated .donasi-hero-desc {
+    animation-name: donasiHeroSlideUpMobile;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .donasi-hero .donasi-hero-badge,
+  .donasi-hero .donasi-hero-title,
+  .donasi-hero .donasi-hero-desc,
+  .donasi-hero.is-animated .donasi-hero-badge,
+  .donasi-hero.is-animated .donasi-hero-title,
+  .donasi-hero.is-animated .donasi-hero-desc {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* =============================================
+   2. QRIS Donation Section (Direct Scan & Pay)
+   ============================================= */
+.donasi-qris-section {
+  padding: 60px 0 30px;
+  background: #FFFFFF;
+  position: relative;
+}
+
+.qris-card-wrapper {
+  background: linear-gradient(135deg, #FAF5FF 0%, #FFFFFF 50%, #FFFBEB 100%);
+  border: 2px solid #E9D5FF;
+  border-radius: 28px;
+  padding: 40px 44px;
+  box-shadow: 0 20px 48px rgba(125, 34, 128, 0.08);
+  position: relative;
+  overflow: hidden;
+  max-width: 1060px;
+  margin: 0 auto;
+}
+
+.qris-card-wrapper::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: linear-gradient(90deg, #7D2280 0%, #9333EA 35%, #F5A623 70%, #FBBF24 100%);
+}
+
+.qris-card-grid {
+  display: grid;
+  grid-template-columns: 440px 1fr;
+  gap: 40px;
+  align-items: center;
+}
+
+/* Sisi Kiri: Frame QRIS (Diperbesar) */
+.qris-visual-col {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.qris-frame-card {
+  background: #FFFFFF;
+  border-radius: 24px;
+  padding: 22px;
+  border: 1.5px solid #E2E8F0;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.qris-frame-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 48px rgba(125, 34, 128, 0.18);
+}
+
+.qris-frame-header {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.qris-national-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #64748B;
+  letter-spacing: 0.5px;
+}
+
+.qris-img-wrap {
+  width: 100%;
+  background: #FFFFFF;
+  border: 1px solid #F1F5F9;
+  border-radius: 14px;
+  overflow: hidden;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qris-main-img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  display: block;
+  object-fit: contain;
+}
+
+.qris-frame-footer {
+  width: 100%;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #F1F5F9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.qris-merchant-info {
+  text-align: left;
+}
+
+.merchant-label {
+  display: block;
+  font-size: 0.68rem;
+  color: #94A3B8;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+.merchant-name {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #0F172A;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.btn-qris-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 18px;
+  background: #7D2280;
+  border: 1.5px solid #7D2280;
+  color: #FFFFFF !important;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 3px 10px rgba(125, 34, 128, 0.28);
+  transition: all 0.25s ease;
+  flex-shrink: 0;
+}
+
+.btn-qris-download:hover {
+  background: #641566;
+  border-color: #641566;
+  color: #FFFFFF !important;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(125, 34, 128, 0.4);
+}
+
+/* Sisi Kanan: Panduan & Info (Dibuat Lebih Ringkas & Rapi) */
+.qris-info-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.qris-badge-top {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 3px 10px;
+  background: #FAF5FF;
+  border: 1px solid rgba(125, 34, 128, 0.25);
+  color: #7D2280;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 6px;
+}
+
+.qris-section-title {
+  font-size: clamp(1.15rem, 1.6vw, 1.38rem);
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1.25;
+  margin-bottom: 6px;
+}
+
+.qris-section-desc {
+  font-size: 0.8rem;
+  color: #64748B;
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+
+.qris-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+.qris-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #FFFFFF;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #EDE9FE;
+  box-shadow: 0 1px 4px rgba(125, 34, 128, 0.03);
+}
+
+.step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7D2280 0%, #F5A623 100%);
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.74rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(125, 34, 128, 0.2);
+}
+
+.step-content h5 {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 0 0 1px 0;
+}
+
+.step-content p {
+  font-size: 0.75rem;
+  color: #64748B;
+  margin: 0;
+  line-height: 1.35;
+}
+
+
+/* Donasi Bank Manual Card */
+.donasi-bank-manual-block {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed #CBD5E1;
+}
+
+.bank-manual-header {
+  margin-bottom: 8px;
+}
+
+.bank-manual-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #7D2280;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.bank-manual-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%);
+  border: 1.5px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  transition: all 0.25s ease;
+}
+
+.bank-manual-card:hover {
+  border-color: #7D2280;
+  background: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(125, 34, 128, 0.08);
+}
+
+.bank-badge-logo {
+  width: 76px;
+  height: 52px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 6px 10px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  transition: all 0.25s ease;
+}
+
+.bank-manual-card:hover .bank-badge-logo {
+  border-color: #00A39D;
+  box-shadow: 0 4px 12px rgba(0, 163, 157, 0.15);
+}
+
+.bank-logo-img {
+  width: 100%;
+  height: 100%;
+  max-height: 38px;
+  object-fit: contain;
+  display: block;
+}
+
+.bank-badge-code {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #00A39E;
+  /* Warna khas BSI Teal */
+  color: #FFFFFF;
+  font-size: 0.88rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  letter-spacing: 0.5px;
+  box-shadow: 0 3px 8px rgba(0, 163, 158, 0.25);
+}
+
+.bank-card-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bank-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.bank-institution {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.bank-holder-name {
+  font-size: 0.74rem;
+  color: #64748B;
+}
+
+.bank-holder-name strong {
+  color: #334155;
+}
+
+.bank-rekening-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.bank-acc-digits {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #7D2280;
+  letter-spacing: 0.5px;
+}
+
+.btn-copy-rekening {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #FAF5FF;
+  border: 1px solid #D8B4FE;
+  color: #7D2280;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-copy-rekening:hover {
+  background: #7D2280;
+  color: #FFFFFF;
+  border-color: #7D2280;
+}
+
+.donasi-confirm-wa-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  border-radius: 10px;
+}
+
+.donasi-confirm-hint {
+  font-size: 0.76rem;
+  color: #166534;
+  line-height: 1.4;
+  margin: 0 0 8px 0;
+}
+
+.donasi-confirm-hint strong {
+  color: #14532D;
+}
+
+.donasi-confirm-wa-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.btn-wa-confirm-global {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #25D366;
+  color: #FFFFFF !important;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 8px 18px;
+  border-radius: 9999px;
+  text-decoration: none;
+  box-shadow: 0 3px 10px rgba(37, 211, 102, 0.28);
+  transition: all 0.25s ease;
+}
+
+.btn-wa-confirm-global:hover {
+  background: #1EBE5D;
+  transform: translateY(-1.5px);
+  box-shadow: 0 5px 14px rgba(37, 211, 102, 0.4);
+}
+
+.btn-wa-confirm-global .btn-wa-icon,
+.btn-wa-confirm-global svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: block;
+}
+
+@media (max-width: 900px) {
+  .qris-card-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .qris-card-wrapper {
+    padding: 28px 18px;
+  }
+
+  .qris-frame-card {
+    max-width: 100%;
+  }
+}
+
+/* -------------------------------------------------------
+   3. MITRA CROWDFUNDING SECTION (Nuansa Ungu & Kuning)
+   ------------------------------------------------------- */
+.donasi-channels-section {
+  padding: 50px 0 60px;
+  background: #F8FAFC;
+  position: relative;
+}
+
+.channel-group-block {
+  margin-bottom: 0;
+}
+
+.channel-group-header {
+  margin-bottom: 44px;
+}
+
+.channel-group-header.centered {
+  text-align: center;
+}
+
+.channel-badge {
+  display: inline-block;
+  padding: 6px 18px;
+  background: #FAF5FF;
+  border: 1.5px solid rgba(125, 34, 128, 0.25);
+  color: #7D2280;
+  border-radius: 9999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 14px;
+}
+
+.channel-title {
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-weight: 800;
+  color: #0F172A;
+  margin-bottom: 12px;
+}
+
+.channel-subtitle {
+  font-size: 1.05rem;
+  color: #64748B;
+  line-height: 1.65;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* Crowdfunding Cards Grid */
+.mitra-channels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 28px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.mitra-channel-card {
+  background: #FFFFFF;
+  border-radius: 24px;
+  padding: 32px 28px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.mitra-channel-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.12);
+  border-color: #CBD5E1;
+}
+
+/* Card Accent Bars */
+.mitra-card-accent-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+}
+
+.sh-bar,
+.as-bar,
+.kb-bar {
+  background: #7D2280;
+}
+
+.mitra-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 24px;
+}
+
+.mitra-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+/* Brand Badges */
+.mitra-brand-badge {
+  width: 96px;
+  height: 96px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  flex-shrink: 0;
+}
+
+.mitra-brand-badge .mitra-logo-img {
+  width: 100%;
+  height: 100%;
+  max-height: 84px;
+  max-width: 84px;
+  display: block;
+  object-fit: contain;
+}
+
+/* Verified Tag */
+.mitra-verified-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: #F8FAFC;
+  color: #0F766E;
+  border: 1px solid #CCFBF1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mitra-verified-tag svg {
+  stroke: #0D9488;
+  flex-shrink: 0;
+}
+
+.mitra-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.mitra-name {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #0F172A;
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+
+.mitra-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: #64748B;
+  background: #F1F5F9;
+  padding: 4px 10px;
+  border-radius: 6px;
+  text-decoration: none;
+  width: fit-content;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.mitra-link-pill:hover {
+  background: #E2E8F0;
+  color: #0F172A;
+}
+
+.mitra-card-desc {
+  font-size: 0.94rem;
+  color: #475569;
+  line-height: 1.65;
+  margin: 0 0 16px;
+  flex: 1;
+}
+
+/* Feature Chips */
+.mitra-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.mitra-chip {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  color: #475569;
+}
+
+/* Tombol Aksi */
+.btn-channel-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  height: 52px;
+  padding: 8px 18px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+  color: #FFFFFF !important;
+  text-align: center;
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.btn-channel-action svg {
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.btn-channel-action:hover svg {
+  transform: translateX(4px);
+}
+
+.sh-btn {
+  background: linear-gradient(135deg, #0056B3 0%, #003D82 100%);
+  box-shadow: 0 4px 14px rgba(0, 86, 179, 0.28);
+}
+
+.sh-btn:hover {
+  background: linear-gradient(135deg, #004494 0%, #002B5C 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0, 86, 179, 0.38);
+}
+
+.as-btn {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.28);
+}
+
+.as-btn:hover {
+  background: linear-gradient(135deg, #047857 0%, #065F46 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(5, 150, 105, 0.38);
+}
+
+.kb-btn {
+  background: linear-gradient(135deg, #00AEEF 0%, #0077C8 100%);
+  box-shadow: 0 4px 14px rgba(0, 174, 239, 0.28);
+}
+
+.kb-btn:hover {
+  background: linear-gradient(135deg, #0098D4 0%, #0062A8 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0, 174, 239, 0.38);
+}
+
+.btn-channel-action:hover svg {
+  transform: translateX(4px) translateY(-3px);
+}
+
+.btn-channel-action.sh-btn,
+.btn-channel-action.as-btn,
+.btn-channel-action.kb-btn {
+  background: #7D2280;
+  border: none;
+}
+
+.btn-channel-action.sh-btn:hover,
+.btn-channel-action.as-btn:hover,
+.btn-channel-action.kb-btn:hover {
+  background: #641566;
+  color: #FFFFFF !important;
+}
+
+/* =======================================================
+   4. DOKUMENTASI & PENYALURAN DONASI GALLERY SECTION
+   ======================================================= */
+.donasi-gallery-section {
+  padding: 75px 0 95px;
+  background: linear-gradient(180deg, #FAF7FC 0%, #FFFFFF 100%);
+  position: relative;
+  border-top: 1px solid #EFE8F4;
+}
+
+.donasi-section-badge {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 9999px;
+  background: rgba(125, 34, 128, 0.1);
+  color: #7D2280;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+}
+
+.donasi-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  margin-top: 36px;
+}
+
+.donasi-gallery-card {
+  background: #FFFFFF;
+  border: 1px solid #EAE2EF;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(125, 34, 128, 0.05);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: all 0.35s ease;
+}
+
+.donasi-gallery-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 18px 40px rgba(125, 34, 128, 0.14);
+  border-color: rgba(125, 34, 128, 0.35);
+}
+
+.donasi-gallery-img-box {
+  position: relative;
+  width: 100%;
+  height: 285px;
+  overflow: hidden;
+  background: #F1F5F9;
+  flex-shrink: 0;
+}
+
+.donasi-gallery-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+  display: block;
+}
+
+/* Optimasi fokus tiap foto agar seluruh subjek & produk terlihat penuh */
+.donasi-gallery-card:nth-child(1) .donasi-gallery-img {
+  object-position: center 20%;
+}
+
+.donasi-gallery-card:nth-child(2) .donasi-gallery-img {
+  object-position: center 25%;
+}
+
+.donasi-gallery-card:nth-child(3) .donasi-gallery-img {
+  object-position: center center;
+}
+
+.donasi-gallery-card:hover .donasi-gallery-img {
+  transform: scale(1.08);
+}
+
+.donasi-gallery-pill {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: rgba(125, 34, 128, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FFFFFF;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  z-index: 2;
+}
+
+.donasi-gallery-info {
+  padding: 22px 22px 26px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.donasi-gallery-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 0 0 10px 0;
+  line-height: 1.35;
+}
+
+.donasi-gallery-desc {
+  font-size: 0.88rem;
+  color: #64748B;
+  line-height: 1.6;
+  margin: 0;
+}
+
+
+/* -------------------------------------------------------
+   3. RESPONSIVE BREAKPOINTS (Mobile & Tablet)
+   ------------------------------------------------------- */
+@media (max-width: 992px) {
+  .donasi-gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  .donasi-hero {
+    padding: 130px 16px 65px;
+    min-height: 460px;
+  }
+
+  .donasi-channels-section {
+    padding: 55px 0 65px;
+  }
+
+  .donasi-gallery-section {
+    padding: 55px 0 75px;
+  }
+}
+
+@media (max-width: 640px) {
+  .donasi-hero {
+    padding: 100px 14px 40px;
+    min-height: auto;
+  }
+
+  .donasi-hero-title {
+    font-size: clamp(1.6rem, 5.5vw, 2.1rem);
+    margin-bottom: 10px;
+  }
+
+  .donasi-hero-desc {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    margin-bottom: 16px;
+  }
+
+  .donasi-hero-stats-row {
+    gap: 10px;
+  }
+
+  .hero-stat-pill {
+    padding: 10px 14px;
+    flex: 1 1 100%;
+  }
+
+  .stat-pill-num {
+    font-size: 1.05rem;
+  }
+
+  .stat-pill-label {
+    font-size: 0.74rem;
+  }
+
+  .qris-card-wrapper {
+    padding: 20px 14px;
+    border-radius: 18px;
+  }
+
+  .qris-frame-footer {
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-start;
+  }
+
+  .btn-qris-download {
+    width: 100%;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .bank-rekening-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn-wa-confirm-global {
+    width: 100%;
+    justify-content: center;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 0.76rem;
+    padding: 8px 12px;
+  }
+
+  .channel-title {
+    font-size: 1.35rem;
+  }
+
+  .channel-subtitle {
+    font-size: 0.88rem;
+  }
+
+  .mitra-channels-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .mitra-channel-card {
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+
+  .mitra-avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 1.15rem;
+    border-radius: 13px;
+  }
+
+  .mitra-name {
+    font-size: 1.15rem;
+  }
+
+  .mitra-card-desc {
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  .btn-channel-action {
+    padding: 11px 14px;
+    font-size: 0.85rem;
+    min-height: 46px;
+    height: auto;
+    width: 100%;
+    box-sizing: border-box;
+    white-space: normal;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .donasi-gallery-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .donasi-gallery-img-box {
+    height: 200px;
+  }
+}
+
+@media (max-width: 380px) {
+  .mitra-card-top {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .mitra-verified-tag {
+    margin-left: 0;
+  }
+}

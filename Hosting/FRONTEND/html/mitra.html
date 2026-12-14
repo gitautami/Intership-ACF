@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mitra ACF Eduhub — Jaringan kemitraan strategis dengan kementerian, korporasi, lembaga filantropi, dan institusi pendidikan di seluruh Indonesia.">
+  <title>Mitra Kolaborasi — ACF Eduhub</title>
+  
+  <!-- Favicon / Tab Icon & Mobile App Icon -->
+  <link rel="icon" type="image/png" href="../assets/logo-acf/icon tab.png">
+  <link rel="shortcut icon" type="image/png" href="../assets/logo-acf/icon tab.png">
+  <link rel="apple-touch-icon" href="../assets/logo-acf/icon tab.png">
+
+  
+  <!-- Google Fonts (Poppins) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/navbar.css?v=35">
+  <link rel="stylesheet" href="../css/home.css">
+  <link rel="stylesheet" href="../css/tentang.css">
+  <style>
+    .mitra-hero-section {
+      padding: 140px 0 60px;
+      background: linear-gradient(135deg, #7D2280 0%, #9B389E 50%, #6E1B71 100%);
+      color: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 2px solid transparent;
+      border-image: linear-gradient(90deg, #7D2280 0%, #F5A623 50%, #7D2280 100%) 1;
+    }
+    .form-hero-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+    .form-hero-glow.glow-1 {
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(245, 166, 35, 0.28) 0%, transparent 70%);
+      top: -60px;
+      right: 10%;
+    }
+    .form-hero-glow.glow-2 {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(147, 51, 234, 0.35) 0%, transparent 70%);
+      bottom: -80px;
+      left: 8%;
+    }
+    .mitra-hero-section .container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+    }
+    .mitra-hero-content {
+      max-width: 820px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .mitra-hero-badge {
+      display: inline-block;
+      color: #FDE68A;
+      background: rgba(245, 166, 35, 0.2);
+      border: 1px solid rgba(245, 166, 35, 0.4);
+      padding: 5px 16px;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+    }
+    .mitra-hero-title {
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.25;
+      margin-bottom: 12px;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+    }
+    .mitra-hero-title span {
+      color: inherit;
+      background: none;
+      -webkit-text-fill-color: initial;
+      display: inline;
+    }
+    .mitra-hero-desc {
+      font-size: 1.05rem;
+      color: rgba(255, 255, 255, 0.95);
+      line-height: 1.65;
+      max-width: 780px;
+      margin: 0 auto;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+    }
+    .mitra-cta-box {
+      background: linear-gradient(135deg, #68176B 0%, #87238A 50%, #4D0E52 100%);
+      border-radius: 24px;
+      padding: 42px 32px;
+      color: #FFFFFF;
+      text-align: center;
+      box-shadow: 0 16px 45px rgba(106, 27, 109, 0.25), 0 0 0 1px rgba(245, 166, 35, 0.22);
+      max-width: 920px;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(32px) scale(0.96);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.4s ease;
+    }
+    .mitra-cta-box.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .mitra-cta-orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(55px);
+      z-index: 1;
+      opacity: 0.65;
+      will-change: transform;
+    }
+    .mitra-cta-orb.orb-1 {
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(245, 166, 35, 0.45) 0%, transparent 70%);
+      top: -70px;
+      right: -30px;
+      animation: ctaOrbDrift1 7s ease-in-out infinite alternate;
+    }
+    .mitra-cta-orb.orb-2 {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.5) 0%, transparent 70%);
+      bottom: -90px;
+      left: -50px;
+      animation: ctaOrbDrift2 8.5s ease-in-out infinite alternate;
+    }
+    @keyframes ctaOrbDrift1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-30px, 25px) scale(1.15); }
+    }
+    @keyframes ctaOrbDrift2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, -20px) scale(1.18); }
+    }
+    .mitra-cta-content {
+      position: relative;
+      z-index: 2;
+    }
+    .mitra-cta-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #FDE68A;
+      background: rgba(245, 166, 35, 0.16);
+      border: 1px solid rgba(245, 166, 35, 0.35);
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(4px);
+    }
+    .mitra-cta-box h3 {
+      font-size: clamp(1.4rem, 3vw, 1.85rem);
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #FFFFFF;
+      line-height: 1.3;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+    .mitra-cta-box p {
+      font-size: 0.94rem;
+      color: rgba(255, 255, 255, 0.94);
+      max-width: 660px;
+      margin: 0 auto 24px;
+      line-height: 1.65;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+    .mitra-cta-btns {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .btn-mitra-gold {
+      background: linear-gradient(135deg, #FBBF24 0%, #F5A623 50%, #D97706 100%);
+      color: #1E293B !important;
+      font-weight: 800;
+      padding: 13px 28px;
+      font-size: 0.92rem;
+      border-radius: 9999px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(245, 166, 35, 0.38);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-mitra-gold::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transform: skewX(-25deg);
+      animation: btnGoldShine 3.6s infinite ease-in-out;
+    }
+    @keyframes btnGoldShine {
+      0%, 65% { left: -120%; }
+      100% { left: 140%; }
+    }
+    .btn-mitra-gold:hover {
+      background: linear-gradient(135deg, #FDE68A 0%, #FBBF24 50%, #F5A623 100%);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 28px rgba(245, 166, 35, 0.52);
+    }
+    .btn-mitra-gold svg {
+      width: 17px;
+      height: 17px;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-mitra-gold:hover svg {
+      transform: translateX(4px);
+    }
+    .btn-mitra-outline {
+      background: #FFFFFF;
+      color: #7D2280 !important;
+      border: 1.5px solid #FFFFFF;
+      font-weight: 800;
+      padding: 13px 28px;
+      font-size: 0.92rem;
+      border-radius: 9999px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-mitra-outline:hover {
+      background: #F8FAFC;
+      color: #68196B !important;
+      border-color: #F8FAFC;
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Grid Mitra Satu Per Satu (Halaman Mitra) */
+    .mitra-page-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 22px;
+      margin-top: 36px;
+    }
+
+    .mitra-grid-card {
+      background: #FFFFFF;
+      border: 1.5px solid #EAE2EF;
+      border-radius: 18px;
+      padding: 22px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 155px;
+      box-shadow: 0 4px 16px rgba(125, 34, 128, 0.04);
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .mitra-grid-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 32px rgba(125, 34, 128, 0.12);
+      border-color: rgba(125, 34, 128, 0.45);
+    }
+
+    .mitra-grid-card-img-wrap {
+      width: 100%;
+      height: 85px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 4px;
+    }
+
+    .mitra-grid-card-img {
+      max-width: 90%;
+      max-height: 62px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: grayscale(15%);
+      transition: all 0.3s ease;
+    }
+
+    /* Penyesuaian optis agar logo bulat, kotak, dan emblem tampil proporsional seimbang */
+    .mitra-grid-card-img.logo-emblem {
+      max-height: 84px;
+      max-width: 84%;
+      transform: scale(1.18);
+    }
+
+    .mitra-grid-card:hover .mitra-grid-card-img {
+      filter: grayscale(0%);
+      transform: scale(1.06);
+    }
+
+    .mitra-grid-card:hover .mitra-grid-card-img.logo-emblem {
+      filter: grayscale(0%);
+      transform: scale(1.26);
+    }
+
+    .mitra-grid-card-name {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #475569;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 1200px) {
+      .mitra-page-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .mitra-page-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .mitra-page-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      .mitra-grid-card {
+        min-height: 135px;
+        padding: 16px 12px;
+      }
+      .mitra-grid-card-img-wrap {
+        height: 70px;
+      }
+      .mitra-grid-card-img {
+        max-height: 52px;
+      }
+      .mitra-grid-card-img.logo-emblem {
+        max-height: 68px;
+        transform: scale(1.14);
+      }
+      .mitra-grid-card-name {
+        font-size: 0.75rem;
+        margin-top: 10px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .mitra-hero-section {
+        padding: 110px 14px 40px;
+      }
+    }
+    /* =============================================
+       Mitra Section Header Entrance Animation
+       (Slide-Up Staggered Fade-In)
+       ============================================= */
+    @keyframes mitraHeaderSlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(38px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section-header.mitra-header-animated,
+    .mitra-hero-content.mitra-header-animated {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+
+    .section-header.mitra-header-animated .section-label,
+    .section-header.mitra-header-animated .mitra-main-title,
+    .section-header.mitra-header-animated .section-subtitle,
+    .mitra-hero-content.mitra-header-animated .mitra-hero-badge,
+    .mitra-hero-content.mitra-header-animated .mitra-hero-title,
+    .mitra-hero-content.mitra-header-animated .mitra-hero-desc {
+      opacity: 0;
+      transform: translateY(38px);
+      will-change: transform, opacity;
+    }
+
+    /* Staggered entrance delays */
+    .section-header.mitra-header-animated.is-visible .section-label,
+    .section-header.mitra-header-animated.visible .section-label,
+    .mitra-hero-content.mitra-header-animated.is-visible .mitra-hero-badge {
+      animation: mitraHeaderSlideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+    }
+
+    .section-header.mitra-header-animated.is-visible .mitra-main-title,
+    .section-header.mitra-header-animated.visible .mitra-main-title,
+    .mitra-hero-content.mitra-header-animated.is-visible .mitra-hero-title {
+      animation: mitraHeaderSlideUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
+    }
+
+    .section-header.mitra-header-animated.is-visible .section-subtitle,
+    .section-header.mitra-header-animated.visible .section-subtitle,
+    .mitra-hero-content.mitra-header-animated.is-visible .mitra-hero-desc {
+      animation: mitraHeaderSlideUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.44s both;
+    }
+
+    @media (max-width: 768px) {
+      @keyframes mitraHeaderSlideUpMobile {
+        0% {
+          opacity: 0;
+          transform: translateY(26px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .section-header.mitra-header-animated .section-label,
+      .section-header.mitra-header-animated .mitra-main-title,
+      .section-header.mitra-header-animated .section-subtitle,
+      .mitra-hero-content.mitra-header-animated .mitra-hero-badge,
+      .mitra-hero-content.mitra-header-animated .mitra-hero-title,
+      .mitra-hero-content.mitra-header-animated .mitra-hero-desc {
+        transform: translateY(26px);
+      }
+
+      .section-header.mitra-header-animated.is-visible .section-label,
+      .section-header.mitra-header-animated.visible .section-label,
+      .mitra-hero-content.mitra-header-animated.is-visible .mitra-hero-badge {
+        animation-name: mitraHeaderSlideUpMobile;
+      }
+
+      .section-header.mitra-header-animated.is-visible .mitra-main-title,
+      .section-header.mitra-header-animated.visible .mitra-main-title,
+      .mitra-hero-content.mitra-header-animated.is-visible .mitra-hero-title {
+        animation-name: mitraHeaderSlideUpMobile;
+      }
+
+      .section-header.mitra-header-animated.is-visible .section-subtitle,
+      .section-header.mitra-header-animated.visible .section-subtitle,
+      .mitra-hero-content.mitra-header-animated.is-visible .mitra-hero-desc {
+        animation-name: mitraHeaderSlideUpMobile;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .section-header.mitra-header-animated .section-label,
+      .section-header.mitra-header-animated .mitra-main-title,
+      .section-header.mitra-header-animated .section-subtitle {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== TOP NAVIGATION BAR ========== -->
+  <header>
+    <nav class="main-navbar" id="mainNavbar" aria-label="Navigasi Utama">
+      <div class="nav-container">
+        
+        <!-- Brand Logo -->
+        <a href="index.html" class="brand-link" aria-label="Beranda ACF Eduhub">
+          <img src="../assets/logo-acf/LOGO_ACF-removebg-preview.png" alt="ACF Eduhub Logo" class="brand-logo-img" decoding="async">
+        </a>
+
+        <!-- Desktop Navigation Items -->
+        <ul class="desktop-nav-menu" role="menubar">
+          
+          <!-- 1. Beranda -->
+          <li class="nav-item" role="none">
+            <a href="index.html" class="nav-link" role="menuitem">Beranda</a>
+          </li>
+
+          <!-- 2. Program Layanan -->
+          <li class="nav-item" role="none">
+            <a href="program-layanan.html" class="nav-link" role="menuitem">Program Layanan</a>
+          </li>
+
+          <!-- 3. Unit Pendidikan ▾ -->
+          <li class="nav-item" role="none">
+            <a href="unit-pendidikan.html" class="nav-link" role="menuitem">
+              Unit Pendidikan
+              <svg class="nav-arrow" viewBox="0 0 20 20"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+            </a>
+            <div class="nav-dropdown">
+              <div class="dropdown-grid">
+                <a href="sekolah-juara.html" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Sekolah Juara</span>
+                    <span class="item-sub">Pendidikan formal berprestasi</span>
+                  </div>
+                </a>
+                <a href="sekolah-daya-setara.html" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Sekolah Daya Setara</span>
+                    <span class="item-sub">Pendidikan non-formal & vokasi</span>
+                  </div>
+                </a>
+                <a href="https://www.guruverse.id/" target="_blank" rel="noopener noreferrer" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Guruverse.ID</span>
+                    <span class="item-sub">Platform digital pelatihan guru</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </li>
+
+          <!-- 4. Tentang Kami ▾ (Active) -->
+          <li class="nav-item" role="none">
+            <button class="nav-link active" aria-haspopup="true" aria-expanded="false">
+              Tentang Kami
+              <svg class="nav-arrow" viewBox="0 0 20 20"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+            </button>
+            <div class="nav-dropdown">
+              <div class="dropdown-grid">
+                <a href="kisah-kami.html" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Cerita Kami</span>
+                    <span class="item-sub">Legalitas, milestone, dampak, penghargaan</span>
+                  </div>
+                </a>
+                <a href="visi-misi.html" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Visi Misi</span>
+                    <span class="item-sub">Visi, misi, value, Model Kami</span>
+                  </div>
+                </a>
+                <a href="mitra.html" class="dropdown-item-card" style="background: rgba(125, 34, 128, 0.06);">
+                  <div>
+                    <span class="item-title" style="color: var(--primary-red);">Mitra</span>
+                    <span class="item-sub">Logo showcase kemitraan</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </li>
+
+          <!-- 5. Kerjasama ▾ -->
+          <li class="nav-item" role="none">
+            <a href="kerjasama.html" class="nav-link" role="menuitem">
+              Kerjasama
+              <svg class="nav-arrow" viewBox="0 0 20 20"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+            </a>
+            <div class="nav-dropdown">
+              <div class="dropdown-grid">
+                <a href="jadi-mitra-program.html" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Jadi Mitra Program</span>
+                    <span class="item-sub">Kolaborasi CSR & pendanaan</span>
+                  </div>
+                </a>
+                <a href="jadi-relawan.html" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Jadi Relawan</span>
+                    <span class="item-sub">Sahabat Eduhub & volunteer</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </li>
+
+          <!-- 6. Kabar -->
+          <li class="nav-item" role="none">
+            <a href="kabar.html" class="nav-link" role="menuitem">
+              Kabar
+              <svg class="nav-arrow" viewBox="0 0 20 20"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+            </a>
+            <div class="nav-dropdown">
+              <div class="dropdown-grid">
+                <a href="kabar.html" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Kabar &amp; Artikel</span>
+                    <span class="item-sub">Berita, liputan lapangan &amp; artikel</span>
+                  </div>
+                </a>
+                <a href="publikasi.html" class="dropdown-item-card">
+                  <div>
+                    <span class="item-title">Publikasi</span>
+                    <span class="item-sub">Dokumen resmi, laporan &amp; flipbook</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </li>
+
+        </ul>
+
+        <!-- Right Side CTA Actions -->
+        <div class="nav-actions">
+          <a href="donasi.html" class="btn-donasi" aria-label="Salurkan Donasi">
+            <span>Salurkan Donasi</span>
+          </a>
+          <!-- Bilingual Switcher (ID | EN) -->
+          <div class="lang-pill-switch" role="group" aria-label="Pilihan Bahasa">
+            <button type="button" class="lang-pill-btn active" data-lang="id" aria-pressed="true" title="Bahasa Indonesia">ID</button>
+            <button type="button" class="lang-pill-btn" data-lang="en" aria-pressed="false" title="English">EN</button>
+          </div>
+
+          <button class="btn-sidebar-trigger btn-open-sidebar" aria-label="Buka Menu Kesamping">
+            <svg class="hamburger-icon" viewBox="0 0 24 24">
+              <line x1="4" y1="6" x2="20" y2="6"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <line x1="4" y1="18" x2="20" y2="18"/>
+            </svg>
+            <span>Menu</span>
+          </button>
+        </div>
+
+      </div>
+    </nav>
+  </header>
+
+  <!-- ========== SIDEBAR OVERLAY ========== -->
+  <div class="sidebar-nav-overlay" id="sidebarNavOverlay"></div>
+
+  <!-- ========== SIDEBAR NAVBAR ========== -->
+  <aside class="sidebar-nav-drawer" id="sidebarNavDrawer" aria-label="Menu Kesamping">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <img src="../assets/logo-acf/LOGO_ACF-removebg-preview.png" alt="ACF Eduhub Logo" class="sidebar-logo-img" decoding="async">
+      </div>
+
+    <!-- Pilihan Bahasa Mobile -->
+    <div class="sidebar-lang-row">
+      <div class="sidebar-lang-label">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+        <span>Bahasa / Language</span>
+      </div>
+      <div class="lang-pill-switch" role="group" aria-label="Pilihan Bahasa Mobile">
+        <button type="button" class="lang-pill-btn active" data-lang="id" aria-pressed="true" title="Bahasa Indonesia">ID</button>
+        <button type="button" class="lang-pill-btn" data-lang="en" aria-pressed="false" title="English">EN</button>
+      </div>
+    </div>
+      <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Tutup Menu">
+        <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="sidebar-search-box">
+      <div class="sidebar-search-wrapper">
+        <svg class="sidebar-search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="sidebarSearchInput" class="sidebar-search-input" placeholder="Cari menu & program...">
+      </div>
+    </div>
+
+    <div class="sidebar-body">
+      <div class="side-nav-item">
+        <a href="index.html" class="side-nav-link">
+          <div class="side-link-left">
+            <svg class="side-nav-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2zM9 22V12h6v10"/></svg>
+            <span>Beranda</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- 2. Program Layanan -->
+      <div class="side-nav-item">
+        <a href="program-layanan.html" class="side-nav-link">
+          <div class="side-link-left">
+            <svg class="side-nav-icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 4.5A2.5 2.5 0 016.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15z"/></svg>
+            <span>Program Layanan</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="side-nav-item has-submenu">
+        <div class="side-nav-row">
+          <a href="unit-pendidikan.html" class="side-nav-link">
+            <div class="side-link-left">
+              <svg class="side-nav-icon" viewBox="0 0 24 24"><path d="M3 21h18M3 7v14M21 7v14M6 21V11M10 21V11M14 21V11M18 21V11M3 7l9-4 9 4"/></svg>
+              <span>Unit Pendidikan</span>
+            </div>
+          </a>
+          <button type="button" class="side-submenu-toggle" aria-label="Buka Submenu Unit Pendidikan">
+            <svg class="side-link-chevron" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="side-submenu">
+          <a href="unit-pendidikan.html" class="side-submenu-link highlight-sublink">Halaman Unit Pendidikan &rarr;</a>
+          <a href="sekolah-juara.html" class="side-submenu-link">Sekolah Juara</a>
+          <a href="sekolah-daya-setara.html" class="side-submenu-link">Sekolah Daya Setara</a>
+          <a href="https://www.guruverse.id/" target="_blank" rel="noopener noreferrer" class="side-submenu-link">Guruverse.ID ↗</a>
+        </div>
+      </div>
+
+      <div class="side-nav-item has-submenu open">
+        <button class="side-nav-link active">
+          <div class="side-link-left">
+            <svg class="side-nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <span>Tentang Kami</span>
+          </div>
+          <svg class="side-link-chevron" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <div class="side-submenu">
+          <a href="kisah-kami.html" class="side-submenu-link">Cerita Kami</a>
+          <a href="visi-misi.html" class="side-submenu-link">Visi Misi</a>
+          <a href="mitra.html" class="side-submenu-link active" style="color: var(--primary-red); font-weight: 700;">Mitra</a>
+        </div>
+      </div>
+
+      <div class="side-nav-item has-submenu">
+        <div class="side-nav-row">
+          <a href="kerjasama.html" class="side-nav-link">
+            <div class="side-link-left">
+              <svg class="side-nav-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z"/></svg>
+              <span>Kerjasama</span>
+            </div>
+          </a>
+          <button type="button" class="side-submenu-toggle" aria-label="Buka Submenu Kerjasama">
+            <svg class="side-link-chevron" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="side-submenu">
+          <a href="kerjasama.html" class="side-submenu-link highlight-sublink">Halaman Kerjasama &rarr;</a>
+          <a href="jadi-mitra-program.html" class="side-submenu-link">Jadi Mitra Program</a>
+          <a href="jadi-relawan.html" class="side-submenu-link">Jadi Relawan</a>
+        </div>
+      </div>
+
+      <div class="side-nav-item has-submenu">
+        <div class="side-nav-row">
+          <a href="kabar.html" class="side-nav-link">
+            <div class="side-link-left">
+              <svg class="side-nav-icon" viewBox="0 0 24 24"><path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+              <span>Kabar</span>
+            </div>
+          </a>
+          <button type="button" class="side-submenu-toggle" aria-label="Buka Submenu Kabar">
+            <svg class="side-link-chevron" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="side-submenu">
+          <a href="kabar.html" class="side-submenu-link">Kabar &amp; Artikel</a>
+          <a href="publikasi.html" class="side-submenu-link">Publikasi</a>
+        </div>
+      </div>
+
+      <div class="sidebar-donasi-box">
+        <div class="sidebar-donasi-title">Program Crowdfunding</div>
+        <p class="sidebar-donasi-desc">Dukung beasiswa dan fasilitas belajar anak-anak prasejahtera di Indonesia.</p>
+        <a href="donasi.html" class="btn-sidebar-donasi">
+          <span>Salurkan Donasi</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-social-row">
+        <a href="https://www.instagram.com/acf.eduhub?stkn=NjA0a2p5eWd4a2N5" target="_blank" rel="noopener noreferrer" class="sidebar-social-link" title="Instagram"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><circle cx="17.5" cy="6.5" r="1.5"/></svg></a>
+        <a href="https://web.facebook.com/acf.eduhub?_rdc=1&_rdr#" target="_blank" rel="noopener noreferrer" class="sidebar-social-link" title="Facebook"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></a>
+        <a href="https://www.linkedin.com/company/acf-eduhub" target="_blank" rel="noopener noreferrer" class="sidebar-social-link" title="LinkedIn"><svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a>
+        <a href="https://www.youtube.com/@JUARATV" target="_blank" rel="noopener noreferrer" class="sidebar-social-link" title="YouTube"><svg viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 00-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 00-1.94 2A29 29 0 001 11.75a29 29 0 00.46 5.33A2.78 2.78 0 003.4 19.1c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 001.94-2 29 29 0 00.46-5.25 29 29 0 00-.46-5.43z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg></a>
+      </div>
+      <span>Informasi Kontak tersedia di footer halaman.</span>
+    </div>
+  </aside>
+
+  <!-- ========== MAIN PAGE CONTENT ========== -->
+  <main>
+    
+    <!-- Hero Banner Mitra -->
+    <section class="mitra-hero-section">
+      <div class="form-hero-glow glow-1"></div>
+      <div class="form-hero-glow glow-2"></div>
+      <div class="container">
+        <div class="mitra-hero-content mitra-header-animated" id="mitraHeroContent">
+          <span class="mitra-hero-badge">Mitra</span>
+          <h1 class="mitra-hero-title">
+            Pendidikan Terbaik untuk Semua
+          </h1>
+          <p class="mitra-hero-desc">
+            Bergabunglah bersama kami membantu peserta didik Indonesia dalam menerima pendidikan terbaik melalui jejaring kemitraan strategis.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Logo Mitra Section (Grid Satu Per Satu) -->
+    <section class="section" id="mitra-section" style="padding: 50px 0 60px;">
+      <div class="container">
+        
+        <!-- Heading Kecil (Dipercaya oleh) -->
+        <div class="mitra-slider-heading reveal" style="margin-top: 0;">
+          <span class="mitra-accent-bar"></span>
+          <span class="mitra-heading-text">Dipercaya oleh Lebih dari 35+ Mitra Ternama</span>
+        </div>
+
+        <!-- Mitra Grid Container (Persatu-satu / Tanpa Slider) -->
+        <div class="mitra-page-grid reveal">
+          
+          <!-- 1. Paragon Corp -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-Paragon-Corp-300x71.png" alt="Logo Paragon Corp" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Paragon Corp</div>
+          </div>
+
+          <!-- 2. Filantropi Indonesia -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-Filantropi-Indonesia-300x97.png" alt="Logo Filantropi Indonesia" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Filantropi Indonesia</div>
+          </div>
+
+          <!-- 3. Bank Muamalat -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-Bank-Muamalat.png" alt="Logo Bank Muamalat" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Bank Muamalat</div>
+          </div>
+
+          <!-- 4. OCBC Syariah -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-OCBC-Syariah.png" alt="Logo OCBC Syariah" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">OCBC Syariah</div>
+          </div>
+
+          <!-- 5. Lintasarta -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-Lintasarta-new-300x132.png" alt="Logo Lintasarta" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Lintasarta</div>
+          </div>
+
+          <!-- 6. Majelis Ta'lim Telkomsel Takwa (MTT) -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-MTT.png" alt="Logo Majelis Ta'lim Telkomsel Takwa (MTT)" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Majelis Ta'lim Telkomsel Takwa (MTT)</div>
+          </div>
+
+          <!-- 7. BSI Maslahat -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/logo_bsi_maslahat-300x52.png" alt="Logo BSI Maslahat" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">BSI Maslahat</div>
+          </div>
+
+          <!-- 8. DKM Al-Haqqul Mubiin (AHM) -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-DKM-Al-Haqqul-Mubiin.png" alt="Logo DKM Al-Haqqul Mubiin (AHM)" class="mitra-grid-card-img logo-emblem" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">DKM Al-Haqqul Mubiin (AHM)</div>
+          </div>
+
+          <!-- 9. Rumah Zakat -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-Rumah-Zakat-300x122.png" alt="Logo Rumah Zakat" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Rumah Zakat</div>
+          </div>
+
+          <!-- 10. Yayasan Pendidikan Telkom -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/yayasan telkom.jpg" alt="Logo Yayasan Pendidikan Telkom" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Yayasan Pendidikan Telkom</div>
+          </div>
+
+          <!-- 11. Yayasan Indonesia Bintang -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-Yayasan-Indonesia-Bintang.png" alt="Logo Yayasan Indonesia Bintang" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Yayasan Indonesia Bintang</div>
+          </div>
+
+          <!-- 12. BMKS -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-BMKS.png" alt="Logo BMKS" class="mitra-grid-card-img logo-emblem" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">BMKS</div>
+          </div>
+
+          <!-- 13. Jama'ah Saham Akhirat Singapura -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-Jamaah-Saham-Akhirat-Singapura.svg" alt="Logo Jama'ah Saham Akhirat Singapura" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Jama'ah Saham Akhirat Singapura</div>
+          </div>
+
+          <!-- 14. YBM PLN -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/ybm pln.jpg" alt="Logo YBM PLN" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">YBM PLN</div>
+          </div>
+
+          <!-- 15. RASBI -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-RASBI.png" alt="Logo RASBI" class="mitra-grid-card-img logo-emblem" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">RASBI</div>
+          </div>
+
+          <!-- 16. Kebaikan Indonesia -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-Kebaikan-Indonesia-300x300.png" alt="Logo Kebaikan Indonesia" class="mitra-grid-card-img logo-emblem" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Kebaikan Indonesia</div>
+          </div>
+
+          <!-- 17. Sharinghappiness.org -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/donasi/logoSH.png" alt="Logo Sharinghappiness.org" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Sharinghappiness.org</div>
+          </div>
+
+          <!-- 18. Inspira -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/inspira.png" alt="Logo Inspira" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Inspira</div>
+          </div>
+
+          <!-- 19. Rumah Wakaf -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-Rumah-Wakaf-300x102.png" alt="Logo Rumah Wakaf" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Rumah Wakaf</div>
+          </div>
+
+          <!-- 20. Relawan Nusantara -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-Relawan-Nusantara.png" alt="Logo Relawan Nusantara" class="mitra-grid-card-img logo-emblem" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Relawan Nusantara</div>
+          </div>
+
+          <!-- 21. Lokadesa -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-Lokadesa-300x68.png" alt="Logo Lokadesa" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Lokadesa</div>
+          </div>
+
+          <!-- 22. Masjid Nusantara -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/masjid nusantara.png" alt="Logo Masjid Nusantara" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Masjid Nusantara</div>
+          </div>
+
+          <!-- 23. Citasehat -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/cita sehat foundation.png" alt="Logo Citasehat" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Citasehat</div>
+          </div>
+
+          <!-- 24. Filantra -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-Filantra.png" alt="Logo Filantra" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Filantra</div>
+          </div>
+
+          <!-- 25. Big Amal -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-Big-Amal.png" alt="Logo Big Amal" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Big Amal</div>
+          </div>
+
+          <!-- 26. Pemkab Bandung -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-Pemkab-Bandung.png" alt="Logo Pemkab Bandung" class="mitra-grid-card-img logo-emblem" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Pemkab Bandung</div>
+          </div>
+
+          <!-- 27. Pungki Purnadi Associates -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/pungki purnadi.jpg" alt="Logo Pungki Purnadi Associates" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Pungki Purnadi Associates</div>
+          </div>
+
+          <!-- 28. HCR.id -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/hcr id.png" alt="Logo HCR.id" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">HCR.id</div>
+          </div>
+
+          <!-- 29. Universitas Insan Cendekia Mandiri -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/uiv insan cendekia mandiri.png" alt="Logo Universitas Insan Cendekia Mandiri" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Universitas Insan Cendekia Mandiri</div>
+          </div>
+
+          <!-- 30. Fajar Hidayah -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-Fajar-Hidayah-300x206.png" alt="Logo Fajar Hidayah" class="mitra-grid-card-img logo-emblem" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Fajar Hidayah</div>
+          </div>
+
+          <!-- 31. SD Islam An Nahl -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/An-Nahl-300x97.png" alt="Logo SD Islam An Nahl" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">SD Islam An Nahl</div>
+          </div>
+
+          <!-- 32. SDIT Lukmanul Hakim -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/sekolah islam terpadu lukmanul hakim bandung.jpg" alt="Logo SDIT Lukmanul Hakim" class="mitra-grid-card-img logo-emblem" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">SDIT Lukmanul Hakim</div>
+          </div>
+
+          <!-- 33. SIT Izzudin -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/sekolah islam terpadu izzudin.png" alt="Logo SIT Izzudin" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">SIT Izzudin</div>
+          </div>
+
+          <!-- 34. SMK Negeri 3 Karawang -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-SMK-N-2-Karawang-300x300.png" alt="Logo SMK Negeri 3 Karawang" class="mitra-grid-card-img logo-emblem" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">SMK Negeri 3 Karawang</div>
+          </div>
+
+          <!-- 35. SMP-SMA Islam Nurul Fikri -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-NFBSL.png" alt="Logo SMP-SMA Islam Nurul Fikri" class="mitra-grid-card-img logo-emblem" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">SMP-SMA Islam Nurul Fikri</div>
+          </div>
+
+          <!-- 36. SMPIT Baitul Anshor -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/smp islam terpadu baitul anshor.jpg" alt="Logo SMPIT Baitul Anshor" class="mitra-grid-card-img logo-emblem" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">SMPIT Baitul Anshor</div>
+          </div>
+
+          <!-- 37. Yayasan Nurul Aulia -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-Yayasan-Nurul-Aulia-Citeureup-Cimahi-Utara.png" alt="Logo Yayasan Nurul Aulia" class="mitra-grid-card-img logo-emblem" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Yayasan Nurul Aulia</div>
+          </div>
+
+          <!-- 38. Yayasan Rabbani Asysa -->
+          <div class="mitra-grid-card">
+            <div class="mitra-grid-card-img-wrap">
+              <img src="../assets/logo-mitra/Logo-Yayasan-Rabbani-Asysa.png" alt="Logo Yayasan Rabbani Asysa" class="mitra-grid-card-img" loading="lazy">
+            </div>
+            <div class="mitra-grid-card-name">Yayasan Rabbani Asysa</div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="section" style="padding: 10px 0 50px 0;">
+      <div class="container">
+        <div class="mitra-cta-box" id="mitraCtaBox">
+          <div class="mitra-cta-orb orb-1"></div>
+          <div class="mitra-cta-orb orb-2"></div>
+          <div class="mitra-cta-content">
+            <span class="mitra-cta-tag">Kemitraan Strategis</span>
+            <h3>Ingin Berkolaborasi Bersama ACF Eduhub?</h3>
+            <p>
+              Wujudkan dampak nyata program Corporate Social Responsibility (CSR), program beasiswa binaan, maupun program pengembangan kapasitas guru dan sekolah di seluruh penjuru Indonesia.
+            </p>
+            <div class="mitra-cta-btns">
+              <a href="jadi-mitra-program.html" class="btn-mitra-gold">
+                <span>Ajukan Kerjasama Mitra Program</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </a>
+              <a href="donasi.html" class="btn-mitra-outline">
+                <span>Salurkan Donasi</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer" id="kontak">
+    <div class="container">
+      <div class="footer-main-grid">
+        
+        <!-- Kolom 1: Logo & Alamat -->
+        <div class="footer-brand-col">
+          <div class="footer-brand-wrap">
+            <img src="../assets/logo-acf/Logo ACF Eduhub - putih (2).png" alt="ACF Eduhub Logo" class="footer-logo-img" decoding="async">
+          </div>
+          <div class="footer-address-wrap">
+            <a href="https://maps.app.goo.gl/GZM6nCS82CcettDcA" target="_blank" rel="noopener noreferrer" class="footer-address-link" title="Buka Lokasi di Google Maps">
+              <span class="footer-address-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              </span>
+              <span class="footer-address-text">
+                Jl. Jati Mulya No.9, Gumuruh, Kec. Batununggal, Kota Bandung, Jawa Barat 40275
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Kolom 2: 4 Sub Menu Langsung Klik ke Page -->
+        <div class="footer-nav-col">
+          <div class="footer-nav-menu">
+            <a href="program-layanan.html" class="footer-direct-nav-link">PROGRAM LAYANAN</a>
+            <a href="unit-pendidikan.html" class="footer-direct-nav-link">UNIT PENDIDIKAN</a>
+            <a href="kerjasama.html" class="footer-direct-nav-link">KERJASAMA</a>
+            <a href="donasi.html" class="footer-direct-nav-link">DONASI</a>
+            <a href="publikasi.html" class="footer-direct-nav-link">PUBLIKASI</a>
+            <a href="faq.html" class="footer-direct-nav-link">FAQ</a>
+          </div>
+        </div>
+
+        <!-- Kolom 3: Kontak -->
+        <div class="footer-contact-col">
+          <div class="footer-contact-box">
+            <div class="footer-contact-group">
+              <div class="footer-contact-label">TELEPON</div>
+              <a href="tel:+6285179797661" class="footer-contact-value" title="Hubungi Telepon Kami">
+                +62 851-7979-7661
+              </a>
+            </div>
+
+            <div class="footer-contact-group">
+              <div class="footer-contact-label">EMAIL</div>
+              <a href="mailto:welcome@acf.or.id" class="footer-contact-value" title="Kirim Email ke ACF Eduhub">
+                welcome@acf.or.id
+              </a>
+            </div>
+
+            <div class="footer-contact-group">
+              <div class="footer-contact-label">IKUTI</div>
+              <div class="footer-social-boxes">
+                <a href="https://www.instagram.com/acf.eduhub?stkn=NjA0a2p5eWd4a2N5" target="_blank" rel="noopener noreferrer" class="social-box instagram" title="Kunjungi Instagram ACF Eduhub" aria-label="Instagram">
+                  <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="#FFFFFF" stroke-width="2"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z" fill="none" stroke="#FFFFFF" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.5" fill="#FFFFFF"/></svg>
+                </a>
+                <a href="https://web.facebook.com/acf.eduhub?_rdc=1&_rdr#" target="_blank" rel="noopener noreferrer" class="social-box facebook" title="Kunjungi Facebook ACF Eduhub" aria-label="Facebook">
+                  <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z" fill="#FFFFFF"/></svg>
+                </a>
+                <a href="https://www.linkedin.com/company/acf-eduhub" target="_blank" rel="noopener noreferrer" class="social-box linkedin" title="Kunjungi LinkedIn ACF Eduhub" aria-label="LinkedIn">
+                  <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z" fill="#FFFFFF"/><circle cx="4" cy="4" r="2" fill="#FFFFFF"/></svg>
+                </a>
+                <a href="https://www.youtube.com/@JUARATV" target="_blank" rel="noopener noreferrer" class="social-box youtube" title="Kunjungi YouTube JUARA TV" aria-label="YouTube">
+                  <svg viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 00-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 00-1.94 2A29 29 0 001 11.75a29 29 0 00.46 5.33A2.78 2.78 0 003.4 19.1c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 001.94-2 29 29 0 00.46-5.25 29 29 0 00-.46-5.43z" fill="#FFFFFF"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" fill="#FF0000"/></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 20px; font-size: 0.8rem; color: #94A3B8; flex-wrap: wrap; gap: 12px;">
+        <span>&copy; 2026 ACF Eduhub. All rights reserved.</span>
+        <span>Edusocial Enterprise Philanthropy</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========== JAVASCRIPT FILES ========== -->
+  <script src="../js/navbar.js?v=21"></script>
+  <script src="../js/main.js?v=20261028_mitra_v1"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Mitra Hero Banner Slide-Up Entrance Animation (Replay saat scroll)
+      const heroHeader = document.getElementById('mitraHeroContent');
+      if (heroHeader && 'IntersectionObserver' in window) {
+        const headerObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              heroHeader.classList.add('is-visible');
+            } else {
+              heroHeader.classList.remove('is-visible');
+            }
+          });
+        }, { threshold: 0.15 });
+        headerObserver.observe(heroHeader);
+      } else if (heroHeader) {
+        heroHeader.classList.add('is-visible');
+      }
+
+      // 2. Mitra CTA Box Observer
+      const ctaBox = document.getElementById('mitraCtaBox');
+      if (ctaBox && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              ctaBox.classList.add('is-visible');
+            } else {
+              ctaBox.classList.remove('is-visible');
+            }
+          });
+        }, { threshold: 0.15, rootMargin: '0px 0px -30px 0px' });
+        observer.observe(ctaBox);
+      } else if (ctaBox) {
+        ctaBox.classList.add('is-visible');
+      }
+    });
+  </script>
+  <script src="../js/flipbook.js?v=20261117_baca_di_sini_v1"></script>
+</body>
+</html>
+

@@ -1,0 +1,2564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Portal Admin — ACF Eduhub</title>
+
+  <!-- Live Server Auto-Reload Guard during Article Editing -->
+  <script>
+    (function() {
+      // Mencegah Live Server me-reload halaman web secara otomatis saat foto diupload
+      if (typeof window !== 'undefined' && 'WebSocket' in window) {
+        var OriginalWebSocket = window.WebSocket;
+        window.WebSocket = function(url, protocols) {
+          var ws = protocols !== undefined ? new OriginalWebSocket(url, protocols) : new OriginalWebSocket(url);
+          
+          var origAddEventListener = ws.addEventListener;
+          ws.addEventListener = function(type, listener, options) {
+            if (type === 'message') {
+              var wrapped = function(event) {
+                if (event && event.data === 'reload') {
+                  var modal = document.getElementById('articleModal');
+                  if (modal && modal.classList.contains('show')) {
+                    console.warn('[ACF Studio] Dev Server reload dicegah saat sedang menulis artikel agar naskah tidak hilang.');
+                    return;
+                  }
+                }
+                return listener.apply(this, arguments);
+              };
+              return origAddEventListener.call(ws, type, wrapped, options);
+            }
+            return origAddEventListener.apply(ws, arguments);
+          };
+
+          var internalOnMessage = null;
+          Object.defineProperty(ws, 'onmessage', {
+            get: function() { return internalOnMessage; },
+            set: function(handler) {
+              if (typeof handler !== 'function') {
+                internalOnMessage = null;
+                return;
+              }
+              internalOnMessage = function(event) {
+                if (event && event.data === 'reload') {
+                  var modal = document.getElementById('articleModal');
+                  if (modal && modal.classList.contains('show')) {
+                    console.warn('[ACF Studio] Dev Server reload dicegah saat sedang menulis artikel agar naskah tidak hilang.');
+                    return;
+                  }
+                }
+                return handler.apply(this, arguments);
+              };
+            }
+          });
+
+          return ws;
+        };
+        window.WebSocket.prototype = OriginalWebSocket.prototype;
+      }
+    })();
+  </script>
+  
+  <!-- Favicon / Tab Icon & Mobile App Icon -->
+  <link rel="icon" type="image/png" href="../assets/logo-acf/icon tab.png">
+  <link rel="shortcut icon" type="image/png" href="../assets/logo-acf/icon tab.png">
+  <link rel="apple-touch-icon" href="../assets/logo-acf/icon tab.png">
+
+  <!-- Google Fonts & Stylesheets -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/admin.css?v=20261209_ui_excel2">
+  <link rel="stylesheet" href="../css/program.css">
+  <link rel="stylesheet" href="../css/flipbook.css?v=20261209_zoom1">
+</head>
+<body>
+
+  <!-- ==========================================
+       SCREEN 1: LOGIN ADMIN
+       ========================================== -->
+  <section class="admin-login-screen" id="loginScreen">
+    <div class="login-card">
+      
+      <div class="login-header">
+        <img src="../assets/logo-acf/LOGO_ACF-removebg-preview.png" alt="ACF Eduhub Logo" class="login-brand-img" decoding="async">
+        <h1 class="login-title">Portal Admin</h1>
+        <p class="login-subtitle">Masuk untuk mengelola data kemitraan, relawan, dan publikasi kabar ACF Eduhub.</p>
+      </div>
+
+      <!-- Alert Error -->
+      <div class="login-alert" id="loginAlert" role="alert">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="loginAlertText">Username atau password salah!</span>
+      </div>
+
+      <form id="adminLoginForm" autocomplete="off">
+        <div class="form-group">
+          <label for="adminUsername" class="form-label">Username Admin</label>
+          <div class="input-icon-wrap">
+            <svg class="input-lead-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" id="adminUsername" class="form-control" placeholder="Masukkan username" required autofocus>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="adminPassword" class="form-label">Kata Sandi</label>
+          <div class="input-icon-wrap">
+            <svg class="input-lead-icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            <input type="password" id="adminPassword" class="form-control" placeholder="Masukkan kata sandi" required>
+            <button type="button" class="toggle-password-btn" id="btnTogglePassword" title="Tampilkan/Sembunyikan kata sandi" aria-label="Toggle password">
+              <svg id="eyeIcon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-admin-primary" id="btnLoginSubmit">
+          <span>Masuk</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </form>
+
+      <div class="login-footer-info">
+        <a href="index.html" class="login-back-link">
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Kembali ke Website Utama
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==========================================
+       SCREEN 2: DASHBOARD ADMIN
+       ========================================== -->
+  <div class="admin-dashboard-screen" id="dashboardScreen">
+    
+    <!-- Topbar Navigation with Dual Dashboard Switcher -->
+    <header class="admin-topbar">
+      
+      <div class="admin-brand-wrap">
+        <div class="admin-brand">
+          <img src="../assets/logo-acf/LOGO_ACF-removebg-preview.png" alt="ACF Eduhub Logo" class="admin-brand-logo" decoding="async">
+        </div>
+
+        <!-- Quad Dashboard Switcher: Kabar, Formulir, Program Layanan, & Flipbook -->
+        <div class="admin-nav-switcher">
+          <button type="button" class="admin-nav-tab active" id="btnNavArticles" title="Kelola Publikasi Kabar & Berita">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+            <span>Kabar / Artikel</span>
+            <span class="admin-nav-pill-count" id="badgeNavArticlesCount">0</span>
+          </button>
+          <button type="button" class="admin-nav-tab" id="btnNavForms" title="Kelola Data Form Jadi Mitra & Relawan">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>Data Form Mitra & Relawan</span>
+            <span class="admin-nav-pill-count" id="badgeNavFormsCount">0</span>
+          </button>
+          <button type="button" class="admin-nav-tab" id="btnNavPrograms" title="Kelola Program Layanan Pendidikan">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 4.5A2.5 2.5 0 016.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15z"/></svg>
+            <span>Program Layanan</span>
+            <span class="admin-nav-pill-count" id="badgeNavProgramsCount">7</span>
+          </button>
+          <button type="button" class="admin-nav-tab" id="btnNavFlipbooks" title="Kelola & Upload Dokumen Flipbook 3D">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              <line x1="12" y1="6" x2="16" y2="6"></line>
+              <line x1="12" y1="10" x2="16" y2="10"></line>
+            </svg>
+            <span>Flipbook</span>
+            <span class="admin-nav-pill-count" id="badgeNavFlipbooksCount">1</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-topbar-actions">
+        
+        <div class="admin-user-info">
+          <div class="user-avatar" id="displayAdminAvatar">A</div>
+          <div class="user-details">
+            <span class="user-name" id="displayAdminUser">Administrator</span>
+            <span class="user-role" id="displayAdminRole">Super Admin ACF</span>
+          </div>
+        </div>
+
+
+
+
+        <button type="button" class="btn-outline-action btn-logout" id="btnLogout" title="Keluar dari sesi admin">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <span>Keluar</span>
+        </button>
+
+      </div>
+    </header>
+
+    <!-- Pre-render Active View Script (Mencegah kedipan saat refresh) -->
+    <script>
+      (function() {
+        try {
+          var h = (window.location.hash || '').toLowerCase();
+          var v = (h === '#flipbook' || h === '#flipbooks') ? 'viewDashboardFlipbooks' :
+                  (h === '#program' || h === '#programs') ? 'viewDashboardPrograms' :
+                  (h === '#data-form' || h === '#forms' || h === '#mitra' || h === '#relawan') ? 'viewDashboardForms' :
+                  (h === '#kabar' || h === '#artikel') ? 'viewDashboardArticles' :
+                  localStorage.getItem('acf_admin_active_view');
+          if (v && v !== 'viewDashboardArticles') {
+            document.write('<style id="preRenderViewStyle">#viewDashboardArticles{display:none!important}#' + v + '{display:block!important}</style>');
+          }
+        } catch(e) {}
+      })();
+    </script>
+
+    <!-- Main Content Area -->
+    <main class="admin-main-content">
+      
+      <!-- ============================================================
+           MANAJEMEN & UPLOAD KABAR / ARTIKEL
+           ============================================================ -->
+      <section class="dashboard-view-section active" id="viewDashboardArticles">
+        
+        <!-- Page Header & Action Controls -->
+        <div class="dashboard-header-row">
+          <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 16px; flex-wrap: wrap;">
+            <div>
+              <h2 class="page-title">Manajemen & Publikasi Kabar</h2>
+              <p class="page-subtitle">Upload artikel baru, kelola publikasi berita ACF Eduhub, dan arsip kabar edukasi.</p>
+            </div>
+            <button type="button" class="btn-outline-action" id="btnOpenCollaboratorModal" title="Kelola Akun Kolaborator Kabar/Artikel" style="padding: 9px 18px; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; border-radius: 9999px; background: linear-gradient(135deg, #7D2280 0%, #A02688 60%, #F59E0B 100%); color: #FFFFFF; border: none; box-shadow: 0 4px 12px rgba(125, 34, 128, 0.25);">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+              <span>Kolaborator</span>
+            </button>
+          </div>
+
+          <div class="header-action-buttons">
+
+            <a href="kabar.html" target="_blank" class="btn-outline-action btn-kabar-header-btn" title="Lihat halaman kabar publik">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+              <span>Lihat Halaman Kabar</span>
+            </a>
+
+            <button type="button" class="btn-outline-action btn-cat-header-btn" id="btnManageCategories" title="Kelola & Hapus Kategori Berita">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg>
+              <span>Kelola Kategori</span>
+            </button>
+
+            <button type="button" class="btn-outline-action btn-wp-header-btn" id="btnOpenWpSyncModal" title="Sinkronkan & Impor Artikel dari WordPress">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m8 17 4 4 4-4"/></svg>
+              <span>Impor dari WordPress</span>
+            </button>
+
+            <button type="button" class="btn-create-article" id="btnOpenCreateArticleModal">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Tulis Artikel (WordPress Editor)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Article KPI Metrics Grid -->
+        <div class="metric-grid">
+          
+          <div class="metric-card metric-purple">
+            <div class="metric-icon-wrap">
+              <svg viewBox="0 0 24 24"><path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Artikel Terpublikasi</span>
+              <span class="metric-value" id="countArticlesPublished">0</span>
+              <span class="metric-meta">Tampil di Halaman Kabar</span>
+            </div>
+          </div>
+
+          <div class="metric-card metric-gold" id="cardArticleCategories" style="cursor: pointer;" title="Klik untuk mengelola & menghapus kategori">
+            <div class="metric-icon-wrap">
+              <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 4.5A2.5 2.5 0 016.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15z"/></svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Kategori Kabar ⚙️</span>
+              <span class="metric-value" id="countArticleCategories">5</span>
+              <span class="metric-meta">Klik untuk kelola & hapus &rarr;</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Article List Table Container -->
+        <div class="data-table-container">
+          
+          <!-- Toolbar (Search & Filter) -->
+          <div class="table-toolbar">
+            <div class="search-box-wrap">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="searchArticle" class="search-input" placeholder="Cari judul artikel, topik, penulis...">
+            </div>
+
+            <div class="toolbar-filters" style="display: flex; gap: 8px; align-items: center;">
+              <select id="filterCategoryArticle" class="select-filter">
+                <option value="all">Semua Kategori</option>
+                <option value="kabar-sekolah-daya-setara">Artikel Sekolah Daya Setara</option>
+                <option value="kabar-sekolah-juara">Artikel Sekolah Juara</option>
+                <option value="artikel">Artikel Pendidikan</option>
+                <option value="liputan">Liputan Lapangan</option>
+                <option value="vokasi">Program Vokasi</option>
+                <option value="opini">Kolaborasi & Opini</option>
+              </select>
+
+              <select id="filterStatusArticle" class="select-filter">
+                <option value="all">Semua Status</option>
+                <option value="Terbit">🟢 Terpublikasi</option>
+                <option value="Draf">🟡 Draf</option>
+              </select>
+
+              <button type="button" class="btn-outline-action" id="btnToolbarManageCategories" title="Kelola & Hapus Kategori" style="padding: 7px 12px; font-size: 0.82rem;">
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <span>Kelola Kategori</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Table Articles -->
+          <div class="responsive-table-wrapper">
+            <table class="admin-table" id="tableArticles">
+              <thead>
+                <tr>
+                  <th>Artikel & Judul</th>
+                  <th>Kategori</th>
+                  <th>Penulis / Redaksi</th>
+                  <th>Tanggal Publikasi</th>
+                  <th>Status</th>
+                  <th style="text-align: center;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyArticles">
+                <!-- Diisi via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State Articles -->
+          <div class="empty-table-state" id="emptyArticles" style="display: none;">
+            <svg viewBox="0 0 24 24"><path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+            <div class="empty-table-title">Belum ada artikel yang cocok</div>
+            <p style="font-size: 0.85rem;">Klik tombol <strong>Tulis Artikel (WordPress Editor)</strong> untuk mempublikasikan artikel pertama Anda.</p>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ============================================================
+           DEDICATED SECTION: KELOLA DATA FORM JADI MITRA & RELAWAN
+           ============================================================ -->
+      <section class="dashboard-view-section" id="viewDashboardForms" style="display: none;">
+        
+        <!-- Page Header & Action Controls -->
+        <div class="dashboard-header-row">
+          <div>
+            <h2 class="page-title">Kelola Data Form Mitra & Relawan</h2>
+            <p class="page-subtitle">Akses dan kelola seluruh respon formulir pendaftaran <strong>Jadi Mitra</strong> dan <strong>Jadi Relawan</strong> yang tersimpan langsung di database Portal Admin ACF Eduhub.</p>
+          </div>
+
+          <div class="header-action-buttons">
+            <button type="button" class="btn-outline-action btn-export-excel" id="btnExportCSV" title="Unduh laporan Excel (.xlsx) formal berisi Ringkasan, Data Mitra, dan Data Relawan">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h2l2 4 2-4h2"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+              <span>Export Excel (.xlsx)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Metrics Grid -->
+        <div class="metric-grid">
+          
+          <div class="metric-card metric-purple">
+            <div class="metric-icon-wrap">
+              <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Respon Jadi Mitra</span>
+              <span class="metric-value" id="countMitra">0</span>
+              <span class="metric-meta">Kemitraan Lembaga / Perusahaan</span>
+            </div>
+          </div>
+
+          <div class="metric-card metric-gold">
+            <div class="metric-icon-wrap">
+              <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Pendaftar Relawan</span>
+              <span class="metric-value" id="countRelawan">0</span>
+              <span class="metric-meta">Relawan Edukasi & Pengajar</span>
+            </div>
+          </div>
+
+          <div class="metric-card metric-blue">
+            <div class="metric-icon-wrap">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Menunggu Follow-up</span>
+              <span class="metric-value" id="countPending">0</span>
+              <span class="metric-meta">Perlu ditindaklanjuti</span>
+            </div>
+          </div>
+
+
+
+        </div>
+
+        <!-- Interactive Data Tables Container -->
+        <div class="data-table-container" style="margin-top: 24px;">
+          <!-- Tabs Navigation: Mitra & Relawan -->
+          <div class="tabs-navigation">
+            <button type="button" class="tab-btn active" data-tab="tabMitra" id="tabBtnMitra">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Respon Jadi Mitra</span>
+              <span class="tab-count-badge" id="badgeTabMitra">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="tabRelawan" id="tabBtnRelawan">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <span>Respon Jadi Relawan</span>
+              <span class="tab-count-badge" id="badgeTabRelawan">0</span>
+            </button>
+          </div>
+
+          <!-- Panel: Data Mitra -->
+          <div class="tab-content-panel active" id="tabMitra">
+            <div class="table-toolbar">
+              <div class="search-box-wrap">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="searchMitra" class="search-input" placeholder="Cari lembaga, PIC, email, nomor WA...">
+              </div>
+              <div class="toolbar-filters" style="display: flex; gap: 8px; align-items: center;">
+                <select id="filterStatusMitra" class="select-filter">
+                  <option value="all">Semua Status</option>
+                  <option value="Menunggu">Menunggu</option>
+                  <option value="Sudah Dihubungi">Sudah Dihubungi</option>
+                  <option value="Diterima">Diterima</option>
+                  <option value="Arsip">Arsip</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="responsive-table-wrapper">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Waktu Masuk</th>
+                    <th>Instansi / Lembaga</th>
+                    <th>Nama PIC</th>
+                    <th>Kontak PIC</th>
+                    <th>Fokus Program</th>
+                    <th>Bentuk Dukungan</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyMitra"></tbody>
+              </table>
+            </div>
+
+            <div class="empty-table-state" id="emptyMitra" style="display: none;">
+              <div class="sheet-main-icon" style="margin: 0 auto 12px; width: 48px; height: 48px; background: #F3E8FF; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="#7D2280"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <div class="empty-table-title">Belum ada respon formulir mitra</div>
+              <p style="font-size: 0.85rem; color: #64748B;">Data respon baru dari formulir Jadi Mitra di website akan otomatis muncul di sini.</p>
+            </div>
+          </div>
+
+          <!-- Panel: Data Relawan -->
+          <div class="tab-content-panel" id="tabRelawan">
+            <div class="table-toolbar">
+              <div class="search-box-wrap">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="searchRelawan" class="search-input" placeholder="Cari nama relawan, email, domisili...">
+              </div>
+              <div class="toolbar-filters" style="display: flex; gap: 8px; align-items: center;">
+                <select id="filterStatusRelawan" class="select-filter">
+                  <option value="all">Semua Status</option>
+                  <option value="Menunggu">Menunggu</option>
+                  <option value="Sudah Dihubungi">Sudah Dihubungi</option>
+                  <option value="Diterima">Diterima</option>
+                  <option value="Arsip">Arsip</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="responsive-table-wrapper">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Waktu Masuk</th>
+                    <th>Nama Relawan</th>
+                    <th>Kontak Relawan</th>
+                    <th>Domisili / Profesi</th>
+                    <th>Peran Diminati</th>
+                    <th>Komitmen</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyRelawan"></tbody>
+              </table>
+            </div>
+
+            <div class="empty-table-state" id="emptyRelawan" style="display: none;">
+              <div class="sheet-main-icon" style="margin: 0 auto 12px; width: 48px; height: 48px; background: #FEF3C7; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="#D97706"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </div>
+              <div class="empty-table-title">Belum ada pendaftaran relawan</div>
+              <p style="font-size: 0.85rem; color: #64748B;">Data respon baru dari formulir Jadi Relawan di website akan otomatis muncul di sini.</p>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ============================================================
+           MANAJEMEN PROGRAM LAYANAN PENDIDIKAN
+           ============================================================ -->
+      <section class="dashboard-view-section" id="viewDashboardPrograms" style="display: none;">
+        
+        <!-- Page Header & Action Controls -->
+        <div class="dashboard-header-row">
+          <div>
+            <h2 class="page-title">Manajemen Program Layanan</h2>
+            <p class="page-subtitle">Kelola, tambahkan, dan publikasikan program layanan ACF Eduhub. Program berstatus <strong>Terbit</strong> otomatis tampil di halaman publik dengan layout seragam.</p>
+          </div>
+
+          <div class="header-action-buttons">
+            <a href="program-layanan.html" target="_blank" class="btn-outline-action btn-kabar-header-btn" title="Buka halaman publik Program Layanan di tab baru">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+              <span>Lihat Halaman Program</span>
+            </a>
+
+            <button type="button" class="btn-create-article" id="btnOpenCreateProgramModal" onclick="window.openCreateProgramModal()">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Buat Program Baru</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Metric Grid -->
+        <div class="metric-grid">
+          
+          <div class="metric-card metric-purple">
+            <div class="metric-icon-wrap">
+              <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 4.5A2.5 2.5 0 016.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15z"/></svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Total Program</span>
+              <span class="metric-value" id="countTotalPrograms">7</span>
+              <span class="metric-meta">Terdaftar di sistem</span>
+            </div>
+          </div>
+
+          <div class="metric-card metric-teal">
+            <div class="metric-icon-wrap">
+              <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Program Terbit</span>
+              <span class="metric-value" id="countPublishedPrograms">7</span>
+              <span class="metric-meta">Tampil di halaman publik</span>
+            </div>
+          </div>
+
+          <div class="metric-card metric-gold">
+            <div class="metric-icon-wrap">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Program Draf</span>
+              <span class="metric-value" id="countDraftPrograms">0</span>
+              <span class="metric-meta">Belum dipublikasikan</span>
+            </div>
+          </div>
+
+          <div class="metric-card metric-purple">
+            <div class="metric-icon-wrap">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Kategori Induk</span>
+              <span class="metric-value" id="countCategoriesPrograms">6</span>
+              <span class="metric-meta">Kategori program aktif</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Table Container -->
+        <div class="data-table-container">
+          
+          <!-- Toolbar (Search & Filter) -->
+          <div class="table-toolbar">
+            <div class="search-box-wrap">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="searchProgramInput" class="search-input" placeholder="Cari judul program, divisi, atau deskripsi...">
+            </div>
+
+            <div class="toolbar-filters" style="display: flex; gap: 8px; align-items: center;">
+              <select id="filterProgramCategory" class="select-filter">
+                <option value="all">Semua Kategori Induk</option>
+              </select>
+
+              <select id="filterProgramStatus" class="select-filter">
+                <option value="all">Semua Status</option>
+                <option value="Terbit">🟢 Terpublikasi</option>
+                <option value="Draf">🟡 Draf</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Table Programs -->
+          <div class="responsive-table-wrapper">
+            <table class="admin-table" id="tablePrograms">
+              <thead>
+                <tr>
+                  <th style="width: 50px; text-align: center;">No</th>
+                  <th style="width: 90px;">Foto</th>
+                  <th>Nama Program & Divisi</th>
+                  <th>Kategori Induk</th>
+                  <th>Metrik Capaian</th>
+                  <th style="width: 130px; text-align: center;">Status</th>
+                  <th style="width: 220px; text-align: center;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyPrograms">
+                <!-- Diisi via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State -->
+          <div class="empty-table-state" id="emptyPrograms" style="display: none;">
+            <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 4.5A2.5 2.5 0 016.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15z"/></svg>
+            <div class="empty-table-title">Belum ada program yang cocok</div>
+            <p style="font-size: 0.85rem;">Klik tombol <strong>Buat Program Baru</strong> untuk menambahkan program layanan pendidikan pertama.</p>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ============================================================
+           MANAJEMEN & UPLOAD FLIPBOOK 3D DOKUMEN YAYASAN
+           ============================================================ -->
+      <section class="dashboard-view-section" id="viewDashboardFlipbooks" style="display: none;">
+        
+        <!-- Page Header & Action Controls -->
+        <div class="dashboard-header-row">
+          <div>
+            <h2 class="page-title">Manajemen & Upload Flipbook 3D</h2>
+            <p class="page-subtitle">Unggah file PDF dokumen yayasan, otomatis ubah menjadi Flipbook interaktif 3D, dan atur penempatan posisi di halaman publik.</p>
+          </div>
+
+          <div class="header-action-buttons">
+            <a href="publikasi.html" target="_blank" class="btn-outline-action btn-kabar-header-btn" title="Lihat halaman Publikasi publik">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+              <span>Lihat Halaman Publikasi</span>
+            </a>
+
+            <button type="button" class="btn-create-article" id="btnOpenCreateFlipbookModal">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Upload Flipbook Baru</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Flipbook KPI Metrics Grid -->
+        <div class="metric-grid">
+          
+          <div class="metric-card metric-purple">
+            <div class="metric-icon-wrap">
+              <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 4.5A2.5 2.5 0 016.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15z"/></svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Total Dokumen Flipbook</span>
+              <span class="metric-value" id="countFlipbooksTotal">0</span>
+              <span class="metric-meta">Terdaftar di sistem</span>
+            </div>
+          </div>
+
+          <div class="metric-card metric-green">
+            <div class="metric-icon-wrap">
+              <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Flipbook Aktif</span>
+              <span class="metric-value" id="countFlipbooksActive">0</span>
+              <span class="metric-meta">Tampil di Halaman Publik</span>
+            </div>
+          </div>
+
+          <div class="metric-card metric-blue">
+            <div class="metric-icon-wrap">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Total Halaman PDF</span>
+              <span class="metric-value" id="countFlipbooksPages">0</span>
+              <span class="metric-meta">Lembaran PDF Terdaftar</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Filter & Search Controls Container -->
+        <div class="data-table-container">
+          
+          <div class="table-toolbar">
+            
+            <div class="search-box-wrap">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" class="search-input" id="searchFlipbookInput" placeholder="Cari judul dokumen atau nama file PDF...">
+            </div>
+
+            <div class="toolbar-filters" style="display: flex; gap: 8px; align-items: center;">
+              <select class="select-filter" id="filterFlipbookKategori">
+                <option value="all">Semua Kategori</option>
+              </select>
+
+              <select class="select-filter" id="filterFlipbookHalaman">
+                <option value="all">Semua Halaman Target</option>
+                <option value="kisah-kami.html">Cerita Kami (kisah-kami.html)</option>
+                <option value="index.html">Beranda (index.html)</option>
+                <option value="program-layanan.html">Program Layanan (program-layanan.html)</option>
+                <option value="visi-misi.html">Visi Misi (visi-misi.html)</option>
+                <option value="unit-pendidikan.html">Unit Pendidikan (unit-pendidikan.html)</option>
+              </select>
+
+              <select class="select-filter" id="filterFlipbookStatus">
+                <option value="all">Semua Status</option>
+                <option value="aktif">🟢 Aktif</option>
+                <option value="nonaktif">⚪ Nonaktif</option>
+              </select>
+            </div>
+
+          </div>
+
+          <!-- Flipbook Table -->
+          <div class="responsive-table-wrapper">
+            <table class="admin-table" id="tableFlipbooks">
+              <thead>
+                <tr>
+                  <th style="width: 45px; text-align: center;">No</th>
+                  <th>Sampul, Dokumen &amp; Judul</th>
+                  <th>Target Halaman</th>
+                  <th>Posisi Penempatan</th>
+                  <th>Teks Tombol</th>
+                  <th style="width: 110px; text-align: center;">Status</th>
+                  <th style="width: 170px; text-align: center;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="flipbooksTableBody">
+                <!-- Rendered dynamically via admin.js -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State -->
+          <div class="empty-table-state" id="emptyFlipbooks" style="display: none;">
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#CBD5E1" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 4.5A2.5 2.5 0 016.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15z"/></svg>
+            <div class="empty-table-title">Belum ada dokumen flipbook</div>
+            <p style="font-size: 0.85rem;">Klik tombol <strong>Upload Flipbook Baru</strong> untuk mengunggah dokumen PDF pertama.</p>
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+  <!-- ==========================================
+       MODAL: WORDPRESS STUDIO EDITOR & UPLOAD
+       ========================================== -->
+  <div class="admin-modal-backdrop" id="articleModal">
+    <div class="admin-modal-box wp-studio-modal-box wp-gutenberg-modal">
+      
+      <!-- Gutenberg Top Bar Header -->
+      <div class="modal-header wp-gutenberg-header">
+        <div class="wp-gb-header-left">
+          
+          <!-- WordPress Logo Button -->
+          <div class="wp-gb-logo-wrap" title="WordPress Editor">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878L5.617 8.167A9.957 9.957 0 0 1 12 4c2.26 0 4.343.753 6.014 2.022L12 2zm7.618 4.708A9.945 9.945 0 0 1 22 12c0 2.262-.754 4.346-2.025 6.018l-5.69-16.486c2.476 1.157 4.37 3.264 5.333 5.176zM3.824 14.567L8.91 21.36A9.972 9.972 0 0 1 2 12c0-.952.133-1.872.38-2.744l1.444 5.311zm8.356 7.411l3.526-10.222 3.42 9.387A9.948 9.948 0 0 1 12 21.978z"/>
+            </svg>
+          </div>
+
+          <!-- Gutenberg [+] Add Block Button -->
+          <button type="button" class="wp-gb-btn-add-block" id="btnGutenbergAddBlock" title="Tambah blok (Pilih Paragraf, Judul, Kutipan, Gambar, dll)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span>Tambah blok</span>
+          </button>
+
+          <!-- History Tools: Undo & Redo -->
+          <div class="wp-gb-history-group">
+            <button type="button" class="wp-gb-header-btn wp-tool-btn" data-cmd="undo" title="Urungkan (Ctrl+Z)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            </button>
+            <button type="button" class="wp-gb-header-btn wp-tool-btn" data-cmd="redo" title="Ulangi (Ctrl+Y)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+            </button>
+          </div>
+
+
+
+        </div>
+
+        <div class="wp-gb-header-right">
+          <!-- Draft Autosave Indicator -->
+          <div class="wp-autosave-indicator" id="wpAutosaveIndicator" style="display: none; align-items: center; gap: 5px; font-size: 0.74rem; color: #16A34A; font-weight: 500; margin-right: 6px;">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span id="wpAutosaveText">Draf tersimpan</span>
+          </div>
+
+          <!-- Save Draft Button -->
+          <button type="button" class="wp-gb-btn-draft" id="btnSaveDraft" title="Simpan sebagai draf internal">
+            Simpan draf
+          </button>
+
+          <!-- Publish Button -->
+          <button type="button" class="wp-gb-btn-publish" id="btnSaveArticle">
+            <span id="btnSaveArticleText">Terbitkan</span>
+          </button>
+
+          <!-- Toggle Right Sidebar Button (Settings Cog) -->
+          <button type="button" class="wp-gb-header-btn active" id="btnToggleWpSidebar" title="Pengaturan Dokumen &amp; Blok">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          </button>
+
+          <!-- Close Modal Button -->
+          <button type="button" class="wp-gb-header-btn wp-gb-btn-close" id="btnArticleModalClose" aria-label="Tutup Editor">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: WORDPRESS GUTENBERG 2-COLUMN EDITOR -->
+      <div id="wpStudioEditorView" class="wp-view-pane active">
+        <form id="articleForm" autocomplete="off">
+          <input type="hidden" id="articleEditId" value="">
+          <input type="hidden" id="articleStatusInput" value="Terbit">
+
+          <div class="wp-gb-workspace-wrap">
+            
+            <!-- POPUP: GUTENBERG BLOCK INSERTER DRAWER -->
+            <div class="wp-gb-block-inserter" id="wpBlockInserterDrawer" style="display: none;">
+              <div class="wp-gb-inserter-header">
+                <span class="wp-gb-inserter-title">Pilih Blok WordPress</span>
+                <button type="button" class="wp-gb-inserter-close" id="btnCloseBlockInserter" aria-label="Tutup Pilihan Blok">✕</button>
+              </div>
+              <div class="wp-gb-inserter-search">
+                <input type="text" id="wpBlockSearchInput" placeholder="Cari jenis blok (judul, foto, kutipan...)">
+              </div>
+              
+              <div class="wp-gb-inserter-section">
+                <div class="wp-gb-section-name">Teks &amp; Tipografi</div>
+                <div class="wp-gb-block-grid">
+                  <button type="button" class="wp-gb-block-card" data-block-type="p">
+                    <div class="wp-gb-card-icon">¶</div>
+                    <div class="wp-gb-card-info">
+                      <strong>Paragraf</strong>
+                      <span>Teks naskah standar</span>
+                    </div>
+                  </button>
+                  <button type="button" class="wp-gb-block-card" data-block-type="lead-p">
+                    <div class="wp-gb-card-icon">✨</div>
+                    <div class="wp-gb-card-info">
+                      <strong>Paragraf Pembuka</strong>
+                      <span>Lead sorotan berita</span>
+                    </div>
+                  </button>
+                  <button type="button" class="wp-gb-block-card" data-block-type="h2">
+                    <div class="wp-gb-card-icon">H2</div>
+                    <div class="wp-gb-card-info">
+                      <strong>Sub-Judul H2</strong>
+                      <span>Judul seksi utama</span>
+                    </div>
+                  </button>
+                  <button type="button" class="wp-gb-block-card" data-block-type="h3">
+                    <div class="wp-gb-card-icon">H3</div>
+                    <div class="wp-gb-card-info">
+                      <strong>Sub-Judul H3</strong>
+                      <span>Sub-bagian topik</span>
+                    </div>
+                  </button>
+                  <button type="button" class="wp-gb-block-card" data-block-type="blockquote">
+                    <div class="wp-gb-card-icon">❝</div>
+                    <div class="wp-gb-card-info">
+                      <strong>Kutipan Tokoh</strong>
+                      <span>Quote narasumber</span>
+                    </div>
+                  </button>
+                  <button type="button" class="wp-gb-block-card" data-block-type="callout">
+                    <div class="wp-gb-card-icon">📌</div>
+                    <div class="wp-gb-card-info">
+                      <strong>Kotak Sorotan</strong>
+                      <span>Catatan / callout penting</span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="wp-gb-inserter-section">
+                <div class="wp-gb-section-name">Media &amp; Elemen Desain</div>
+                <div class="wp-gb-block-grid">
+                  <button type="button" class="wp-gb-block-card" data-block-type="insert-image">
+                    <div class="wp-gb-card-icon">🖼️</div>
+                    <div class="wp-gb-card-info">
+                      <strong>Gambar Inline</strong>
+                      <span>Sisipkan foto ke dalam naskah</span>
+                    </div>
+                  </button>
+                  <button type="button" class="wp-gb-block-card" data-block-type="list-ul">
+                    <div class="wp-gb-card-icon">•</div>
+                    <div class="wp-gb-card-info">
+                      <strong>Daftar Poin</strong>
+                      <span>Bullet list poin penting</span>
+                    </div>
+                  </button>
+                  <button type="button" class="wp-gb-block-card" data-block-type="list-ol">
+                    <div class="wp-gb-card-icon">1.</div>
+                    <div class="wp-gb-card-info">
+                      <strong>Daftar Nomor</strong>
+                      <span>Numbered list berurutan</span>
+                    </div>
+                  </button>
+                  <button type="button" class="wp-gb-block-card" data-block-type="hr">
+                    <div class="wp-gb-card-icon">➖</div>
+                    <div class="wp-gb-card-info">
+                      <strong>Pemisah Bagian</strong>
+                      <span>Garis divider pembatas</span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- CENTER MAIN: GUTENBERG CANVAS AREA -->
+            <div class="wp-gb-editor-area">
+              
+              <!-- Floating Contextual Block Toolbar -->
+              <div class="wp-rich-toolbar wp-gb-context-toolbar">
+                <div class="wp-tool-group">
+                  <!-- Block Format Dropdown Switcher -->
+                  <div class="wp-select-format-wrapper">
+                    <select id="wpBlockFormat" class="wp-select-format" title="Ubah tipe blok atau gaya paragraf">
+                      <option value="p">¶ Paragraf</option>
+                      <option value="lead-p">✨ Paragraf Pembuka (Lead)</option>
+                      <option value="h2">H2 Judul Utama</option>
+                      <option value="h3">H3 Sub-Judul Sedang</option>
+                      <option value="h4">H4 Sub-Judul Kecil</option>
+                      <option value="blockquote">❝ Kutipan (Quote)</option>
+                      <option value="callout">📌 Kotak Sorotan (Callout)</option>
+                      <option value="multi-p">➕ Sisipkan Paragraf Baru</option>
+                      <option value="hr">➖ Garis Pemisah (Divider)</option>
+                    </select>
+                    <span class="wp-select-caret">▾</span>
+                  </div>
+                </div>
+
+                <div class="wp-toolbar-divider"></div>
+
+                <!-- Text Alignments -->
+                <div class="wp-tool-group">
+                  <button type="button" class="wp-tool-btn" data-cmd="justifyLeft" title="Rata Kiri">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
+                  </button>
+                  <button type="button" class="wp-tool-btn" data-cmd="justifyCenter" title="Rata Tengah">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+                  </button>
+                  <button type="button" class="wp-tool-btn" data-cmd="justifyRight" title="Rata Kanan">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/></svg>
+                  </button>
+                  <button type="button" class="wp-tool-btn" data-cmd="justifyFull" title="Rata Kanan Kiri (Justify)">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                  </button>
+                </div>
+
+                <div class="wp-toolbar-divider"></div>
+
+                <!-- Text Formatting -->
+                <div class="wp-tool-group">
+                  <button type="button" class="wp-tool-btn" data-cmd="bold" title="Tebal / Bold (Ctrl+B)">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/><path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/></svg>
+                  </button>
+                  <button type="button" class="wp-tool-btn" data-cmd="italic" title="Miring / Italic (Ctrl+I)">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg>
+                  </button>
+                  <button type="button" class="wp-tool-btn" data-cmd="underline" title="Garis Bawah (Ctrl+U)">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 3v7a6 6 0 0 0 6 6 6 6 0 0 0 6-6V3"/><line x1="4" y1="21" x2="20" y2="21"/></svg>
+                  </button>
+                  <button type="button" class="wp-tool-btn" data-cmd="strikeThrough" title="Coret (Strikethrough)">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="12" x2="20" y2="12"/><path d="M17.5 7.5c-.8-1.5-2.5-2.5-5.5-2.5-4 0-5.5 2-5.5 3.5 0 2.5 4 3 6 3.5m4.5 4.5c0 2-2 3.5-5 3.5-4 0-6-2-6-4"/></svg>
+                  </button>
+                  <div class="wp-tool-color-wrap" style="position: relative; display: inline-flex; align-items: center;">
+                    <label class="wp-tool-btn wp-tool-btn-color" for="toolbarTextColorInput" title="Warna Teks (Judul / Naskah)" style="position: relative; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;">
+                      <span style="font-weight: 800; font-size: 0.95rem; line-height: 1; color: #1E293B;">A</span>
+                      <span id="toolbarColorIndicator" style="width: 16px; height: 3px; border-radius: 2px; background: #7D2280;"></span>
+                    </label>
+                    <input type="color" id="toolbarTextColorInput" value="#7D2280" style="position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none;">
+                  </div>
+                </div>
+
+                <div class="wp-toolbar-divider"></div>
+
+                <!-- Inserts & Lists -->
+                <div class="wp-tool-group">
+                  <button type="button" class="wp-tool-btn" id="btnWpInsertLink" title="Tautan / Link">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                  </button>
+                  <button type="button" class="wp-tool-btn" id="btnWpInsertImage" title="Sisipkan Gambar Inline">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3" ry="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  </button>
+                  <button type="button" class="wp-tool-btn" data-cmd="insertUnorderedList" title="Daftar Bullet">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1.5" fill="currentColor"/><circle cx="4.5" cy="12" r="1.5" fill="currentColor"/><circle cx="4.5" cy="18" r="1.5" fill="currentColor"/></svg>
+                  </button>
+                  <button type="button" class="wp-tool-btn" data-cmd="insertOrderedList" title="Daftar Nomor">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="10" y1="6" x2="20" y2="6"/><line x1="10" y1="12" x2="20" y2="12"/><line x1="10" y1="18" x2="20" y2="18"/><path d="M4 6h1.5v4"/><path d="M3.5 10H6"/><path d="M6 18H3.5c0-1.2 2.5-1.5 2.5-2.5 0-.6-.5-1-1.2-1-.7 0-1.3.4-1.3.9"/></svg>
+                  </button>
+                  <button type="button" class="wp-tool-btn wp-tool-btn-clean" data-cmd="removeFormat" title="Hapus Pemformatan">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Gutenberg Document Canvas Paper -->
+              <div class="wp-gb-paper-sheet">
+                
+                <!-- Banner Pemulihan Draf Otomatis -->
+                <div id="wpDraftRecoveryBanner" class="wp-draft-recovery-banner" style="display: none;">
+                  <div class="wp-draft-banner-left">
+                    <span class="wp-draft-banner-icon">⚡</span>
+                    <div>
+                      <strong style="color: #7D2280;">Draf tulisan Anda sebelumnya dipulihkan!</strong>
+                      <div id="wpDraftRecoveryTime" style="font-size: 0.73rem; color: #64748B;">Tersimpan otomatis saat Anda menulis sebelumnya.</div>
+                    </div>
+                  </div>
+                  <div class="wp-draft-banner-actions">
+                    <button type="button" class="btn-draft-action btn-draft-discard" id="btnDiscardRecoveredDraft" title="Hapus draf ini dan mulai tulisan baru">✕ Mulai Baru</button>
+                    <button type="button" class="btn-draft-action btn-draft-keep" id="btnKeepRecoveredDraft" title="Lanjutkan draf ini">✓ Lanjutkan</button>
+                  </div>
+                </div>
+
+                <!-- Gutenberg Post Title (Tambahkan judul) -->
+                <div class="wp-gb-title-box">
+                  <textarea id="articleTitle" class="wp-gb-title-input" rows="1" placeholder="Tambahkan judul" required></textarea>
+                </div>
+
+                <!-- Gutenberg ContentEditable Writing Area -->
+                <div class="wp-content-canvas-wrap" style="position: relative;">
+                  
+                  <!-- Floating Toolbar for Selected Inline Image -->
+                  <div class="wp-inline-img-toolbar" id="wpInlineImgToolbar" style="display: none;">
+                    <div class="img-tool-group">
+                      <button type="button" class="btn-img-tool" data-align="left" title="Rata Kiri">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" y1="6" x2="3" y2="6"/><line x1="15" y1="12" x2="3" y2="12"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+                        <span>Kiri</span>
+                      </button>
+                      <button type="button" class="btn-img-tool" data-align="center" title="Rata Tengah">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="6"/><line x1="21" y1="12" x2="3" y2="12"/><line x1="18" y1="18" x2="6" y2="18"/></svg>
+                        <span>Tengah</span>
+                      </button>
+                      <button type="button" class="btn-img-tool" data-align="right" title="Rata Kanan">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="12" x2="9" y2="12"/><line x1="21" y1="18" x2="7" y2="18"/></svg>
+                        <span>Kanan</span>
+                      </button>
+                    </div>
+                    <div class="img-tool-divider"></div>
+                    <div class="img-tool-group">
+                      <button type="button" class="btn-img-tool" id="btnReplaceSelectedImg" title="Ganti File Foto Ini">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        <span>Ganti Foto</span>
+                      </button>
+                      <button type="button" class="btn-img-tool btn-img-tool-delete" id="btnDeleteSelectedImg" title="Hapus Foto Ini">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        <span>Hapus</span>
+                      </button>
+                    </div>
+                  </div>
+                  <input type="file" id="replaceInlineImgFileInput" accept="image/*" style="display: none;">
+
+                  <div id="articleVisualEditor" class="wp-visual-editor wp-gb-visual-canvas" contenteditable="true" spellcheck="false" data-placeholder="Ketik / atau klik [+] di kiri atas untuk memilih blok..."></div>
+                  <textarea id="articleContent" style="display: none;"></textarea>
+                </div>
+
+              </div>
+
+              <!-- Gutenberg Bottom Breadcrumbs & Stats Bar -->
+              <div class="wp-gb-footer-bar">
+                <div class="wp-gb-breadcrumbs">
+                  <span>Dokumen</span>
+                  <span class="wp-gb-bc-sep">›</span>
+                  <span class="wp-gb-bc-active">Paragraf</span>
+                </div>
+                <div class="wp-gb-stats-wrap">
+                  <span id="wpStatsCount" class="wp-stats-count-pill">0 Kata • 0 Karakter</span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- RIGHT SIDEBAR: GUTENBERG POST & BLOCK SETTINGS -->
+            <div class="wp-editor-sidebar-col wp-gb-sidebar" id="wpGutenbergSidebar">
+              
+              <!-- Gutenberg Sidebar Tab Switcher (Pos vs Blok vs SEO) -->
+              <div class="wp-gb-sidebar-tabs">
+                <button type="button" class="wp-gb-side-tab active" id="tabGbPost" data-tab-pane="paneGbPost">
+                  Pos
+                </button>
+                <button type="button" class="wp-gb-side-tab" id="tabGbBlock" data-tab-pane="paneGbBlock">
+                  Blok
+                </button>
+                <button type="button" class="wp-gb-side-tab" id="tabGbSeo" data-tab-pane="paneGbPost" title="Optimasi SEO & Google Search">
+                  <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #16A34A; margin-right: 4px;"></span>SEO
+                </button>
+              </div>
+
+              <!-- TAB PANE 1: POS (DOCUMENT SETTINGS) -->
+              <div class="wp-gb-pane active" id="paneGbPost">
+                
+                <!-- Accordion 1: Ringkasan & Visibilitas -->
+                <details class="wp-gb-accordion" open>
+                  <summary class="wp-gb-acc-header">
+                    <span>Ringkasan</span>
+                    <span class="wp-gb-acc-arrow">▾</span>
+                  </summary>
+                  <div class="wp-gb-acc-content">
+                    <div class="wp-gb-meta-row">
+                      <span class="wp-gb-meta-label">Visibilitas</span>
+                      <span class="wp-gb-meta-val wp-gb-link-text">Publik</span>
+                    </div>
+
+                    <div class="wp-gb-meta-row">
+                      <span class="wp-gb-meta-label">Status</span>
+                      <div style="flex: 1; max-width: 170px;">
+                        <select id="articleStatusSelect" class="wp-select" style="font-size: 0.8rem; padding: 4px 8px;">
+                          <option value="Terbit">🟢 Diterbitkan</option>
+                          <option value="Draf">🟡 Draf</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="wp-gb-meta-row">
+                      <span class="wp-gb-meta-label">Publikasi</span>
+                      <div style="flex: 1; max-width: 170px;">
+                        <input type="text" id="articleDateInput" class="wp-input" style="font-size: 0.8rem; padding: 4px 8px;" placeholder="Segera">
+                      </div>
+                    </div>
+
+                    <div class="wp-gb-meta-row">
+                      <span class="wp-gb-meta-label">Penulis</span>
+                      <div style="flex: 1; max-width: 170px;">
+                        <input type="text" id="articleAuthor" class="wp-input" style="font-size: 0.8rem; padding: 4px 8px;" value="Tim Redaksi ACF" required>
+                      </div>
+                    </div>
+                  </div>
+                </details>
+
+                <!-- Accordion 2: Kategori -->
+                <details class="wp-gb-accordion" open>
+                  <summary class="wp-gb-acc-header">
+                    <span>Kategori</span>
+                    <span class="wp-gb-acc-arrow">▾</span>
+                  </summary>
+                  <div class="wp-gb-acc-content">
+                    <div class="wp-category-select-row">
+                      <select id="articleCategory" class="wp-select" required>
+                        <option value="kabar-sekolah-daya-setara">Artikel Sekolah Daya Setara</option>
+                        <option value="kabar-sekolah-juara">Artikel Sekolah Juara</option>
+                        <option value="artikel">Artikel Pendidikan</option>
+                        <option value="liputan">Liputan Lapangan</option>
+                        <option value="vokasi">Program Vokasi</option>
+                        <option value="opini">Kolaborasi & Opini</option>
+                      </select>
+                    </div>
+
+                    <div style="display: flex; gap: 8px; margin-top: 8px;">
+                      <button type="button" class="btn-outline-action btn-sm-action" id="btnToggleNewCategory" style="flex: 1;">
+                        + Tambah Kategori Baru
+                      </button>
+                      <button type="button" class="btn-outline-action btn-sm-action" id="btnEditorManageCategories">
+                        Kelola
+                      </button>
+                    </div>
+
+                    <!-- Add New Category Form -->
+                    <div id="newCategoryInputWrap" class="wp-new-category-box" style="display: none; margin-top: 10px;">
+                      <label class="wp-label" for="newCategoryName" style="font-size: 0.74rem;">Nama Kategori Baru:</label>
+                      <div style="display: flex; gap: 6px; margin-top: 4px;">
+                        <input type="text" id="newCategoryName" class="wp-input" placeholder="Nama kategori...">
+                        <button type="button" class="btn-wp-publish" id="btnSaveNewCategory" style="padding: 6px 12px; font-size: 0.78rem; width: auto; flex: none;">
+                          Simpan
+                        </button>
+                        <button type="button" class="btn-outline-action" id="btnCancelNewCategory" style="padding: 6px 10px; font-size: 0.78rem;">
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </details>
+
+                <!-- Accordion 3: Gambar Unggulan (Featured Image) -->
+                <details class="wp-gb-accordion" open>
+                  <summary class="wp-gb-acc-header">
+                    <span>Gambar Unggulan</span>
+                    <span class="wp-gb-acc-arrow">▾</span>
+                  </summary>
+                  <div class="wp-gb-acc-content">
+                    <!-- Live Image Preview Box -->
+                    <div class="cover-preview-box wp-cover-preview-interactive" id="coverPreviewBox" title="Klik untuk memilih foto dari komputer">
+                      <img id="coverPreviewImg" src="" alt="Pratinjau Sampul" loading="lazy" decoding="async">
+                      <div class="cover-preview-placeholder" id="coverPlaceholder">
+                        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <span>Tetapkan gambar unggulan</span>
+                        <small style="font-size: 0.72rem; color: #94A3B8; margin-top: 2px;">Klik untuk upload file foto</small>
+                      </div>
+                      <div class="cover-hover-overlay" id="coverHoverOverlay" style="display: none;">
+                        <button type="button" class="btn-cover-action" id="btnChangeCover" title="Ganti Foto">
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                          <span>Ganti Foto</span>
+                        </button>
+                        <button type="button" class="btn-cover-action btn-cover-delete" id="btnRemoveCover" title="Hapus Foto">
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                          <span>Hapus</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Action buttons row: Pilih dari Komputer & Hapus -->
+                    <div style="display: flex; gap: 8px; margin-top: 10px;">
+                      <button type="button" class="btn-outline-action" id="btnUploadCoverComputer" style="flex: 1; padding: 7px 10px; font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-color: #CBD5E1; color: #1E293B;">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <span>Pilih Foto dari Komputer</span>
+                      </button>
+                      <button type="button" class="btn-outline-action" id="btnRemoveCoverDirect" style="display: none; padding: 7px 10px; font-size: 0.78rem; color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Hapus foto unggulan">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        <span>Hapus</span>
+                      </button>
+                    </div>
+
+                    <!-- Hidden file inputs -->
+                    <input type="file" id="wpFileInput" accept="image/*" style="display: none;">
+
+                    <!-- URL Input Fallback with Apply Button -->
+                    <div style="margin-top: 10px;">
+                      <label class="wp-label" for="articleCover" style="font-size: 0.74rem;">Atau Tempel URL Gambar:</label>
+                      <div style="display: flex; gap: 6px; margin-top: 4px;">
+                        <input type="text" id="articleCover" class="wp-input" placeholder="https://..." style="font-size: 0.8rem; padding: 6px 8px; flex: 1;">
+                        <button type="button" class="btn-outline-action" id="btnApplyCoverUrl" style="padding: 6px 10px; font-size: 0.76rem; font-weight: 600; white-space: nowrap;">Terapkan</button>
+                      </div>
+                    </div>
+
+                    <!-- Preset Chips -->
+                    <div class="quick-image-pills-wrap" style="margin-top: 10px;">
+                      <span class="wp-preset-label" style="font-size: 0.72rem;">Preset Cepat:</span>
+                      <div class="quick-image-pills">
+                        <button type="button" class="btn-quick-img" data-img="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&q=80">🎒 Kelas</button>
+                        <button type="button" class="btn-quick-img" data-img="https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&q=80">🏆 Siswa</button>
+                        <button type="button" class="btn-quick-img" data-img="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&q=80">🛠️ Vokasi</button>
+                        <button type="button" class="btn-quick-img" data-img="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80">🤝 Relawan</button>
+                      </div>
+                    </div>
+                  </div>
+                </details>
+
+                <!-- Accordion 4: Yoast SEO & Google Search Appearance -->
+                <details class="wp-gb-accordion wp-gb-accordion-yoast" id="accYoastSeo" open>
+                  <summary class="wp-gb-acc-header">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span class="yoast-status-badge-dot" id="yoastHeaderScoreDot">🟢</span>
+                      <span style="font-weight: 700; color: #1E293B;">Yoast SEO &amp; Pratinjau Google</span>
+                    </div>
+                    <span class="wp-gb-acc-arrow">▾</span>
+                  </summary>
+                  <div class="wp-gb-acc-content yoast-panel-content">
+                    
+                    <!-- Yoast Subtabs Header (SEO, Keterbacaan, Schema, Sosial) -->
+                    <div class="yoast-subtabs-nav">
+                      <button type="button" class="yoast-subtab-btn active" data-subtab="seo" id="subtabYoastSeo" title="Analisis SEO">
+                        <span class="subtab-dot dot-green" id="subtabDotSeo">●</span>
+                        <span>SEO</span>
+                      </button>
+                      <button type="button" class="yoast-subtab-btn" data-subtab="readability" id="subtabYoastReadability" title="Analisis Keterbacaan Naskah">
+                        <span class="subtab-dot dot-amber" id="subtabDotReadability">●</span>
+                        <span>Keterbacaan</span>
+                      </button>
+                      <button type="button" class="yoast-subtab-btn" data-subtab="schema" id="subtabYoastSchema" title="Metadata Schema.org">
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
+                        <span>Schema</span>
+                      </button>
+                      <button type="button" class="yoast-subtab-btn" data-subtab="social" id="subtabYoastSocial" title="Pratinjau Berbagi Sosial (WhatsApp / Facebook)">
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92c0-1.61-1.31-2.92-2.92-2.92z"/></svg>
+                        <span>Sosial</span>
+                      </button>
+                    </div>
+
+                    <!-- PANE 1: SEO TAB CONTENT -->
+                    <div class="yoast-tab-body active" id="paneYoastSeo">
+                      
+                      <!-- Focus Keyphrase -->
+                      <div class="yoast-field-group">
+                        <div class="yoast-label-row">
+                          <label class="yoast-label" for="yoastFocusKeyphrase">Focus keyphrase</label>
+                          <span class="yoast-help-icon" title="Frasa kunci fokus adalah topik penelusuran utama artikel ini agar mudah ditemukan di Google.">?</span>
+                        </div>
+                        <input type="text" id="yoastFocusKeyphrase" class="wp-input yoast-input" placeholder="Contoh: KH Hasan Abdullah Sahal">
+                        
+                        <div style="display: flex; gap: 8px; margin-top: 6px;">
+                          <button type="button" class="btn-yoast-outline" id="btnGetRelatedKeyphrases">
+                            Dapatkan frasa kunci terkait
+                          </button>
+                        </div>
+                        <!-- Related suggestions dropdown / chips -->
+                        <div id="yoastRelatedChipsWrap" class="yoast-chips-wrap" style="display: none; margin-top: 8px;">
+                          <span style="font-size: 0.72rem; color: #64748B;">Saran frasa kunci (klik untuk memilih):</span>
+                          <div id="yoastRelatedChipsList" class="yoast-chips-list"></div>
+                        </div>
+                      </div>
+
+                      <!-- Search Appearance Card Box -->
+                      <div class="yoast-card-section">
+                        <div class="yoast-section-header" id="headerSearchAppearance">
+                          <span class="yoast-sec-title">Search appearance</span>
+                          <span class="yoast-sec-toggle">▴</span>
+                        </div>
+                        <p class="yoast-sec-desc">Tentukan bagaimana postingan Anda muncul di hasil pencarian Google.</p>
+
+                        <!-- Preview As Toggle: Mobile vs Desktop -->
+                        <div class="yoast-preview-mode-row">
+                          <span class="yoast-preview-mode-label">Preview as:</span>
+                          <label class="yoast-radio-label">
+                            <input type="radio" name="yoastPreviewDevice" value="mobile" checked>
+                            <span>Mobile result</span>
+                          </label>
+                          <label class="yoast-radio-label">
+                            <input type="radio" name="yoastPreviewDevice" value="desktop">
+                            <span>Desktop result</span>
+                          </label>
+                        </div>
+
+                        <!-- LIVE GOOGLE SEARCH SNIPPET CARD -->
+                        <div class="google-snippet-card preview-mobile" id="googleSnippetCard">
+                          
+                          <!-- Google Header Info -->
+                          <div class="google-card-header">
+                            <div class="google-card-brand">
+                              <img src="../assets/logo-acf/LOGO_ACF-removebg-preview.png" alt="ACF" class="google-favicon" decoding="async">
+                              <div class="google-brand-meta">
+                                <span class="google-brand-name">ACF Eduhub</span>
+                                <span class="google-breadcrumb-url">acf.or.id › kabar › <span id="googlePreviewBreadcrumbSlug">post-slug</span></span>
+                              </div>
+                            </div>
+                            <span class="google-card-menu-dots">⋮</span>
+                          </div>
+
+                          <!-- Clickable Blue Title -->
+                          <h3 class="google-card-title" id="googleSnippetTitle">
+                            Judul Artikel Akan Muncul di Sini - ACF Eduhub
+                          </h3>
+
+                          <!-- Snippet Body (Text + Thumbnail Image) -->
+                          <div class="google-card-body">
+                            <div class="google-card-snippet-text">
+                              <span class="google-snippet-date" id="googleSnippetDate">Sep 24, 2026</span>
+                              <span class="google-snippet-dash"> — </span>
+                              <span id="googleSnippetDesc">Cuplikan deskripsi artikel naskah Anda yang akan menarik pembaca ketika mencari topik ini di Google Search...</span>
+                            </div>
+                            <div class="google-card-thumb-wrap" id="googleThumbWrap">
+                              <img id="googleSnippetThumbImg" src="../assets/logo-acf/LOGO_ACF-removebg-preview.png" alt="Pratinjau Sampul Google" class="google-card-thumb" decoding="async">
+                            </div>
+                          </div>
+
+                        </div>
+
+                        <!-- SEO Title Input with Variables & Progress Bar -->
+                        <div class="yoast-field-group" style="margin-top: 18px;">
+                          <div class="yoast-field-header-flex">
+                            <label class="yoast-label" for="yoastSeoTitle">SEO title</label>
+                            <div class="yoast-field-actions">
+                              <button type="button" class="btn-yoast-pill-action" id="btnGenerateSeoTitle">
+                                <span class="sparkle-icon">✨</span> Generate SEO title
+                              </button>
+                              <button type="button" class="btn-yoast-pill-action" id="btnInsertVarSeoTitle">
+                                Insert variable
+                              </button>
+                            </div>
+                          </div>
+
+                          <!-- Variable Chips -->
+                          <div class="yoast-variable-pills">
+                            <button type="button" class="yoast-var-chip" data-var="%title%">Title</button>
+                            <button type="button" class="yoast-var-chip" data-var="%page%">Page</button>
+                            <button type="button" class="yoast-var-chip" data-var="%sep%">Separator</button>
+                            <button type="button" class="yoast-var-chip" data-var="%sitename%">Site title</button>
+                          </div>
+
+                          <input type="text" id="yoastSeoTitle" class="wp-input yoast-input" placeholder="Masukkan judul khusus untuk Google...">
+                          
+                          <!-- Realtime Progress Bar for SEO Title -->
+                          <div class="yoast-progress-track">
+                            <div class="yoast-progress-fill" id="barSeoTitle"></div>
+                          </div>
+                          <div class="yoast-progress-info">
+                            <span id="txtSeoTitleCount">0 karakter</span>
+                            <span class="yoast-opt-target">Optimal: 45–60 karakter</span>
+                          </div>
+                        </div>
+
+                        <!-- Slug Input Field -->
+                        <div class="yoast-field-group" style="margin-top: 14px;">
+                          <div class="yoast-label-row">
+                            <label class="yoast-label" for="yoastSlug">Slug</label>
+                            <span class="yoast-help-icon" title="Slug adalah bagian akhir URL yang spesifik mengidentifikasi halaman artikel ini.">?</span>
+                          </div>
+                          <input type="text" id="yoastSlug" class="wp-input yoast-input" placeholder="sabar-ikhlas-ridha-pesan-kiai-gontor-di-usia-100-tahun">
+                          <small class="yoast-field-hint">Otomatis diformat menjadi huruf kecil &amp; strip (kebab-case).</small>
+                        </div>
+
+                        <!-- Meta Description Input with Variables & Progress Bar -->
+                        <div class="yoast-field-group" style="margin-top: 14px;">
+                          <div class="yoast-field-header-flex">
+                            <label class="yoast-label" for="yoastMetaDesc">Meta description</label>
+                            <div class="yoast-field-actions">
+                              <button type="button" class="btn-yoast-pill-action" id="btnGenerateMetaDesc">
+                                <span class="sparkle-icon">✨</span> Generate meta description
+                              </button>
+                              <button type="button" class="btn-yoast-pill-action" id="btnInsertVarMetaDesc">
+                                Insert variable
+                              </button>
+                            </div>
+                          </div>
+
+                          <textarea id="yoastMetaDesc" class="wp-textarea yoast-textarea" rows="3" placeholder="Tulis deskripsi meta artikel yang memikat untuk hasil pencarian Google..."></textarea>
+                          
+                          <!-- Realtime Progress Bar for Meta Description -->
+                          <div class="yoast-progress-track">
+                            <div class="yoast-progress-fill" id="barMetaDesc"></div>
+                          </div>
+                          <div class="yoast-progress-info">
+                            <span id="txtMetaDescCount">0 karakter</span>
+                            <span class="yoast-opt-target">Optimal: 120–160 karakter</span>
+                          </div>
+                        </div>
+
+                      </div>
+
+                      <!-- SEO Analysis Accordion / Checklist -->
+                      <div class="yoast-card-section" style="margin-top: 14px;">
+                        <div class="yoast-section-header" id="headerSeoAnalysis">
+                          <div style="display: flex; align-items: center; gap: 8px;">
+                            <span class="yoast-status-badge-dot" id="dotSeoAnalysis">🟢</span>
+                            <span class="yoast-sec-title">SEO analysis</span>
+                          </div>
+                          <span class="yoast-sec-toggle">▴</span>
+                        </div>
+                        <div id="yoastAnalysisKeyphraseSubtitle" class="yoast-analysis-keyphrase-sub" style="font-size: 0.76rem; color: #64748B; margin-top: -4px; margin-bottom: 10px;">
+                          (Masukkan fokus frasa kunci)
+                        </div>
+
+                        <!-- SEO Checklist Items with Dynamic 🟢 / 🟠 / 🔴 Dots -->
+                        <div class="yoast-checklist" id="yoastSeoChecklist">
+                          <div class="yoast-check-item" id="chkSeoKeyphraseInTitle">
+                            <span class="yoast-item-dot dot-red">●</span>
+                            <span class="yoast-item-text">Frasa kunci pada Judul artikel</span>
+                          </div>
+                          <div class="yoast-check-item" id="chkSeoKeyphraseInSeoTitle">
+                            <span class="yoast-item-dot dot-red">●</span>
+                            <span class="yoast-item-text">Frasa kunci pada SEO title</span>
+                          </div>
+                          <div class="yoast-check-item" id="chkSeoKeyphraseInSlug">
+                            <span class="yoast-item-dot dot-red">●</span>
+                            <span class="yoast-item-text">Frasa kunci pada Slug / URL</span>
+                          </div>
+                          <div class="yoast-check-item" id="chkSeoKeyphraseInMeta">
+                            <span class="yoast-item-dot dot-red">●</span>
+                            <span class="yoast-item-text">Frasa kunci pada Meta description</span>
+                          </div>
+                          <div class="yoast-check-item" id="chkSeoKeyphraseInIntro">
+                            <span class="yoast-item-dot dot-red">●</span>
+                            <span class="yoast-item-text">Frasa kunci pada Paragraf pembuka</span>
+                          </div>
+                          <div class="yoast-check-item" id="chkSeoTitleLength">
+                            <span class="yoast-item-dot dot-amber">●</span>
+                            <span class="yoast-item-text">Panjang Judul SEO optimal (40–60 karakter)</span>
+                          </div>
+                          <div class="yoast-check-item" id="chkSeoMetaLength">
+                            <span class="yoast-item-dot dot-amber">●</span>
+                            <span class="yoast-item-text">Panjang Meta description optimal (120–160 karakter)</span>
+                          </div>
+                          <div class="yoast-check-item" id="chkSeoCoverImage">
+                            <span class="yoast-item-dot dot-red">●</span>
+                            <span class="yoast-item-text">Gambar Unggulan (Cover Image) telah ditetapkan</span>
+                          </div>
+                          <div class="yoast-check-item" id="chkSeoContentLength">
+                            <span class="yoast-item-dot dot-red">●</span>
+                            <span class="yoast-item-text">Panjang naskah (Minimal 300 kata)</span>
+                          </div>
+                        </div>
+
+                      </div>
+
+                    </div>
+
+                    <!-- PANE 2: READABILITY TAB CONTENT -->
+                    <div class="yoast-tab-body" id="paneYoastReadability" style="display: none;">
+                      <div class="yoast-card-section">
+                        <div class="yoast-sec-title" style="margin-bottom: 6px;">Analisis Keterbacaan Naskah</div>
+                        <p class="yoast-sec-desc">Memastikan artikel nyaman dibaca oleh khalayak umum dan siswa.</p>
+
+                        <div class="yoast-checklist" id="yoastReadabilityChecklist">
+                          <div class="yoast-check-item" id="chkReadParagraphLength">
+                            <span class="yoast-item-dot dot-green">●</span>
+                            <span class="yoast-item-text">Panjang Paragraf: Tidak ada paragraf yang melebihi batas 150 kata.</span>
+                          </div>
+                          <div class="yoast-check-item" id="chkReadHeadings">
+                            <span class="yoast-item-dot dot-green">●</span>
+                            <span class="yoast-item-text">Distribusi Sub-Judul: Naskah memiliki heading (H2/H3) pemisah topik.</span>
+                          </div>
+                          <div class="yoast-check-item" id="chkReadSentenceLength">
+                            <span class="yoast-item-dot dot-green">●</span>
+                            <span class="yoast-item-text">Panjang Kalimat: Kalimat terstruktur lugas dan komunikatif.</span>
+                          </div>
+                          <div class="yoast-check-item" id="chkReadReadingEase">
+                            <span class="yoast-item-dot dot-green">●</span>
+                            <span class="yoast-item-text">Skor Kemudahan Baca (Flesch Reading Ease): Baik &amp; Jelas.</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- PANE 3: SCHEMA TAB CONTENT -->
+                    <div class="yoast-tab-body" id="paneYoastSchema" style="display: none;">
+                      <div class="yoast-card-section">
+                        <div class="yoast-sec-title" style="margin-bottom: 6px;">Metadata Structured Data (Schema.org)</div>
+                        <p class="yoast-sec-desc">Membantu Google memahami bahwa halaman ini adalah artikel berita/pendidikan resmi.</p>
+                        
+                        <div class="yoast-field-group">
+                          <label class="yoast-label">Tipe Halaman (Page type):</label>
+                          <select class="wp-select" id="yoastSchemaPageType" style="font-size: 0.8rem; padding: 6px 8px;">
+                            <option value="Article" selected>Article (Standar)</option>
+                            <option value="NewsArticle">NewsArticle (Berita Resmi)</option>
+                            <option value="EducationalArticle">EducationalArticle (Edukasi &amp; Pembelajaran)</option>
+                          </select>
+                        </div>
+
+                        <div class="yoast-field-group" style="margin-top: 10px;">
+                          <label class="yoast-label">Penerbit (Publisher):</label>
+                          <div style="font-size: 0.82rem; color: #1E293B; font-weight: 600;">ACF Eduhub (Yayasan Pendidikan Anak Ceria)</div>
+                        </div>
+                        
+                        <div class="yoast-field-group" style="margin-top: 10px;">
+                          <label class="yoast-label">Penulis Terdaftar (Author):</label>
+                          <div id="yoastSchemaAuthorPreview" style="font-size: 0.82rem; color: #7D2280; font-weight: 600;">Tim Redaksi ACF</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- PANE 4: SOCIAL TAB CONTENT -->
+                    <div class="yoast-tab-body" id="paneYoastSocial" style="display: none;">
+                      <div class="yoast-card-section">
+                        <div class="yoast-sec-title" style="margin-bottom: 6px;">Pratinjau Berbagi Sosial (WhatsApp / Facebook)</div>
+                        <p class="yoast-sec-desc">Tampilan cuplikan saat tautan artikel ini dikirim lewat chat atau dibagikan ke media sosial.</p>
+
+                        <!-- Social Media Card Preview -->
+                        <div class="social-preview-card">
+                          <div class="social-card-img-wrap">
+                            <img id="socialPreviewImg" src="../assets/logo-acf/LOGO_ACF-removebg-preview.png" alt="Social Share Preview" decoding="async">
+                          </div>
+                          <div class="social-card-info">
+                            <span class="social-card-domain">ACF.OR.ID</span>
+                            <div class="social-card-title" id="socialPreviewTitle">Judul Artikel ACF Eduhub</div>
+                            <div class="social-card-desc" id="socialPreviewDesc">Deskripsi ringkas cuplikan artikel ketika dibagikan ke WhatsApp dan media sosial...</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </details>
+
+                <!-- Accordion 5: Kutipan (Excerpt) -->
+                <details class="wp-gb-accordion" open>
+                  <summary class="wp-gb-acc-header">
+                    <span>Kutipan</span>
+                    <span class="wp-gb-acc-arrow">▾</span>
+                  </summary>
+                  <div class="wp-gb-acc-content">
+                    <textarea id="articleExcerpt" class="wp-textarea" rows="3" placeholder="Tulis kutipan opsional untuk naskah ini..." style="font-size: 0.82rem;"></textarea>
+                    <div class="wp-field-help" style="margin-top: 4px; font-size: 0.72rem;">
+                      <em>Kutipan ditampilkan sebagai cuplikan kartu kabar di beranda (otomatis diambil dari paragraf awal jika kosong).</em>
+                    </div>
+                  </div>
+                </details>
+
+              </div>
+
+              <!-- TAB PANE 2: BLOK (ACTIVE BLOCK SETTINGS) -->
+              <div class="wp-gb-pane" id="paneGbBlock">
+                <details class="wp-gb-accordion" open>
+                  <summary class="wp-gb-acc-header">
+                    <span>Tipografi Blok</span>
+                    <span class="wp-gb-acc-arrow">▾</span>
+                  </summary>
+                  <div class="wp-gb-acc-content">
+                    <label class="wp-label" style="font-size: 0.74rem;">Ukuran Teks:</label>
+                    <div class="wp-gb-typo-pills">
+                      <button type="button" class="wp-gb-pill-btn" data-font-size="small">Kecil</button>
+                      <button type="button" class="wp-gb-pill-btn active" data-font-size="normal">Standar</button>
+                      <button type="button" class="wp-gb-pill-btn" data-font-size="medium">Besar</button>
+                      <button type="button" class="wp-gb-pill-btn" data-font-size="large">Ekstra</button>
+                    </div>
+
+                    <div style="margin-top: 14px; display: flex; justify-content: space-between; align-items: center;">
+                      <div>
+                        <div style="font-weight: 600; font-size: 0.8rem; color: #1E1E1E;">Drop Cap</div>
+                        <div style="font-size: 0.72rem; color: #64748B;">Perbesar huruf pertama paragraf</div>
+                      </div>
+                      <input type="checkbox" id="chkDropCap" style="cursor: pointer; width: 16px; height: 16px;">
+                    </div>
+                  </div>
+                </details>
+
+                <details class="wp-gb-accordion" open>
+                  <summary class="wp-gb-acc-header">
+                    <span>Warna &amp; Sorotan Teks</span>
+                    <span class="wp-gb-acc-arrow">▾</span>
+                  </summary>
+                  <div class="wp-gb-acc-content">
+                    <label class="wp-label" style="font-size: 0.74rem;">Warna Teks (Judul &amp; Naskah):</label>
+                    <div class="wp-gb-color-swatches" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                      <button type="button" class="wp-color-circle" data-color="#0F172A" style="background: #0F172A;" title="Hitam / Normal"></button>
+                      <button type="button" class="wp-color-circle" data-color="#7D2280" style="background: #7D2280;" title="Ungu ACF"></button>
+                      <button type="button" class="wp-color-circle" data-color="#0284C7" style="background: #0284C7;" title="Biru"></button>
+                      <button type="button" class="wp-color-circle" data-color="#16A34A" style="background: #16A34A;" title="Hijau"></button>
+                      <button type="button" class="wp-color-circle" data-color="#DC2626" style="background: #DC2626;" title="Merah"></button>
+                      <button type="button" class="wp-color-circle" data-color="#EA580C" style="background: #EA580C;" title="Oranye"></button>
+                      <button type="button" class="wp-color-circle" data-color="#9333EA" style="background: #9333EA;" title="Ungu Terang"></button>
+                      <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 0.72rem; color: #64748B; margin-left: 4px;" title="Pilih warna kustom">
+                        <input type="color" id="inputCustomTextColor" value="#7D2280" style="width: 24px; height: 24px; border: none; padding: 0; border-radius: 50%; cursor: pointer; background: transparent;">
+                        <span>Kustom</span>
+                      </label>
+                    </div>
+
+                    <div style="margin-top: 10px;">
+                      <label class="wp-label" style="font-size: 0.74rem;">Sorotan Latar (Highlight):</label>
+                      <div class="wp-gb-highlight-swatches" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px;">
+                        <button type="button" class="wp-bg-circle" data-bg="#FEF08A" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid #FDE047; background: #FEF08A; cursor: pointer;" title="Sorotan Kuning"></button>
+                        <button type="button" class="wp-bg-circle" data-bg="#BBF7D0" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid #86EFAC; background: #BBF7D0; cursor: pointer;" title="Sorotan Hijau"></button>
+                        <button type="button" class="wp-bg-circle" data-bg="#E9D5FF" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid #D8B4FE; background: #E9D5FF; cursor: pointer;" title="Sorotan Ungu"></button>
+                        <button type="button" class="wp-bg-circle" data-bg="#BAE6FD" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid #7DD3FC; background: #BAE6FD; cursor: pointer;" title="Sorotan Biru"></button>
+                        <button type="button" class="wp-bg-circle btn-clear-bg" data-bg="transparent" style="padding: 2px 8px; border-radius: 9999px; border: 1px solid #CBD5E1; background: #FFFFFF; font-size: 0.7rem; color: #64748B; cursor: pointer;" title="Hapus sorotan">✕ Bersihkan</button>
+                      </div>
+                    </div>
+                  </div>
+                </details>
+              </div>
+
+            </div>
+
+          </div>
+        </form>
+      </div>
+
+
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: SISIPKAN & KELOLA GAMBAR INLINE
+       ========================================== -->
+  <div class="admin-modal-backdrop" id="inlineImageModal" style="z-index: 10000;">
+    <div class="admin-modal-box" style="max-width: 520px; border-radius: 16px; padding: 0; overflow: hidden; background: #FFFFFF; box-shadow: 0 25px 60px rgba(0,0,0,0.25);">
+      
+      <div class="modal-header" style="padding: 16px 20px; background: #FAF5FF; border-bottom: 1px solid #E9D5FF; display: flex; align-items: center; justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 1.25rem;">🖼️</span>
+          <h4 style="margin: 0; font-size: 1.05rem; font-weight: 700; color: #581C87;">Sisipkan Foto ke Dalam Tulisan</h4>
+        </div>
+        <button type="button" class="wp-gb-header-btn wp-gb-btn-close" id="btnCloseInlineImageModal" aria-label="Tutup" style="width: 32px; height: 32px;">✕</button>
+      </div>
+
+      <div style="padding: 20px;">
+        <!-- Tabs: Komputer vs URL -->
+        <div style="display: flex; gap: 6px; background: #F1F5F9; padding: 4px; border-radius: 8px; margin-bottom: 16px;">
+          <button type="button" class="btn-inline-img-tab active" id="tabInlineImgComputer" style="flex: 1; padding: 7px 12px; border-radius: 6px; border: none; font-size: 0.82rem; font-weight: 700; cursor: pointer; background: #FFFFFF; color: #7D2280; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+            📁 Dari Komputer
+          </button>
+          <button type="button" class="btn-inline-img-tab" id="tabInlineImgUrl" style="flex: 1; padding: 7px 12px; border-radius: 6px; border: none; font-size: 0.82rem; font-weight: 600; cursor: pointer; background: transparent; color: #64748B;">
+            🔗 Tempel URL Foto
+          </button>
+        </div>
+
+        <!-- Pane 1: Komputer -->
+        <div id="paneInlineImgComputer">
+          <div class="wp-dropzone" id="inlineImgDropzone" style="border: 2px dashed #C4B5FD; border-radius: 12px; padding: 24px 16px; text-align: center; background: #FAF5FF; cursor: pointer; transition: all 0.2s ease;">
+            <input type="file" id="inlineImgFileInput" accept="image/*" style="display: none;">
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#7D2280" stroke-width="1.8" style="margin-bottom: 8px;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <div style="font-weight: 700; font-size: 0.88rem; color: #581C87;" id="inlineDropzoneTitle">Klik untuk pilih gambar dari komputer</div>
+            <div style="font-size: 0.76rem; color: #7E22CE; margin-top: 4px;">atau seret (drag & drop) file foto ke kotak ini</div>
+            <div id="inlineImgSelectedFileBadge" style="display: none; margin-top: 10px; background: #EDE9FE; color: #581C87; padding: 4px 10px; border-radius: 9999px; font-size: 0.76rem; font-weight: 600;"></div>
+          </div>
+        </div>
+
+        <!-- Pane 2: URL -->
+        <div id="paneInlineImgUrl" style="display: none;">
+          <label class="wp-label" for="inlineImgUrlInput" style="font-size: 0.78rem;">Alamat URL Gambar (JPG/PNG/WEBP):</label>
+          <input type="text" id="inlineImgUrlInput" class="wp-input" placeholder="https://..." style="margin-top: 6px; font-size: 0.85rem; padding: 8px 12px;">
+        </div>
+
+        <!-- Image Settings (Alignment & Caption) -->
+        <div style="margin-top: 16px;">
+          <label class="wp-label" style="font-size: 0.78rem;">Perataan Posisi Foto:</label>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px;">
+            <button type="button" class="btn-align-choice active" data-align="center" style="padding: 8px; border: 1.5px solid #7D2280; background: #FAF5FF; color: #7D2280; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center;">
+              ⬌ Tengah
+            </button>
+            <button type="button" class="btn-align-choice" data-align="left" style="padding: 8px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #475569; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; text-align: center;">
+              ⫷ Kiri
+            </button>
+            <button type="button" class="btn-align-choice" data-align="right" style="padding: 8px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #475569; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; text-align: center;">
+              Kanan ⫸
+            </button>
+          </div>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <label class="wp-label" for="inlineImgCaptionInput" style="font-size: 0.78rem;">Keterangan Foto / Caption (Opsional):</label>
+          <input type="text" id="inlineImgCaptionInput" class="wp-input" placeholder="Contoh: Suasana kegiatan belajar mengajar..." style="margin-top: 6px; font-size: 0.82rem; padding: 7px 10px;">
+        </div>
+
+        <!-- Submit insertion button -->
+        <div style="margin-top: 20px; display: flex; gap: 8px; justify-content: flex-end;">
+          <button type="button" class="btn-outline-action" id="btnCancelInlineImage" style="padding: 8px 16px; font-size: 0.82rem;">Batal</button>
+          <button type="button" class="btn-create-article" id="btnConfirmInsertInlineImage" style="padding: 8px 18px; font-size: 0.82rem; font-weight: 700; background: #7D2280; color: #FFFFFF; border: none; border-radius: 8px; cursor: pointer;">
+            ✓ Sisipkan ke Tulisan
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: SINKRONISASI & IMPOR WORDPRESS (REST API)
+       ========================================== -->
+  <div class="admin-modal-backdrop" id="wpSyncModal">
+    <div class="admin-modal-box wp-sync-modal-box">
+      
+      <!-- Dedicated WordPress Importer Header -->
+      <div class="modal-header wp-sync-modal-header">
+        <div class="wp-sync-header-left">
+          <div class="wp-sync-logo-wrap">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M12 2C6.486 2 2 6.486 2 12c0 5.515 4.486 10 10 10s10-4.485 10-10c0-5.514-4.486-10-10-10zm-1.02 15.65l-3.32-9.15h1.74l2.42 7.06 2.16-7.06h1.71l-3.28 9.15h-1.43z"/>
+            </svg>
+          </div>
+          <div class="wp-sync-header-title">
+            <h4>Integrasi &amp; Impor Artikel WordPress</h4>
+            <p>Tarik dan sinkronkan artikel secara instan dari website WordPress via REST API</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn wp-sync-close-btn" id="btnCloseWpSyncModal" aria-label="Tutup Impor">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <!-- Importer Content Body -->
+      <div class="wp-sync-modal-body">
+        <div class="wp-sync-container">
+          
+          <div class="wp-sync-form-card">
+            <div style="margin-bottom: 16px;">
+              <label class="wp-label" for="wpApiEndpointInput">URL Endpoint / Website WordPress (REST API):</label>
+              <div style="display: flex; gap: 10px; margin-top: 6px;">
+                <input type="text" id="wpApiEndpointInput" class="wp-input" placeholder="Contoh: https://acf.or.id/ atau https://gitautamiblog.wordpress.com/" value="https://acf.or.id/">
+                <button type="button" class="btn-create-article" id="btnFetchWpApi" style="white-space: nowrap; padding: 10px 20px;">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                  <span>Tarik Artikel</span>
+                </button>
+              </div>
+              <div style="font-size: 0.78rem; color: #64748B; margin-top: 6px; line-height: 1.5;">
+                💡 <em>Tips: Cukup masukkan alamat website seperti <strong>https://acf.or.id/</strong> untuk menarik seluruh artikel terbaru.</em>
+              </div>
+            </div>
+
+            <!-- Kategori Tujuan Impor WordPress -->
+            <div style="padding-top: 14px; border-top: 1px solid #E2E8F0;">
+              <label class="wp-label" for="wpImportCategory" style="margin-bottom: 6px; font-weight: 600; display: block;">
+                Kategori Berita untuk Hasil Impor:
+              </label>
+              <div style="display: flex; gap: 8px; align-items: center; max-width: 580px;">
+                <select id="wpImportCategory" class="wp-select" style="flex: 1;">
+                  <!-- Loaded dynamically via JS -->
+                  <option value="__auto__">✨ Sesuai Kategori Asli WordPress (Otomatis)</option>
+                  <option value="kabar-sekolah-daya-setara">Artikel Sekolah Daya Setara</option>
+                  <option value="kabar-sekolah-juara">Artikel Sekolah Juara</option>
+                  <option value="artikel">Artikel Pendidikan</option>
+                  <option value="liputan">Liputan Lapangan</option>
+                  <option value="vokasi">Program Vokasi</option>
+                  <option value="opini">Kolaborasi &amp; Opini</option>
+                </select>
+                <button type="button" class="btn-outline-action" id="btnToggleNewWpCategory" title="Tambah Kategori Baru" style="padding: 7px 14px; font-size: 0.82rem; white-space: nowrap; border-color: #CBD5E1; color: #475569; font-weight: 600;">
+                  + Tambah Kategori
+                </button>
+              </div>
+
+              <!-- Form Tambah Kategori Kustom di Tab WP -->
+              <div id="newWpCategoryInputWrap" style="display: none; margin-top: 10px; padding: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; max-width: 580px;">
+                <label class="wp-label" style="font-size: 0.76rem; margin-bottom: 4px;">Nama Kategori Baru:</label>
+                <div style="display: flex; gap: 6px;">
+                  <input type="text" id="newWpCategoryName" class="wp-input" placeholder="Contoh: Liputan Khusus, Opini Guru, Berita Prestasi..." style="font-size: 0.82rem; padding: 6px 10px;">
+                  <button type="button" class="btn-wp-publish" id="btnSaveNewWpCategory" style="padding: 6px 12px; font-size: 0.8rem; white-space: nowrap; width: auto; flex: none;">
+                    Simpan
+                  </button>
+                  <button type="button" class="btn-outline-action" id="btnCancelNewWpCategory" style="padding: 6px 10px; font-size: 0.8rem;">
+                    ✕
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- WordPress Fetch Preview List -->
+          <div id="wpFetchResultsBox" style="margin-top: 20px; display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <h5 style="font-weight: 700; color: #1E293B; font-size: 0.95rem;">Artikel Ditemukan dari WordPress (<span id="wpFetchCount">0</span>):</h5>
+              <button type="button" class="btn-outline-action" id="btnImportAllWp" style="font-size: 0.82rem; padding: 6px 14px; background: #FAF5FF; border-color: #C4B5FD; color: #7D2280; font-weight: 600;">
+                📥 Impor Semua ke Halaman Kabar
+              </button>
+            </div>
+            <div id="wpFetchList" class="wp-fetch-list"></div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: KELOLA & HAPUS KATEGORI KABAR
+       ========================================== -->
+  <div class="admin-modal-backdrop" id="categoryManagerModal">
+    <div class="admin-modal-box category-manager-modal-box">
+      
+      <div class="modal-header" style="padding: 20px 24px; border-bottom: 1px solid var(--admin-border); display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+          <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--radius-full); background: var(--admin-gold-soft); color: var(--admin-gold-dark); font-size: 0.76rem; font-weight: 700; margin-bottom: 6px;">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            <span>Manajemen Kategori</span>
+          </div>
+          <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--admin-navy); margin: 0;">Kelola & Hapus Kategori Kabar</h3>
+          <p style="font-size: 0.84rem; color: var(--admin-text-muted); margin-top: 2px;">Tambah kategori baru atau hapus kategori artikel yang tidak lagi digunakan.</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnCategoryModalClose" aria-label="Tutup modal">
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body-content" style="padding: 24px;">
+        <!-- Form Tambah Kategori -->
+        <div class="cat-add-card">
+          <h4 style="font-size: 0.92rem; font-weight: 700; margin-bottom: 8px; color: var(--admin-navy);">+ Tambah Kategori Baru</h4>
+          <form id="formAddCategoryModal" style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <input type="text" id="inputNewCatLabel" class="wp-input" placeholder="Masukkan nama kategori (contoh: Prestasi, Beasiswa...)" style="flex: 1; min-width: 220px;" required>
+            <button type="submit" class="btn-create-article" style="padding: 10px 18px; white-space: nowrap;">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Tambah Kategori</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Daftar Kategori Aktif -->
+        <div style="margin-top: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h4 style="font-size: 0.92rem; font-weight: 700; color: var(--admin-navy);">Daftar Kategori Aktif (<span id="catModalTotalCount">0</span>)</h4>
+            <span style="font-size: 0.78rem; color: var(--admin-text-muted);">Klik tombol hapus pada kategori yang ingin dihilangkan</span>
+          </div>
+
+          <div class="category-list-grid" id="categoryListContainer">
+            <!-- Diisi via JavaScript -->
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="justify-content: flex-end;">
+        <button type="button" class="btn-outline-action" id="btnCategoryModalCloseFooter">Tutup</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL PREVIEW ARTIKEL LENGKAP
+       ========================================== -->
+  <div class="admin-modal-backdrop" id="articlePreviewModal" style="z-index: 1050;">
+    <div class="admin-modal-box article-preview-modal-box">
+      
+      <!-- Preview Header -->
+      <div class="modal-header article-preview-modal-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span class="preview-badge-status" id="previewArticleStatusBadge">Terpublikasi</span>
+          <span class="preview-modal-title-label">Preview Tampilan Artikel</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button type="button" class="btn-preview-direct-edit" id="btnPreviewEditDirect" title="Buka editor untuk mengubah artikel ini">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            <span>Edit Artikel</span>
+          </button>
+          <button type="button" class="modal-close-btn" id="btnCloseArticlePreview" aria-label="Tutup Preview">
+            <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview Body (Scrollable) -->
+      <div class="article-preview-modal-body">
+        
+        <!-- Meta info bar -->
+        <div class="preview-meta-bar">
+          <span class="preview-cat-badge" id="previewArticleCategory">Artikel Pendidikan</span>
+          <div class="preview-meta-details">
+            <span class="preview-meta-item">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <strong id="previewArticleAuthor">cerianak</strong>
+            </span>
+            <span class="preview-meta-divider">•</span>
+            <span class="preview-meta-item">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span id="previewArticleDate">14 Agu 2025</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Article Headline -->
+        <h1 class="preview-article-title" id="previewArticleTitle">Judul Artikel</h1>
+
+        <!-- Excerpt if available -->
+        <div class="preview-article-excerpt" id="previewArticleExcerpt">Ringkasan artikel...</div>
+
+        <!-- Featured Cover Image -->
+        <div class="preview-cover-wrap" id="previewArticleCoverWrap">
+          <img id="previewArticleCoverImg" src="" alt="Cover Artikel" class="preview-cover-img" onerror="this.src='https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1200&q=80'" loading="lazy" decoding="async">
+        </div>
+
+        <!-- Prose / Full Article Content -->
+        <div class="article-preview-prose kabar-detail-prose" id="previewArticleContent">
+          <!-- Article HTML rendered here -->
+        </div>
+
+      </div>
+
+      <!-- Preview Footer -->
+      <div class="modal-footer article-preview-modal-footer">
+        <div class="preview-footer-id-wrap">
+          <span class="preview-footer-label">ID Artikel:</span>
+          <code id="previewArticleId">ART-001</code>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button type="button" class="btn-outline-action" id="btnCloseArticlePreviewFooter" style="padding: 7px 16px;">Tutup</button>
+          <button type="button" class="btn-preview-direct-edit" id="btnPreviewEditDirectFooter" style="padding: 7px 18px;">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            <span>Edit Artikel Ini</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: FORM BUAT / EDIT PROGRAM LAYANAN
+       ========================================== -->
+  <div class="admin-modal-backdrop" id="programModal">
+    <div class="admin-modal-box" style="max-width: 860px; max-height: 90vh; display: flex; flex-direction: column;">
+      
+      <!-- Modal Header -->
+      <div class="modal-header" style="padding: 18px 24px; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="background: rgba(125, 34, 128, 0.1); color: #7D2280; font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 6px;">Program Layanan</span>
+          <h3 class="modal-title" id="programModalTitle" style="font-size: 1.15rem; font-weight: 700; color: #1E293B; margin: 0;">Buat Program Layanan Baru</h3>
+        </div>
+        <button type="button" class="btn-modal-close" id="btnCloseProgramModal" onclick="window.closeProgramModal()" aria-label="Tutup form program" style="background: transparent; border: none; font-size: 1.5rem; color: #94A3B8; cursor: pointer;">&times;</button>
+      </div>
+
+      <!-- Modal Body (Form) -->
+      <form id="programForm" autocomplete="off" style="overflow-y: auto; flex: 1;">
+        <div class="modal-body" style="padding: 24px;">
+          
+          <input type="hidden" id="programEditId" value="">
+
+          <!-- Section 1: Kategori & Divisi -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px;">
+            <div class="form-group" style="margin: 0;">
+              <label for="programCategoryInput" class="form-label">Kategori Induk <span class="required-star">*</span></label>
+              <input type="text" id="programCategoryInput" class="form-control" placeholder="Contoh: Keberlanjutan Unit Pendidikan" required>
+            </div>
+
+            <div class="form-group" style="margin: 0;">
+              <label for="programDivisi" class="form-label">Divisi Penanggung Jawab <span class="required-star">*</span></label>
+              <input type="text" id="programDivisi" class="form-control" list="listDivisiOptions" placeholder="Contoh: Sekolah Juara / Guruverse.ID" required>
+              <datalist id="listDivisiOptions">
+                <option value="Sekolah Juara">
+                <option value="Sekolah Daya Setara">
+                <option value="Guruverse.ID">
+                <option value="ACF Educare (Donasi Pendidikan)">
+                <option value="Guruverse.ID & ACF Educare (lintas-divisi)">
+              </datalist>
+            </div>
+          </div>
+
+          <!-- Section 2: Judul Program & Deskripsi Kutipan -->
+          <div class="form-group" style="margin-bottom: 18px;">
+            <label for="programTitle" class="form-label">Nama / Judul Program <span class="required-star">*</span></label>
+            <input type="text" id="programTitle" class="form-control" placeholder="Masukkan nama program lengkap..." required>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 18px;">
+            <label for="programQuote" class="form-label">Deskripsi / Ringkasan Program (Kotak Kutipan Emas) <span class="required-star">*</span></label>
+            <textarea id="programQuote" class="form-control" rows="3" placeholder="Jelaskan esensi, sasaran, dan misi program ini secara ringkas..." required></textarea>
+            <small style="color: #64748B; font-size: 0.78rem;">Teks ini akan ditampilkan di dalam kotak bergaris emas khas layout Program Layanan.</small>
+          </div>
+
+          <!-- Section 3: Bukti Kapasitas & Kebutuhan Dukungan -->
+          <div class="form-group" style="margin-bottom: 18px;">
+            <label for="programBuktiKapasitas" class="form-label">Bukti Kapasitas ACF</label>
+            <textarea id="programBuktiKapasitas" class="form-control" rows="2" placeholder="Contoh: Mengelola 10 cabang Sekolah Juara di berbagai wilayah Indonesia..."></textarea>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 18px;">
+            <label for="programKebutuhanDukungan" class="form-label">Kebutuhan Dukungan Mitra</label>
+            <input type="text" id="programKebutuhanDukungan" class="form-control" placeholder="Contoh: Dana operasional, Beasiswa pendidikan, In-kind (sarana belajar)">
+          </div>
+
+          <!-- Section 4: Metrik Utama & Status -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px;">
+            <div class="form-group" style="margin: 0;">
+              <label for="programMetric" class="form-label">Metrik Capaian Singkat <span class="required-star">*</span></label>
+              <input type="text" id="programMetric" class="form-control" placeholder="Contoh: 10 Sekolah Juara di Indonesia / 150 Warga Belajar" required>
+              <small style="color: #64748B; font-size: 0.78rem;">Muncul di footer kartu program di samping titik kuning.</small>
+            </div>
+
+            <div class="form-group" style="margin: 0;">
+              <label for="programStatus" class="form-label">Status Publikasi <span class="required-star">*</span></label>
+              <select id="programStatus" class="form-control" required>
+                <option value="Terbit">Terbit (Langsung tampil di website)</option>
+                <option value="Draf">Draf (Simpan internal, belum tampil)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Section 5: Foto Cover Program -->
+          <div class="form-group" style="margin-bottom: 18px;">
+            <label class="form-label">Foto / Sampul Program <span class="required-star">*</span></label>
+            
+            <div style="display: flex; gap: 16px; align-items: flex-start;">
+              <div id="programCoverPreviewWrap" style="max-width: 140px; max-height: 100px; width: 140px; height: 95px; border-radius: 10px; border: 1px solid #CBD5E1; overflow: hidden; background: #F1F5F9; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.25s ease;">
+                <img id="programCoverPreviewImg" src="../assets/unit-pendidikan/Sekolah Juara.jpg" alt="Preview" style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block;" loading="lazy" decoding="async">
+              </div>
+
+              <div style="flex: 1;">
+                <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                  <label class="btn-outline-action" style="cursor: pointer; margin: 0; padding: 7px 14px; font-size: 0.82rem;">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    <span>Pilih File Foto</span>
+                    <input type="file" id="programCoverFileInput" accept="image/*" style="display: none;">
+                  </label>
+                  <button type="button" class="btn-outline-action" id="btnResetProgramCover" style="padding: 7px 12px; font-size: 0.82rem;">Gunakan Default</button>
+                </div>
+                <input type="text" id="programCoverUrlInput" class="form-control" placeholder="Atau ketik path gambar (contoh: ../assets/unit-pendidikan/Sekolah Juara.jpg)">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 5b: Upload Proposal Program (PDF) -->
+          <div class="form-group" style="margin-bottom: 18px;">
+            <label class="form-label">Dokumen Proposal Program (PDF)</label>
+            <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px dashed #CBD5E1; border-radius: 10px; background: #F8FAFC;">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <label class="btn-outline-action" style="cursor: pointer; margin: 0; padding: 7px 14px; font-size: 0.82rem;">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+                  <span>Pilih File PDF Proposal</span>
+                  <input type="file" id="programProposalFileInput" accept=".pdf,application/pdf" style="display: none;">
+                </label>
+                <button type="button" class="btn-outline-action" id="btnResetProgramProposal" style="padding: 7px 12px; font-size: 0.82rem;">Hapus File</button>
+                <span id="programProposalFileName" style="font-size: 0.8rem; color: #64748B;">Belum ada file PDF dipilih (opsional)</span>
+              </div>
+              <input type="text" id="programProposalUrlInput" class="form-control" placeholder="Atau masukkan URL / path PDF proposal (contoh: ../assets/uploads/proposal.pdf)">
+            </div>
+            <small style="color: #64748B; font-size: 0.78rem;">Jika diunggah, tombol <strong>Unduh Proposal</strong> di card Program Layanan akan langsung mengunduh file ini.</small>
+          </div>
+
+          <!-- Section 6: Tombol Aksi Kemitraan -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px;">
+            <div class="form-group" style="margin: 0;">
+              <label for="programActionText" class="form-label">Teks Tombol Aksi</label>
+              <input type="text" id="programActionText" class="form-control" value="Jadi Mitra Program">
+            </div>
+            <div class="form-group" style="margin: 0;">
+              <label for="programActionLink" class="form-label">Tautan Tombol Aksi</label>
+              <input type="text" id="programActionLink" class="form-control" value="jadi-mitra-program.html">
+            </div>
+          </div>
+
+          <!-- Section 7: Live Card Preview -->
+          <div style="border-top: 1px solid #E2E8F0; padding-top: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <span style="font-weight: 700; color: #1E293B; font-size: 0.88rem;">Pratinjau Kartu di Website (Real-time Preview):</span>
+              <span style="font-size: 0.78rem; color: #7D2280; font-weight: 600;">Sesuai Layout Publik</span>
+            </div>
+            
+            <div id="programLivePreviewContainer" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 16px; padding: 16px;">
+              <!-- Realtime card preview -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="modal-footer" style="padding: 16px 24px; border-top: 1px solid #E2E8F0; display: flex; justify-content: flex-end; gap: 10px; background: #FFFFFF;">
+          <button type="button" class="btn-outline-action" id="btnCancelProgramModal" onclick="window.closeProgramModal()">Batal</button>
+          <button type="submit" class="btn-modal-save-program" id="btnSaveProgram">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span id="btnSaveProgramText">Simpan & Publikasikan</span>
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: PRATINJAU PROGRAM DETAIL
+       ========================================== -->
+  <div class="admin-modal-backdrop" id="programPreviewModal">
+    <div class="admin-modal-box" style="max-width: 820px;">
+      <div class="modal-header" style="padding: 16px 20px; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center;">
+        <h4 style="margin: 0; font-size: 1rem; color: #1E293B;">Pratinjau Program Layanan</h4>
+        <button type="button" class="btn-modal-close" id="btnCloseProgramPreview" onclick="window.closeProgramPreviewModal()" style="background: transparent; border: none; font-size: 1.4rem; color: #94A3B8; cursor: pointer;">&times;</button>
+      </div>
+      <div class="modal-body" id="programPreviewModalBody" style="padding: 24px; background: #F8FAFC;">
+        <!-- Injected card preview -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: DETAIL DATA FORM (MITRA / RELAWAN)
+       ========================================== -->
+  <div class="admin-modal-backdrop" id="detailModal">
+    <div class="admin-modal-box" style="max-width: 680px;">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <h3 class="modal-header-title" id="modalTitle" style="margin: 0;">Detail Pendaftaran</h3>
+          <span class="modal-header-tag" id="modalTypeBadge">Mitra Program</span>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnModalClose" title="Tutup">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Injected via openDetailModal -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" id="btnModalCloseFooter" style="padding: 9px 18px; border-radius: 8px; border: 1px solid #CBD5E1; background: #FFFFFF; font-weight: 600; cursor: pointer; color: #475569;">Tutup</button>
+        <div id="modalActions" style="display: flex; gap: 8px;">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: FORM UPLOAD & EDIT FLIPBOOK 3D
+       ========================================== -->
+  <div class="admin-modal-backdrop" id="flipbookFormModal">
+    <div class="admin-modal-box" style="max-width: 760px; max-height: 90vh; display: flex; flex-direction: column;">
+      
+      <!-- Modal Header -->
+      <div class="modal-header" style="padding: 18px 24px; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="background: rgba(125, 34, 128, 0.1); color: #7D2280; font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 6px;">Flipbook 3D</span>
+          <h3 class="modal-title" id="flipbookFormModalTitle" style="font-size: 1.15rem; font-weight: 700; color: #1E293B; margin: 0;">Upload Dokumen Flipbook Baru</h3>
+        </div>
+        <button type="button" class="btn-modal-close" id="btnCloseFlipbookFormModal" style="background: transparent; border: none; font-size: 1.5rem; color: #94A3B8; cursor: pointer;">&times;</button>
+      </div>
+
+      <!-- Modal Body (Form) -->
+      <div class="modal-body" style="padding: 24px; overflow-y: auto;">
+        <form id="formFlipbookAdmin" enctype="multipart/form-data">
+          <input type="hidden" id="flipbookFormId" value="">
+
+          <!-- Judul Dokumen -->
+          <div style="margin-bottom: 16px;">
+            <label class="form-label" for="flipbookFormJudul" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Judul Dokumen <span style="color: #E11D48;">*</span></label>
+            <input type="text" id="flipbookFormJudul" class="form-input-field" placeholder="Contoh: Profil Lembaga ACF Eduhub" required style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
+          </div>
+
+          <!-- Kategori Dokumen (Sesuai Ketentuan Publikasi) -->
+          <div style="margin-bottom: 16px;">
+            <label class="form-label" for="flipbookFormKategori" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Kategori Dokumen <span style="color: #E11D48;">*</span></label>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <select id="flipbookFormKategori" class="form-select-field" required style="flex: 1; min-width: 220px; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
+                <option value="laporan">Laporan</option>
+                <option value="hasil-penelitian-kajian">Hasil Penelitian &amp; Kajian</option>
+                <option value="buku-modul">Buku &amp; Modul</option>
+              </select>
+              <button type="button" class="btn-outline-action btn-sm-action" id="btnToggleNewFlipbookCategory">
+                + Tambah Kategori Baru
+              </button>
+            </div>
+            <p style="margin: 6px 0 0; font-size: 0.76rem; color: #64748B; line-height: 1.5;">
+              <strong>Laporan</strong> (Tahunan, Keuangan Teraudit/WTP, Program &amp; Dampak) &bull;
+              <strong>Hasil Penelitian &amp; Kajian</strong> (Kajian internal, policy brief, studi kasus) &bull;
+              <strong>Buku &amp; Modul</strong> (Buku, modul pelatihan, panduan).
+            </p>
+
+            <!-- Add New Flipbook Category Form -->
+            <div id="newFlipbookCategoryInputWrap" class="wp-new-category-box" style="display: none; margin-top: 10px; padding: 10px 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px;">
+              <label class="wp-label" for="newFlipbookCategoryName" style="font-size: 0.76rem; font-weight: 600; color: #475569;">Nama Kategori Baru:</label>
+              <div style="display: flex; gap: 6px; margin-top: 6px;">
+                <input type="text" id="newFlipbookCategoryName" class="wp-input" placeholder="Nama kategori..." style="flex: 1; padding: 8px 12px; border-radius: 6px; border: 1px solid #CBD5E1; font-family: inherit;">
+                <button type="button" id="btnSaveNewFlipbookCategory" class="btn-wp-publish btn-sm-action" style="background: #7D2280; color: #FFFFFF; border-color: #7D2280; padding: 8px 16px; font-weight: 600;">Tambah</button>
+                <button type="button" id="btnCancelNewFlipbookCategory" class="btn-outline-action btn-sm-action">Batal</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tahun Terbit & Penyusun/Penulis -->
+          <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 12px; margin-bottom: 16px;">
+            <div>
+              <label class="form-label" for="flipbookFormTahunTerbit" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Tahun Terbit</label>
+              <input type="text" id="flipbookFormTahunTerbit" class="form-input-field" placeholder="Contoh: 2026" maxlength="10" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
+            </div>
+            <div>
+              <label class="form-label" for="flipbookFormPenulis" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Penyusun / Penulis</label>
+              <input type="text" id="flipbookFormPenulis" class="form-input-field" placeholder="Contoh: Tim Riset ACF Eduhub" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
+            </div>
+          </div>
+
+          <!-- Ringkasan 1-2 Kalimat -->
+          <div style="margin-bottom: 16px;">
+            <label class="form-label" for="flipbookFormDeskripsi" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Ringkasan Dokumen (1–2 Kalimat)</label>
+            <input type="text" id="flipbookFormDeskripsi" class="form-input-field" placeholder="Contoh: Laporan tahunan program pendidikan dan laporan keuangan teraudit opini WTP tahun 2025." style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
+          </div>
+
+          <!-- Gambar Sampul Landscape & Dinamis (Opsional) -->
+          <div style="margin-bottom: 18px;">
+            <label class="form-label" for="flipbookFormCoverFile" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Sampul Flipbook (Layout Landscape — Opsional)</label>
+            <input type="hidden" id="flipbookRemoveCoverFlag" value="0">
+            <input type="file" id="flipbookFormCoverFile" accept="image/jpeg,image/png,image/webp" style="display: none;">
+
+            <!-- Area Dropzone Landscape -->
+            <div id="flipbookCoverDropArea" style="width: 100%; max-width: 460px; aspect-ratio: 16 / 9; border: 2px dashed #CBD5E1; border-radius: 12px; background: #F8FAFC; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px; transition: all 0.2s ease; position: relative; overflow: hidden;">
+              <div id="flipbookCoverPlaceholder" style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#7D2280" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                <div style="font-weight: 600; color: #1E293B; font-size: 0.86rem;">Pilih atau seret gambar sampul landscape ke sini</div>
+                <div style="font-size: 0.74rem; color: #64748B;">Rasio 16:9 (JPG, PNG, WEBP, maks. 5MB)</div>
+              </div>
+
+              <!-- Preview Dinamis -->
+              <img id="flipbookCoverPreviewImg" src="" alt="Pratinjau Sampul Flipbook" style="display: none; width: 100%; height: 100%; object-fit: contain; background: #F1F5F9; border-radius: 8px;" loading="lazy" decoding="async">
+            </div>
+
+            <div id="flipbookCoverActions" style="display: none; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+              <button type="button" id="btnChangeFlipbookCover" class="btn-outline-action btn-sm-action">Ganti Sampul</button>
+              <button type="button" id="btnRemoveFlipbookCover" class="btn-outline-action btn-sm-action" style="color: #E11D48; border-color: #FECDD3;">Hapus Sampul</button>
+              <span id="flipbookCurrentCoverInfo" style="font-size: 0.76rem; color: #7D2280; font-weight: 600;">Sampul aktif</span>
+            </div>
+            <p style="margin: 6px 0 0; font-size: 0.75rem; color: #64748B;">Jika dikosongkan, sampul kartu otomatis menampilkan halaman depan file PDF.</p>
+          </div>
+
+          <!-- File Upload PDF Area -->
+          <div style="margin-bottom: 18px;">
+            <label class="form-label" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">File Dokumen PDF <span style="color: #E11D48;">*</span></label>
+            
+            <div id="flipbookDropArea" style="border: 2px dashed #CBD5E1; border-radius: 12px; padding: 24px 16px; text-align: center; background: #F8FAFC; cursor: pointer; transition: all 0.2s ease;">
+              <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#7D2280" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto 10px;">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+              </svg>
+              <div style="font-weight: 600; color: #1E293B; margin-bottom: 4px;" id="flipbookFileSelectedName">Pilih file PDF atau seret ke sini</div>
+              <div style="font-size: 0.78rem; color: #64748B;">Ukuran file idealnya di bawah <strong>10 MB</strong> (kompres bila lebih; batas server 60 MB, format .pdf)</div>
+              <input type="file" id="flipbookFormPdfFile" accept="application/pdf" style="display: none;">
+            </div>
+
+            <!-- Peringatan jika file > 10 MB -->
+            <div id="flipbookFileSizeWarning" style="display: none; margin-top: 8px; padding: 9px 12px; border-radius: 8px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; font-size: 0.8rem; font-weight: 600;">
+              Ukuran file melebihi 10 MB. Idealnya di bawah 10 MB — disarankan kompres file PDF terlebih dahulu agar cepat dibuka pengunjung.
+            </div>
+
+            <!-- Standar Nama File -->
+            <div style="margin-top: 8px; padding: 9px 12px; border-left: 3px solid #F5A623; background: #FFFBEB; border-radius: 0 8px 8px 0; font-size: 0.78rem; color: #475569; line-height: 1.5;">
+              <strong style="color: #7D2280;">Standar nama file:</strong>
+              <code>ACF_[Kategori]_[Judul-Singkat]_[Tahun].pdf</code> &mdash; contoh: <code>ACF_Laporan_Tahunan_2025.pdf</code>
+            </div>
+
+            <!-- Existing file info indicator -->
+            <div id="flipbookCurrentFileInfo" style="display: none; margin-top: 8px; font-size: 0.82rem; color: #475569; background: #EEF2F6; padding: 8px 12px; border-radius: 6px;">
+              File aktif saat ini: <strong id="flipbookCurrentFileName">-</strong> (<span id="flipbookCurrentFileSize">-</span>)
+            </div>
+          </div>
+
+          <!-- Tautan Dokumen Pihak Ketiga (Opsional) -->
+          <div style="margin-bottom: 16px;">
+            <label class="form-label" for="flipbookFormExternalUrl" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Atau Tautan Dokumen Pihak Ketiga (URL Eksternal)</label>
+            <input type="url" id="flipbookFormExternalUrl" class="form-input-field" placeholder="https://contoh-sumber-asli.org/penelitian.pdf" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
+            <p style="margin: 5px 0 0; font-size: 0.75rem; color: #64748B;">Dokumen pihak ketiga hanya ditautkan ke sumber aslinya, atau diunggah dengan izin tertulis.</p>
+          </div>
+
+          <!-- Status Publikasi -->
+          <div style="margin-bottom: 16px;">
+            <label class="form-label" for="flipbookFormStatus" style="font-size: 0.88rem; font-weight: 600; color: #1E293B; margin-bottom: 6px; display: block;">Status Publikasi <span style="color: #E11D48;">*</span></label>
+            <select id="flipbookFormStatus" class="form-select-field" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-family: inherit;">
+              <option value="aktif">Aktif (Tampilkan di Web)</option>
+              <option value="nonaktif">Nonaktif (Draf)</option>
+            </select>
+          </div>
+
+          <!-- Daftar Periksa Sebelum Dokumen Terbit -->
+          <div style="margin-bottom: 16px; padding: 14px 16px; border-radius: 12px; border: 1px solid #E2E8F0; background: #F8FAFC;">
+            <div style="font-size: 0.86rem; font-weight: 700; color: #7D2280; margin-bottom: 8px;">Daftar Periksa Sebelum Dokumen Terbit</div>
+            <ul style="margin: 0 0 10px 18px; padding: 0; font-size: 0.78rem; color: #475569; line-height: 1.65;">
+              <li>Angka sama dengan yang di website (jumlah unit, siswa, penerima beasiswa, guru terlatih).</li>
+              <li>Tidak ada data pribadi siswa, orang tua, atau penerima bantuan.</li>
+              <li>Tidak memuat catatan atau data internal yang tidak untuk publik (misalnya hal terkait kendala biaya atau sekolah yang dialihkan pengelolaannya).</li>
+              <li>Dokumen pihak ketiga hanya ditautkan, atau diunggah dengan izin tertulis.</li>
+              <li>Nama dan atribusi konsisten: <strong>ACF Eduhub</strong>, dengan badan hukum <strong>Yayasan Pendidikan Anak Ceria</strong> bila diperlukan.</li>
+              <li>Ada tanggal terbit dan nomor versi di halaman depan dokumen.</li>
+              <li>Ukuran file idealnya di bawah <strong>10 MB</strong> (kompres bila lebih).</li>
+            </ul>
+            <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.8rem; font-weight: 600; color: #1E293B; cursor: pointer;">
+              <input type="checkbox" id="flipbookChecklistConfirm" style="margin-top: 3px; accent-color: #7D2280; width: 15px; height: 15px;">
+              <span>Saya sudah memeriksa seluruh poin di atas sebelum menerbitkan dokumen ini.</span>
+            </label>
+          </div>
+
+          <div id="flipbookUploadProgressBar" style="display: none; margin-top: 10px; margin-bottom: 16px;">
+            <div style="font-size: 0.8rem; font-weight: 600; color: #7D2280; margin-bottom: 4px;" id="flipbookUploadProgressText">Mengunggah file PDF...</div>
+            <div style="height: 6px; background: #E2E8F0; border-radius: 10px; overflow: hidden;">
+              <div id="flipbookUploadProgressFill" style="width: 0%; height: 100%; background: #7D2280; transition: width 0.2s ease;"></div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer" style="padding: 16px 24px; border-top: 1px solid #E2E8F0; display: flex; justify-content: flex-end; gap: 12px; background: #F8FAFC;">
+        <button type="button" class="btn-cancel" id="btnCancelFlipbookModal" style="padding: 10px 20px; border-radius: 8px; border: 1px solid #CBD5E1; background: #FFFFFF; font-weight: 600; cursor: pointer; color: #475569;">Batal</button>
+        <button type="submit" form="formFlipbookAdmin" class="btn-create-article" id="btnSubmitFlipbookModal" style="padding: 10px 24px; border-radius: 8px;">
+          <span>Simpan & Upload Flipbook</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: PRATINJAU FLIPBOOK 3D DI PORTAL ADMIN
+       ========================================== -->
+  <div class="flipbook-modal" id="adminFlipbookPreviewModal" role="dialog" aria-modal="true" aria-labelledby="adminFlipbookPreviewTitle">
+    <!-- Floating Minimalist Close Button (Selalu tersedia saat navbar tersembunyi) -->
+    <button type="button" class="flipbook-floating-close" id="btnAdminFloatingClose" title="Tutup Pratinjau Flipbook" aria-label="Tutup Pratinjau">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+
+    <!-- Hint Petunjuk Navigasi Otomatis Hilang -->
+    <div class="flipbook-nav-hint" id="adminFlipbookNavHint">Klik latar belakang untuk melihat / menyembunyikan menu</div>
+
+    <div class="flipbook-header">
+      <div class="flipbook-header-left">
+        <img src="../assets/logo-acf/logo-acf-white-text.png" alt="ACF Eduhub Logo" class="flipbook-logo-mini" decoding="async">
+        <div class="flipbook-title-group">
+          <span class="flipbook-doc-title" id="adminFlipbookPreviewTitle">Pratinjau Flipbook 3D — Portal Admin</span>
+          <span class="flipbook-doc-subtitle" id="adminFlipbookPreviewSubtitle">Uji simulasi lembaran buku 3D interaktif</span>
+        </div>
+      </div>
+
+      <div class="flipbook-header-right">
+        <span class="flipbook-page-badge" id="adminFlipbookPageBadge">Memuat...</span>
+
+        <!-- Tombol Mode Landscape (Khusus Mobile / Layar HP) -->
+        <button type="button" class="flipbook-btn-tool btn-tool-landscape" id="adminBtnFlipbookLandscape" title="Mode Landscape / Putar Layar" aria-label="Mode Landscape">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="12" x="3" y="6" rx="2.5"></rect>
+            <path d="m13 2 3 2-3 2"></path>
+            <path d="M7 4h9"></path>
+            <path d="m11 22-3-2 3-2"></path>
+            <path d="M17 20H8"></path>
+          </svg>
+        </button>
+
+        <!-- Tombol Tutup Preview -->
+        <button type="button" class="flipbook-btn-close" id="btnAdminCloseFlipbookPreview" title="Tutup Pratinjau Flipbook" aria-label="Tutup Pratinjau">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Stage Area -->
+    <div class="flipbook-stage" id="adminFlipbookStage">
+      <!-- Loading Screen Overlay -->
+      <div class="flipbook-loading-screen" id="adminFlipbookLoading">
+        <div class="flipbook-spinner"></div>
+        <div class="flipbook-loading-title">Menyiapkan Lembaran Flipbook 3D</div>
+        <div class="flipbook-loading-desc" id="adminFlipbookLoadingDesc">Sedang memproses dokumen PDF...</div>
+        <div class="flipbook-progress-bar-bg">
+          <div class="flipbook-progress-bar-fill" id="adminFlipbookProgressFill"></div>
+        </div>
+      </div>
+
+      <!-- Tombol Navigasi Panah Bulat Kiri -->
+      <button type="button" class="flipbook-nav-btn nav-prev" id="adminBtnNavPrev" aria-label="Halaman Sebelumnya" title="Halaman Sebelumnya">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+
+      <!-- Viewport & Book Container -->
+      <div class="flipbook-viewport" id="adminFlipbookViewport">
+        <div class="flipbook-container" id="adminFlipbookBook"></div>
+      </div>
+
+      <!-- Tombol Navigasi Panah Bulat Kanan -->
+      <button type="button" class="flipbook-nav-btn nav-next" id="adminBtnNavNext" aria-label="Halaman Selanjutnya" title="Halaman Selanjutnya">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <div class="flipbook-bottom-bar">
+      <button type="button" class="flipbook-btn-mini" id="adminBtnNavFirst" title="Ke Halaman Pertama" aria-label="Halaman Pertama">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="11 17 6 12 11 7"></polyline>
+          <polyline points="18 17 13 12 18 7"></polyline>
+        </svg>
+      </button>
+
+      <div class="flipbook-range-wrap">
+        <input type="range" class="flipbook-range-slider" id="adminFlipbookRange" min="1" max="31" value="1" title="Geser Halaman">
+      </div>
+
+      <button type="button" class="flipbook-btn-mini" id="adminBtnNavLast" title="Ke Halaman Terakhir" aria-label="Halaman Terakhir">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="13 17 18 12 13 7"></polyline>
+          <polyline points="6 17 11 12 6 7"></polyline>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: KELOLA KOLABORATOR KABAR / ARTIKEL
+       ========================================== -->
+  <div class="admin-modal-backdrop" id="collaboratorModal" role="dialog" aria-modal="true" aria-labelledby="collaboratorModalTitle">
+    <div class="admin-modal-box" style="max-width: 680px; width: 95%; max-height: 90vh; display: flex; flex-direction: column;">
+      <div class="modal-header" style="padding: 18px 24px; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span class="badge-cat" style="background: #F3E8FF; color: #7D2280; padding: 4px 10px; border-radius: 99px; font-size: 0.74rem; font-weight: 700;">Kabar / Artikel</span>
+          <h3 class="modal-title" id="collaboratorModalTitle" style="font-size: 1.15rem; font-weight: 700; color: #1E293B; margin: 0;">Kelola Kolaborator Kabar</h3>
+        </div>
+        <button type="button" class="btn-modal-close" id="btnCloseCollaboratorModal" aria-label="Tutup Modal" style="background: transparent; border: none; font-size: 1.5rem; color: #94A3B8; cursor: pointer;">&times;</button>
+      </div>
+
+      <div class="modal-body" style="padding: 20px 24px; overflow-y: auto; flex: 1;">
+        <p style="margin: 0 0 16px; font-size: 0.85rem; color: #475569; line-height: 1.6;">
+          Kolaborator hanya dapat masuk dan mengelola halaman <strong>Kabar / Artikel</strong> (tulis, edit, hapus, dan kategori berita) tanpa akses ke menu admin lainnya.
+        </p>
+
+        <!-- Form Tambah / Edit Kolaborator -->
+        <form id="collaboratorForm" autocomplete="off" style="padding: 16px; border: 1px solid #E2E8F0; border-radius: 12px; background: #F8FAFC; margin-bottom: 20px;">
+          <input type="hidden" id="collabEditId" value="">
+          <div id="collabFormTitle" style="font-size: 0.9rem; font-weight: 700; color: #1E293B; margin-bottom: 12px;">Tambah Akun Kolaborator Baru</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label for="collabFullName" class="form-label" style="font-size: 0.82rem; font-weight: 600; color: #334155; display: block; margin-bottom: 5px;">Nama Lengkap <span class="required-star">*</span></label>
+              <input type="text" id="collabFullName" class="form-control" placeholder="Contoh: Siti Rahmawati" required>
+            </div>
+            <div>
+              <label for="collabUsername" class="form-label" style="font-size: 0.82rem; font-weight: 600; color: #334155; display: block; margin-bottom: 5px;">Username Login <span class="required-star">*</span></label>
+              <input type="text" id="collabUsername" class="form-control" placeholder="Contoh: kolabsiti" required>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+            <div>
+              <label for="collabEmail" class="form-label" style="font-size: 0.82rem; font-weight: 600; color: #334155; display: block; margin-bottom: 5px;">Jabatan / Instansi <span class="required-star">*</span></label>
+              <input type="text" id="collabEmail" class="form-control" placeholder="Contoh: Humas / Guru SD Juara" required>
+            </div>
+            <div>
+              <label for="collabPassword" class="form-label" style="font-size: 0.82rem; font-weight: 600; color: #334155; display: block; margin-bottom: 5px;">Password <span class="required-star" id="collabPasswordStar">*</span></label>
+              <div style="position: relative; display: flex; align-items: center;">
+                <input type="password" id="collabPassword" class="form-control" placeholder="Minimal 6 karakter" minlength="6" required style="padding-right: 40px;">
+                <button type="button" id="btnToggleCollabPassword" title="Lihat / Sembunyikan Password" aria-label="Lihat Password" style="position: absolute; right: 10px; background: transparent; border: none; color: #64748B; cursor: pointer; display: inline-flex; align-items: center; padding: 4px;">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="button" class="btn-outline-action" id="btnCancelCollabEdit" style="display: none; padding: 9px 14px; font-size: 0.85rem;">Batal Edit</button>
+            <button type="submit" class="btn-create-article" id="btnSaveCollaborator" style="padding: 9px 18px; font-size: 0.85rem;">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+              <span id="btnSaveCollaboratorText">Tambah Kolaborator</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Daftar Kolaborator -->
+        <div>
+          <div style="font-size: 0.9rem; font-weight: 700; color: #1E293B; margin-bottom: 10px;">Daftar Akun Kolaborator Aktif</div>
+          <div id="collaboratorListWrap" style="display: flex; flex-direction: column; gap: 10px;">
+            <!-- Diisi via JavaScript -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="admin-toast-container" id="toastContainer"></div>
+
+  <!-- PDF.js & StPageFlip (HTML5 3D Flipbook Engine - Lokal) -->
+  <script src="../js/vendor/pdf.min.js"></script>
+  <script src="../js/vendor/page-flip.browser.js"></script>
+
+  <!-- ExcelJS (Formal .xlsx Report Generator - Lokal) -->
+  <script src="../js/vendor/exceljs.min.js"></script>
+
+  <!-- JavaScript Modules -->
+  <script src="../js/sweetalert2.all.min.js"></script>
+  <script>
+    if (typeof Swal === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"><\/script>');
+    }
+  </script>
+  <script src="../js/api.js?v=20261209_ui_excel"></script>
+  <script src="../js/image-normalizer.js?v=20261124"></script>
+  <script src="../js/admin.js?v=20261209_zoom1"></script>
+
+
+
+</body>
+</html>
+

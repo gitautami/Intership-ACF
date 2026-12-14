@@ -1,0 +1,565 @@
+/* =============================================
+   ACF EDUHUB — Kerjasama Styles
+   Jadi Mitra Program & Jadi Relawan
+   ============================================= */
+
+.kerjasama-header-banner {
+  position: relative;
+  width: 100%;
+  min-height: clamp(500px, 45vw, 680px);
+  display: flex;
+  align-items: flex-end;
+  padding: 130px 0 55px;
+  background-image: linear-gradient(to top, rgba(18, 4, 24, 0.92) 0%, rgba(26, 6, 34, 0.80) 32%, rgba(45, 10, 50, 0.38) 65%, rgba(82, 18, 86, 0.40) 100%), url('../assets/form-kerjasama/Kemitraan 2.jpg');
+  background-size: cover;
+  background-position: center 35%;
+  background-repeat: no-repeat;
+  color: #FFFFFF;
+  overflow: hidden;
+  border-bottom: 2px solid rgba(245, 166, 35, 0.3);
+}
+
+.kerjasama-header-banner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 85% 20%, rgba(245, 166, 35, 0.22) 0%, transparent 55%),
+    radial-gradient(circle at 15% 85%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.kerjasama-header-banner .container {
+  position: relative;
+  z-index: 2;
+}
+
+.kerjasama-header-banner .section-label {
+  color: #FDE68A;
+  background: rgba(245, 166, 35, 0.2);
+  border: 1px solid rgba(245, 166, 35, 0.4);
+  padding: 6px 18px;
+  border-radius: 9999px;
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
+}
+
+.kerjasama-header-banner .section-label::before {
+  display: none;
+}
+
+.kerjasama-header-banner h1 {
+  color: #FFFFFF !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Staggered Slide-Up Entrance Animation for Kerjasama Banner Content */
+@keyframes kerjasamaBannerSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(42px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kerjasama-header-banner .section-label {
+  animation: kerjasamaBannerSlideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+  will-change: transform, opacity;
+}
+
+.kerjasama-header-banner h1,
+.kerjasama-header-banner .kerjasama-banner-title {
+  animation: kerjasamaBannerSlideUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
+  will-change: transform, opacity;
+}
+
+.kerjasama-header-banner p,
+.kerjasama-header-banner .kerjasama-banner-desc {
+  animation: kerjasamaBannerSlideUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both;
+  will-change: transform, opacity;
+}
+
+/* Re-triggered saat scroll balik ke atas */
+.kerjasama-header-banner.is-animated .section-label {
+  animation: kerjasamaBannerSlideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+}
+
+.kerjasama-header-banner.is-animated h1,
+.kerjasama-header-banner.is-animated .kerjasama-banner-title {
+  animation: kerjasamaBannerSlideUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
+}
+
+.kerjasama-header-banner.is-animated p,
+.kerjasama-header-banner.is-animated .kerjasama-banner-desc {
+  animation: kerjasamaBannerSlideUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both;
+}
+
+@media (max-width: 768px) {
+  @keyframes kerjasamaBannerSlideUpMobile {
+    0% {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .kerjasama-header-banner .section-label {
+    animation-name: kerjasamaBannerSlideUpMobile;
+  }
+
+  .kerjasama-header-banner h1,
+  .kerjasama-header-banner .kerjasama-banner-title {
+    animation-name: kerjasamaBannerSlideUpMobile;
+  }
+
+  .kerjasama-header-banner p,
+  .kerjasama-header-banner .kerjasama-banner-desc {
+    animation-name: kerjasamaBannerSlideUpMobile;
+  }
+
+  .kerjasama-header-banner.is-animated .section-label {
+    animation-name: kerjasamaBannerSlideUpMobile;
+  }
+
+  .kerjasama-header-banner.is-animated h1,
+  .kerjasama-header-banner.is-animated .kerjasama-banner-title {
+    animation-name: kerjasamaBannerSlideUpMobile;
+  }
+
+  .kerjasama-header-banner.is-animated p,
+  .kerjasama-header-banner.is-animated .kerjasama-banner-desc {
+    animation-name: kerjasamaBannerSlideUpMobile;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kerjasama-header-banner .section-label,
+  .kerjasama-header-banner h1,
+  .kerjasama-header-banner p,
+  .kerjasama-header-banner.is-animated .section-label,
+  .kerjasama-header-banner.is-animated h1,
+  .kerjasama-header-banner.is-animated p {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+.kerjasama-header-banner p {
+  color: rgba(255, 255, 255, 0.95) !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+}
+
+.kerjasama-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 36px;
+  margin-top: 30px;
+  position: relative;
+}
+
+/* Staggered Sliding Entrance Animations for Kerjasama Cards */
+.kerjasama-card-box {
+  background: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 24px;
+  padding: 0;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  position: relative;
+  opacity: 0;
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.35s ease,
+              box-shadow 0.35s ease;
+  will-change: opacity, transform;
+}
+
+/* Card 1: Slide in from bottom-left */
+.kerjasama-cards-grid .kerjasama-card-box:nth-child(1) {
+  transform: translateX(-48px) translateY(42px) scale(0.95);
+  transition-delay: 0.08s;
+}
+
+/* Card 2: Slide in from bottom-right */
+.kerjasama-cards-grid .kerjasama-card-box:nth-child(2) {
+  transform: translateX(48px) translateY(42px) scale(0.95);
+  transition-delay: 0.28s;
+}
+
+/* Active Entrance Trigger */
+.kerjasama-card-box.animate-in,
+.kerjasama-card-box.visible,
+.kerjasama-cards-grid.is-visible .kerjasama-card-box,
+.kerjasama-cards-grid .kerjasama-card-box.animate-in,
+.kerjasama-cards-grid .kerjasama-card-box.visible {
+  opacity: 1 !important;
+  transform: translate(0, 0) scale(1) !important;
+}
+
+/* Continuous Recurring Ambient Wave Cycle (Berulang terus menerus) */
+.kerjasama-card-box#mitra-program.is-looping {
+  animation: mitraGlowWave 5.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.kerjasama-card-box#relawan.is-looping {
+  animation: relawanGlowWave 5.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation-delay: 2.8s;
+}
+
+@keyframes mitraGlowWave {
+  0%, 40%, 100% {
+    transform: translateY(0) scale(1);
+    border-color: #E2E8F0;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+  }
+  20% {
+    transform: translateY(-8px) scale(1.015);
+    border-color: rgba(125, 34, 128, 0.45);
+    box-shadow: 0 22px 48px rgba(125, 34, 128, 0.16), 0 0 20px rgba(125, 34, 128, 0.1);
+  }
+}
+
+@keyframes relawanGlowWave {
+  0%, 40%, 100% {
+    transform: translateY(0) scale(1);
+    border-color: #E2E8F0;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+  }
+  20% {
+    transform: translateY(-8px) scale(1.015);
+    border-color: rgba(245, 166, 35, 0.55);
+    box-shadow: 0 22px 48px rgba(245, 166, 35, 0.2), 0 0 24px rgba(245, 166, 35, 0.12);
+  }
+}
+
+/* Hover State - Pauses loop and elevates card gracefully */
+.kerjasama-card-box:hover {
+  animation-play-state: paused !important;
+  transform: translateY(-10px) scale(1.02) !important;
+  border-color: rgba(125, 34, 128, 0.48) !important;
+  box-shadow: 0 24px 52px rgba(125, 34, 128, 0.2) !important;
+}
+
+.kerjasama-card-box#relawan:hover {
+  border-color: rgba(245, 166, 35, 0.6) !important;
+  box-shadow: 0 24px 52px rgba(245, 166, 35, 0.24) !important;
+}
+
+/* Image Container Inside Card */
+.kerjasama-card-img-wrap {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  overflow: hidden;
+  background: #F1F5F9;
+}
+
+.kerjasama-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  display: block;
+}
+
+.kerjasama-card-box:hover .kerjasama-card-img {
+  transform: scale(1.05);
+}
+
+.kerjasama-img-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: rgba(125, 34, 128, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  letter-spacing: 0.3px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 2;
+}
+
+.kerjasama-img-badge.gold {
+  background: rgba(245, 166, 35, 0.95);
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* Card Content Area */
+.kerjasama-card-content {
+  padding: 30px 32px 10px;
+  flex: 1;
+}
+
+.kerjasama-card-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: rgba(125, 34, 128, 0.09);
+  color: var(--primary-red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+  border: 1px solid rgba(125, 34, 128, 0.15);
+}
+
+.kerjasama-card-icon.gold {
+  background: rgba(245, 166, 35, 0.12);
+  color: #D97706;
+  border-color: rgba(245, 166, 35, 0.3);
+}
+
+.kerjasama-card-icon svg {
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+}
+
+.kerjasama-card-title {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+
+.kerjasama-card-desc {
+  font-size: 0.95rem;
+  color: var(--text-body);
+  line-height: 1.65;
+  margin-bottom: 22px;
+}
+
+.kerjasama-benefit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.kerjasama-benefit-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: var(--navy);
+  line-height: 1.5;
+}
+
+.benefit-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary-red);
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+#relawan .benefit-dot {
+  background: #F5A623;
+}
+
+.btn-kerjasama-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 32px 32px;
+  padding: 14px 24px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  background: linear-gradient(135deg, #7D2280 0%, #9B389E 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(125, 34, 128, 0.28);
+  transition: all 0.25s ease;
+}
+
+.btn-kerjasama-action:hover {
+  background: linear-gradient(135deg, #631766 0%, #7D2280 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(125, 34, 128, 0.4);
+}
+
+.btn-kerjasama-action.gold-btn {
+  background: linear-gradient(135deg, #E89510 0%, #F5A623 50%, #FBB515 100%);
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(180, 83, 9, 0.35);
+  box-shadow: 0 6px 18px rgba(245, 166, 35, 0.35);
+}
+
+.btn-kerjasama-action.gold-btn:hover {
+  background: linear-gradient(135deg, #D97706 0%, #E89510 50%, #F5A623 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(245, 166, 35, 0.45);
+}
+
+.btn-kerjasama-action svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  fill: none;
+  transition: transform 0.2s ease;
+}
+
+.btn-kerjasama-action:hover svg {
+  transform: translateX(4px);
+}
+
+@media (max-width: 860px) {
+  .kerjasama-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  /* Card 1: Slide in dari arah kiri-bawah pada mobile (sama persis seperti desktop) */
+  .kerjasama-cards-grid .kerjasama-card-box:nth-child(1) {
+    transform: translateX(-40px) translateY(36px) scale(0.95);
+    transition-delay: 0.08s;
+  }
+
+  /* Card 2: Slide in dari arah kanan-bawah pada mobile (sama persis seperti desktop) */
+  .kerjasama-cards-grid .kerjasama-card-box:nth-child(2) {
+    transform: translateX(40px) translateY(36px) scale(0.95);
+    transition-delay: 0.24s;
+  }
+
+  /* Active Entrance Trigger pada mobile */
+  .kerjasama-cards-grid .kerjasama-card-box.animate-in,
+  .kerjasama-cards-grid .kerjasama-card-box.visible,
+  .kerjasama-cards-grid.is-visible .kerjasama-card-box,
+  .kerjasama-cards-grid.is-visible .kerjasama-card-box:nth-child(1),
+  .kerjasama-cards-grid.is-visible .kerjasama-card-box:nth-child(2) {
+    opacity: 1 !important;
+    transform: translate(0, 0) scale(1) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .kerjasama-header-banner {
+    min-height: auto;
+    padding: 105px 0 42px;
+  }
+
+  .kerjasama-header-banner h1 {
+    font-size: clamp(1.65rem, 5.5vw, 2.2rem) !important;
+    line-height: 1.25 !important;
+    margin-bottom: 10px !important;
+  }
+
+  .kerjasama-header-banner p {
+    font-size: 0.92rem !important;
+    line-height: 1.6 !important;
+  }
+
+  .kerjasama-header-banner .section-label {
+    font-size: 0.75rem;
+    padding: 4px 14px;
+    margin-bottom: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .kerjasama-cards-grid .kerjasama-card-box:nth-child(1) {
+    transform: translateX(-32px) translateY(30px) scale(0.95);
+    transition-delay: 0.08s;
+  }
+
+  .kerjasama-cards-grid .kerjasama-card-box:nth-child(2) {
+    transform: translateX(32px) translateY(30px) scale(0.95);
+    transition-delay: 0.22s;
+  }
+
+  .kerjasama-cards-grid .kerjasama-card-box.animate-in,
+  .kerjasama-cards-grid .kerjasama-card-box.visible,
+  .kerjasama-cards-grid.is-visible .kerjasama-card-box,
+  .kerjasama-cards-grid.is-visible .kerjasama-card-box:nth-child(1),
+  .kerjasama-cards-grid.is-visible .kerjasama-card-box:nth-child(2) {
+    opacity: 1 !important;
+    transform: translate(0, 0) scale(1) !important;
+  }
+
+  .kerjasama-header-banner {
+    padding: 100px 0 36px;
+    min-height: auto;
+  }
+
+  .kerjasama-card-img-wrap {
+    height: 200px;
+  }
+
+  .kerjasama-card-content {
+    padding: 20px 16px 8px;
+  }
+
+  .kerjasama-card-title {
+    font-size: 1.2rem;
+  }
+
+  .btn-kerjasama-action {
+    margin: 0 16px 20px !important;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    width: calc(100% - 32px) !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* Button Arrow interaction on hover & wave loop */
+.btn-kerjasama-action {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-arrow-svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  fill: none;
+  transition: transform 0.25s ease;
+}
+
+.kerjasama-card-box.is-looping .btn-arrow-svg {
+  animation: btnArrowNudge 5.6s infinite;
+}
+
+.kerjasama-card-box#relawan.is-looping .btn-arrow-svg {
+  animation-delay: 2.8s;
+}
+
+@keyframes btnArrowNudge {
+  0%, 40%, 100% { transform: translateX(0); }
+  20% { transform: translateX(5px); }
+}
+
+.btn-kerjasama-action:hover .btn-arrow-svg {
+  animation: none;
+  transform: translateX(6px);
+}

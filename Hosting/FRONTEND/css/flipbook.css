@@ -1,0 +1,1178 @@
+/* ==========================================================================
+   ACF EDUHUB — INTERACTIVE PDF FLIPBOOK VIEWER
+   Sesuai Layout Flipbook 3D Dokumen Profil Lembaga (Seperti Video Referensi)
+   ========================================================================== */
+
+/* 1. Modal Overlay & Container */
+.flipbook-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow: hidden;
+}
+
+.flipbook-modal.active {
+  display: block;
+  opacity: 1;
+}
+
+.flipbook-modal:fullscreen,
+.flipbook-modal:-webkit-full-screen,
+.flipbook-modal:-moz-full-screen,
+.flipbook-modal:-ms-fullscreen {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: 100vw !important;
+  max-height: 100vh !important;
+  display: block !important;
+  opacity: 1 !important;
+  background: #0F172A !important;
+}
+
+/* 2. Top Header Bar (Floating Glassmorphism Overlay) */
+.flipbook-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: rgba(17, 9, 28, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  color: #FFFFFF;
+  z-index: 60;
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+}
+
+.flipbook-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.flipbook-logo-mini {
+  height: 38px;
+  max-width: 140px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.flipbook-title-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.flipbook-doc-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.25;
+}
+
+.flipbook-doc-subtitle {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.flipbook-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Page Indicator Badge */
+.flipbook-page-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 30px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.flipbook-btn-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.flipbook-btn-tool:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+.flipbook-btn-tool.btn-download-pdf {
+  background: linear-gradient(135deg, #E11D48 0%, #BE123C 100%);
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(225, 29, 72, 0.4);
+}
+
+.flipbook-btn-tool.btn-download-pdf:hover {
+  background: linear-gradient(135deg, #F43F5E 0%, #E11D48 100%);
+  box-shadow: 0 6px 18px rgba(225, 29, 72, 0.6);
+}
+
+.flipbook-btn-tool svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Tombol Layar Penuh Dinonaktifkan & Dihapus */
+#btnFlipbookFullscreen,
+#adminBtnFlipbookFullscreen {
+  display: none !important;
+}
+
+.flipbook-btn-close {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.flipbook-btn-close:hover {
+  background: #E11D48;
+  border-color: #E11D48;
+  transform: rotate(90deg);
+}
+
+.flipbook-btn-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* 3. Main Stage Area (Full Viewport Immersion - Mepet Layar) */
+.flipbook-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #F1F5F9 0%, #CBD5E1 100%);
+  overflow: hidden;
+  padding: 6px;
+  box-sizing: border-box;
+}
+
+.flipbook-stage.is-zoomed {
+  cursor: grab;
+  touch-action: none;
+}
+
+.flipbook-stage.is-zoomed.is-panning {
+  cursor: grabbing;
+}
+
+.flipbook-stage.is-zoomed .flipbook-container {
+  pointer-events: none;
+}
+
+/* Standalone Page specific background */
+.flipbook-standalone-body {
+  margin: 0;
+  padding: 0;
+  background: #CBD5E1;
+  font-family: 'Poppins', sans-serif;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.flipbook-standalone-body .flipbook-stage {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+/* 4. Book Wrapper & StPageFlip Container */
+.flipbook-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  transform-origin: center center;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.flipbook-stage.is-panning .flipbook-viewport {
+  transition: none !important;
+}
+
+/* Floating Zoom Control Dock (Selalu Terlihat & Ramah Mata Minus/Lansia) */
+.flipbook-zoom-dock {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 48;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(17, 9, 28, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.32);
+  color: #FFFFFF;
+  user-select: none;
+  transition: bottom 0.3s ease, opacity 0.25s ease;
+}
+
+.flipbook-modal.navbars-visible .flipbook-zoom-dock,
+.flipbook-standalone-body.navbars-visible .flipbook-zoom-dock {
+  bottom: 66px;
+}
+
+.flipbook-zoom-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.flipbook-zoom-btn:hover:not(:disabled) {
+  background: #7D2280;
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: scale(1.06);
+}
+
+.flipbook-zoom-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.flipbook-zoom-level {
+  min-width: 58px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.flipbook-zoom-level:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.flipbook-container {
+  margin: 0 auto;
+  position: relative;
+  background: transparent !important;
+  box-shadow: none !important;
+  transition: transform 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: transform;
+}
+
+/* StPageFlip Internal Wrapper Classes */
+.flipbook-container.stf__parent,
+.stf__parent {
+  position: relative !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.stf__wrapper,
+.sft__wrapper {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.stf__block {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  perspective: 2000px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* ANTI-DUPLIKASI KETAT: Menjamin secara absolut tidak pernah ada lebih dari 1 wrapper buku yang tampil di layar */
+#flipbookBook > .stf__wrapper ~ .stf__wrapper,
+#adminFlipbookBook > .stf__wrapper ~ .stf__wrapper {
+  display: none !important;
+}
+
+/* Flipbook Single Page Container */
+.page-sheet {
+  background-color: #FFFFFF;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28), 0 3px 10px rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+}
+
+.page-sheet[data-density="hard"] {
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.16);
+  border-radius: 6px;
+}
+
+.page-sheet picture,
+.page-sheet-picture {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.page-sheet img,
+.page-sheet-img,
+.page-sheet canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  object-fit: fill;
+  object-position: center;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  image-rendering: auto;
+}
+
+.page-sheet-num {
+  position: absolute;
+  bottom: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #64748B;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.page-sheet-num.left {
+  left: 14px;
+}
+
+.page-sheet-num.right {
+  right: 14px;
+}
+
+/* Spine Shadow effect between 2 pages */
+.page-sheet.--left {
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.page-sheet.--right {
+  border-left: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* 5. Circular Navigation Buttons (SESUAI VIDEO REFERENSI) */
+.flipbook-nav-btn {
+  position: absolute;
+  bottom: 28px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #E11D48 0%, #BE123C 100%);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 6px 20px rgba(225, 29, 72, 0.45), 0 2px 8px rgba(0, 0, 0, 0.18);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 25;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, opacity 0.2s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.flipbook-nav-btn:hover:not(:disabled) {
+  transform: scale(1.12);
+  box-shadow: 0 10px 28px rgba(225, 29, 72, 0.65), 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+.flipbook-nav-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.flipbook-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.flipbook-nav-btn.nav-prev {
+  left: 32px;
+}
+
+.flipbook-nav-btn.nav-next {
+  right: 32px;
+}
+
+.flipbook-nav-btn svg {
+  width: 26px;
+  height: 26px;
+  stroke: #FFFFFF;
+  stroke-width: 3;
+}
+
+/* 6. Bottom Controls Bar (Floating Glassmorphism Overlay) */
+.flipbook-bottom-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  background: rgba(17, 9, 28, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 20px;
+  z-index: 60;
+  color: #FFFFFF;
+  transform: translateY(100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+}
+
+/* State Navbars Visible saat diklik */
+.flipbook-modal.navbars-visible .flipbook-header,
+.flipbook-standalone-body.navbars-visible .flipbook-header {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.flipbook-modal.navbars-visible .flipbook-bottom-bar,
+.flipbook-standalone-body.navbars-visible .flipbook-bottom-bar {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Floating minimalist close button (selalu siap diklik saat navbar disembunyikan) */
+.flipbook-floating-close {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  z-index: 65;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(17, 9, 28, 0.65);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.flipbook-floating-close:hover {
+  background: rgba(225, 29, 72, 0.9);
+  border-color: rgba(225, 29, 72, 1);
+  transform: scale(1.08);
+}
+
+.flipbook-modal.navbars-visible .flipbook-floating-close,
+.flipbook-standalone-body.navbars-visible .flipbook-floating-close {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.8);
+}
+
+/* Hint Pill: "Klik untuk menu" */
+.flipbook-nav-hint {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 55;
+  background: rgba(17, 9, 28, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.88);
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.flipbook-nav-hint.show {
+  opacity: 1;
+}
+
+.flipbook-modal.navbars-visible .flipbook-nav-hint,
+.flipbook-standalone-body.navbars-visible .flipbook-nav-hint {
+  opacity: 0 !important;
+}
+
+.flipbook-range-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 260px;
+  max-width: 100%;
+}
+
+.flipbook-range-slider {
+  width: 100%;
+  accent-color: #E11D48;
+  cursor: pointer;
+}
+
+.flipbook-btn-mini {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.flipbook-btn-mini:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.flipbook-btn-mini:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.flipbook-btn-mini svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* 7. Loading Overlay — Dihilangkan (Gambar 1) agar instan tanpa loading screen */
+.flipbook-loading-screen {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+/* 8. Fallback iframe mode if canvas/flipbook cannot load */
+.flipbook-iframe-fallback {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* 9. Tombol Pemicu di Halaman Cerita Kami & Halaman Publik */
+.profil-lembaga-btn-wrap,
+#wrapProfilLembagaBtn {
+  margin-top: 26px !important;
+  display: block !important;
+  text-align: left !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.sejarah-grid .profil-lembaga-btn-wrap {
+  margin-top: 26px !important;
+  display: block !important;
+  text-align: left !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Dedicated placement wrapper for dynamic page positions (bawah_hero, tengah_konten, atas_footer, kustom) */
+.flipbook-placement-wrapper {
+  width: 100%;
+  clear: both;
+  position: relative;
+  z-index: 10;
+  box-sizing: border-box;
+  background: #FAF5FF;
+  border-top: 1px solid rgba(125, 34, 128, 0.08);
+  border-bottom: 1px solid rgba(125, 34, 128, 0.08);
+}
+
+.flipbook-placement-wrapper .container {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  text-align: center !important;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+.flipbook-placement-wrapper .profil-lembaga-btn-wrap {
+  margin: 0 auto !important;
+  display: inline-flex !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+.btn-profil-lembaga {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(135deg, #7D2280 0%, #A22DA5 48%, #E11D48 100%);
+  color: #FFFFFF !important;
+  font-weight: 700;
+  font-size: 0.98rem;
+  padding: 13px 26px;
+  border-radius: 50px;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(125, 34, 128, 0.35);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+}
+
+.btn-profil-lembaga:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 12px 30px rgba(225, 29, 72, 0.5);
+  background: linear-gradient(135deg, #631766 0%, #832086 48%, #BE123C 100%);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.btn-profil-icon-book {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-profil-icon-book svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.btn-profil-icon-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s ease;
+}
+
+.btn-profil-icon-arrow svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.btn-profil-lembaga:hover .btn-profil-icon-arrow {
+  transform: translateX(4px);
+}
+
+/* Responsive adjustments untuk Mobile / Layar HP */
+@media (max-width: 768px) {
+  /* 1. Header Atas Ramping & Rapi untuk Layar HP */
+  .flipbook-header {
+    height: 40px;
+    padding: 0 10px;
+    gap: 8px;
+  }
+
+  .flipbook-header-left {
+    gap: 8px;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .flipbook-logo-mini {
+    height: 22px;
+    max-width: 65px;
+    width: auto;
+  }
+
+  .flipbook-title-group {
+    min-width: 0;
+    max-width: 110px;
+  }
+
+  .flipbook-doc-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+  }
+
+  .flipbook-doc-subtitle {
+    display: none;
+  }
+
+  .flipbook-header-right {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  /* Badge Halaman Mobile */
+  .flipbook-page-badge {
+    padding: 3px 8px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  /* Tombol-tombol di navbar atas diperkecil agar proporsional dan hemat ruang */
+  .flipbook-btn-tool {
+    height: 28px;
+    width: 28px;
+    min-width: 28px;
+    padding: 0;
+    border-radius: 6px;
+    gap: 0;
+  }
+
+  .flipbook-btn-tool span {
+    display: none;
+  }
+
+  .flipbook-btn-tool svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .flipbook-btn-tool.btn-download-pdf {
+    box-shadow: 0 2px 8px rgba(225, 29, 72, 0.4);
+  }
+
+  /* Tombol Layar Penuh di HP disembunyikan agar navbar tidak sesak */
+  #btnFlipbookFullscreen,
+  #adminBtnFlipbookFullscreen {
+    display: none !important;
+  }
+
+  /* Tombol Mode Landscape tetap ditampilkan di HP agar user bisa memperbesar buku */
+  #btnFlipbookLandscape,
+  #adminBtnFlipbookLandscape,
+  .flipbook-btn-tool.btn-tool-landscape {
+    display: inline-flex !important;
+  }
+
+  /* Tombol Close di Navbar Atas diperkecil */
+  .flipbook-btn-close {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    padding: 0;
+  }
+
+  .flipbook-btn-close svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* Tombol Floating Minimalist Close diperkecil */
+  .flipbook-floating-close {
+    width: 32px;
+    height: 32px;
+    top: 8px;
+    right: 10px;
+  }
+
+  .flipbook-floating-close svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Area Stage & Viewport Mobile */
+  .flipbook-stage {
+    padding: 4px;
+    overflow: hidden;
+  }
+
+  .flipbook-viewport {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: visible !important;
+    padding: 0;
+  }
+
+  .flipbook-container {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    margin: 0 auto !important;
+  }
+
+  /* Lembaran Halaman Buku Mobile */
+  .page-sheet {
+    background-color: #FFFFFF;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+  }
+
+  .page-sheet.--left,
+  .page-sheet.--right {
+    border-left: none !important;
+    border-right: none !important;
+  }
+
+  .page-sheet-num {
+    bottom: 8px;
+    font-size: 0.68rem;
+    padding: 1px 6px;
+  }
+
+  /* Bottom Controls Bar Mobile */
+  .flipbook-bottom-bar {
+    height: 40px;
+    padding: 0 10px;
+    gap: 8px;
+  }
+
+  .flipbook-btn-mini {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+  }
+
+  .flipbook-btn-mini svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .flipbook-range-wrap {
+    width: 130px;
+    max-width: 45vw;
+  }
+
+  /* Tombol Panah Navigasi Bulat Mobile - Di Bawah Samping Kontrol Zoom agar Teks Halaman 100% Bersih */
+  .flipbook-nav-btn {
+    top: auto !important;
+    bottom: 14px !important;
+    transform: none !important;
+    width: 40px !important;
+    height: 40px !important;
+    z-index: 49 !important;
+  }
+
+  .flipbook-modal.navbars-visible .flipbook-nav-btn,
+  .flipbook-standalone-body.navbars-visible .flipbook-nav-btn {
+    bottom: 50px !important;
+  }
+
+  .flipbook-nav-btn:hover:not(:disabled) {
+    transform: scale(1.08) !important;
+  }
+
+  .flipbook-nav-btn:active:not(:disabled) {
+    transform: scale(0.94) !important;
+  }
+
+  .flipbook-nav-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.6;
+  }
+
+  .flipbook-nav-btn.nav-prev {
+    left: 12px !important;
+  }
+
+  .flipbook-nav-btn.nav-next {
+    right: 12px !important;
+  }
+
+  .flipbook-zoom-dock {
+    bottom: 14px;
+    padding: 4px 6px;
+    gap: 2px;
+  }
+
+  .flipbook-modal.navbars-visible .flipbook-zoom-dock,
+  .flipbook-standalone-body.navbars-visible .flipbook-zoom-dock {
+    bottom: 50px;
+  }
+
+  .flipbook-zoom-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 1rem;
+  }
+
+  .flipbook-zoom-level {
+    min-width: 48px;
+    height: 30px;
+    padding: 0 6px;
+    font-size: 0.76rem;
+  }
+
+  /* Tombol Profil Lembaga di Halaman Web */
+  .btn-profil-lembaga {
+    width: 100%;
+    justify-content: center;
+    box-sizing: border-box;
+    font-size: 0.92rem;
+    padding: 12px 20px;
+  }
+}
+
+.profil-lembaga-btn-center-wrap {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* ==========================================================================
+   FITUR MODE LANDSCAPE MOBILE / SMARTPHONE
+   ========================================================================== */
+
+/* 1. Tombol Mode Landscape */
+.flipbook-btn-tool.btn-tool-landscape {
+  position: relative;
+  transition: all 0.25s ease;
+}
+
+.flipbook-btn-tool.btn-tool-landscape.active,
+#adminBtnFlipbookLandscape.active {
+  background: linear-gradient(135deg, #7D2280 0%, #E11D48 100%) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.7) !important;
+  box-shadow: 0 0 12px rgba(225, 29, 72, 0.6) !important;
+  transform: scale(1.05);
+}
+
+/* 2. Tampilan Responsif saat Layar HP dalam Orientasi Landscape */
+@media (max-width: 1024px) and (orientation: landscape), (max-height: 550px) and (orientation: landscape) {
+  .flipbook-header {
+    height: 36px !important;
+    padding: 0 10px !important;
+  }
+
+  .flipbook-logo-mini {
+    height: 20px !important;
+    max-width: 60px !important;
+  }
+
+  .flipbook-doc-title {
+    font-size: 0.72rem !important;
+    max-width: 140px !important;
+  }
+
+  .flipbook-doc-subtitle {
+    display: none !important;
+  }
+
+  .flipbook-page-badge {
+    font-size: 0.65rem !important;
+    padding: 2px 8px !important;
+  }
+
+  .flipbook-btn-tool {
+    height: 26px !important;
+    width: 26px !important;
+    min-width: 26px !important;
+    padding: 0 !important;
+  }
+
+  .flipbook-btn-tool svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+
+  .flipbook-btn-close {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+  }
+
+  .flipbook-floating-close {
+    width: 28px !important;
+    height: 28px !important;
+    top: 6px !important;
+    right: 8px !important;
+  }
+
+  .flipbook-floating-close svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .flipbook-stage {
+    padding: 2px 6px !important;
+  }
+
+  .flipbook-viewport {
+    max-height: 98vh !important;
+    padding: 0 !important;
+  }
+
+  .flipbook-bottom-bar {
+    height: 34px !important;
+    padding: 0 8px !important;
+  }
+
+  .flipbook-btn-mini {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  .flipbook-btn-mini svg {
+    width: 12px !important;
+    height: 12px !important;
+  }
+
+  .flipbook-range-wrap {
+    width: 110px !important;
+    max-width: 35vw !important;
+  }
+
+  .flipbook-nav-btn {
+    width: 34px !important;
+    height: 34px !important;
+    bottom: 8px !important;
+  }
+
+  .flipbook-nav-btn svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  .flipbook-nav-btn.nav-prev {
+    left: 8px !important;
+  }
+
+  .flipbook-nav-btn.nav-next {
+    right: 8px !important;
+  }
+}
+
+/* 4. Toast Notifikasi Cepat Mode Landscape */
+.flipbook-quick-toast {
+  position: absolute;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  background: rgba(17, 9, 28, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #FFFFFF;
+  padding: 7px 16px;
+  border-radius: 30px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  pointer-events: none;
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 100030;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+.flipbook-quick-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+
+
